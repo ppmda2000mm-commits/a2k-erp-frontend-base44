@@ -1,0 +1,16 @@
+.vs/
+**/.vs/
+**/bin/
+**/obj/
+**/packages/
+TestResults/
+*.user
+*.suo
+
+# TFS / TFVC metadata
+$tf/
+**/$tf/
+
+# AWS CodeBuild
+buildspec.yml
+buildspec.yaml
