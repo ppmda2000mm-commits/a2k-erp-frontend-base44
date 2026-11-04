@@ -1,22 +1,188 @@
-import * as SelectPrimitive from "@radix-ui/react-select"
-import { Check, ChevronDown, ChevronUp } from "lucide-react"
-import type { ComponentProps } from "react"
+import { useDialogLayer } from "./dialog-layer";
+import * as SelectPrimitive from "@radix-ui/react-select";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+} from "react";
 
-import { cn } from "@/components/ui/utils"
+import { cn } from "@/components/ui/utils";
+import { formatOptionLabel } from "./option-label";
 
-const Select = SelectPrimitive.Root
-const SelectValue = SelectPrimitive.Value
+type SearchOption = { id: string; text: string; disabled?: boolean };
+const SelectSearchContext = createContext<{
+  options: Map<string, SearchOption>;
+  typeahead: (event: KeyboardEvent<HTMLElement>, menu: boolean) => void;
+} | null>(null);
 
-function SelectTrigger({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Trigger>) {
-  return <SelectPrimitive.Trigger className={cn("theme-3-focus flex h-9 w-full items-center justify-between gap-2 rounded-[4px] border border-input bg-card px-3 text-sm text-foreground shadow-sm data-[placeholder]:text-muted-foreground [&>span]:truncate", className)} {...props}>{children}<SelectPrimitive.Icon asChild><ChevronDown className="size-4 text-muted-foreground" /></SelectPrimitive.Icon></SelectPrimitive.Trigger>
+function Select({
+  value,
+  defaultValue,
+  onValueChange,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Root>) {
+  const [internalValue, setInternalValue] = useState(defaultValue);
+  const [options] = useState(() => new Map<string, SearchOption>());
+  const search = useRef({ text: "", time: 0 });
+  const selectedValue = value ?? internalValue;
+  const changeValue = (next: string) => {
+    setInternalValue(next);
+    onValueChange?.(next);
+  };
+  const typeahead = (event: KeyboardEvent<HTMLElement>, menu: boolean) => {
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.nativeEvent.isComposing ||
+      event.key.length !== 1
+    )
+      return;
+    const now = Date.now();
+    const previous = now - search.current.time < 1000 ? search.current.text : "";
+    if (event.key === " " && !previous) return;
+    const text = previous + event.key.toLocaleLowerCase();
+    search.current = { text, time: now };
+    const term = [...text].every((character) => character === text[0]) ? text[0] : text;
+    const available = [...options.values()].filter((option) => !option.disabled);
+    const current = menu
+      ? (event.target as HTMLElement).closest<HTMLElement>("[data-option-id]")?.dataset.optionId
+      : selectedValue;
+    const index = available.findIndex((option) => option.id === current);
+    const ordered =
+      term.length === 1
+        ? [...available.slice(index + 1), ...available.slice(0, index + 1)]
+        : available;
+    const match = ordered.find(
+      (option) =>
+        option.id.toLocaleLowerCase().startsWith(term) ||
+        option.text.toLocaleLowerCase().startsWith(term),
+    );
+    if (!match) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (menu) {
+      event.currentTarget
+        .querySelector<HTMLElement>(`[data-option-id="${CSS.escape(match.id)}"]`)
+        ?.focus();
+    } else if (match.id !== selectedValue) changeValue(match.id);
+  };
+  return (
+    <SelectSearchContext.Provider value={{ options: options, typeahead }}>
+      <SelectPrimitive.Root {...props} value={selectedValue} onValueChange={changeValue} />
+    </SelectSearchContext.Provider>
+  );
 }
 
-function SelectContent({ className, children, position = "popper", ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
-  return <SelectPrimitive.Portal><SelectPrimitive.Content position={position} className={cn("z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-[4px] border border-border bg-popover text-popover-foreground shadow-lg", position === "popper" && "w-[var(--radix-select-trigger-width)]", className)} {...props}><SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center"><ChevronUp className="size-4" /></SelectPrimitive.ScrollUpButton><SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport><SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center"><ChevronDown className="size-4" /></SelectPrimitive.ScrollDownButton></SelectPrimitive.Content></SelectPrimitive.Portal>
+function SelectValue(props: ComponentProps<typeof SelectPrimitive.Value>) {
+  return <SelectPrimitive.Value {...props} />;
 }
 
-function SelectItem({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Item>) {
-  return <SelectPrimitive.Item className={cn("relative flex cursor-default select-none items-center rounded-[3px] py-2 pr-8 pl-2 text-sm outline-none focus:bg-accent focus:text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50", className)} {...props}><SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText><span className="absolute right-2 flex size-4 items-center justify-center"><SelectPrimitive.ItemIndicator><Check className="size-4" /></SelectPrimitive.ItemIndicator></span></SelectPrimitive.Item>
+function SelectTrigger({
+  className,
+  children,
+  onKeyDown,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Trigger>) {
+  const search = useContext(SelectSearchContext);
+  return (
+    <SelectPrimitive.Trigger
+      className={cn(
+        "theme-3-focus border-input bg-card text-foreground data-[placeholder]:text-muted-foreground flex h-9 w-full items-center justify-between gap-2 rounded-[4px] border px-3 text-sm shadow-sm [&>span]:truncate",
+        className,
+      )}
+      {...props}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        search?.typeahead(event, false);
+      }}
+    >
+      {children}
+      <SelectPrimitive.Icon asChild>
+        <ChevronDown className="text-muted-foreground size-4" />
+      </SelectPrimitive.Icon>
+    </SelectPrimitive.Trigger>
+  );
 }
 
-export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue }
+function SelectContent({
+  className,
+  style,
+  children,
+  position = "popper",
+  onKeyDownCapture,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Content>) {
+  const layer = useDialogLayer();
+  const search = useContext(SelectSearchContext);
+  return (
+    <SelectPrimitive.Portal>
+      <SelectPrimitive.Content
+        position={position}
+        className={cn(
+          "border-border bg-popover text-popover-foreground z-50 max-h-72 min-w-[8rem] overflow-hidden rounded-[4px] border shadow-lg",
+          position === "popper" && "w-[var(--radix-select-trigger-width)]",
+          className,
+        )}
+        {...props}
+        style={{ ...style, zIndex: layer.zIndex + 2 }}
+        onKeyDownCapture={(event) => {
+          onKeyDownCapture?.(event);
+          search?.typeahead(event, true);
+        }}
+      >
+        <SelectPrimitive.ScrollUpButton className="flex h-6 items-center justify-center">
+          <ChevronUp className="size-4" />
+        </SelectPrimitive.ScrollUpButton>
+        <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
+        <SelectPrimitive.ScrollDownButton className="flex h-6 items-center justify-center">
+          <ChevronDown className="size-4" />
+        </SelectPrimitive.ScrollDownButton>
+      </SelectPrimitive.Content>
+    </SelectPrimitive.Portal>
+  );
+}
+
+function SelectItem({
+  className,
+  children,
+  optionText,
+  ...props
+}: ComponentProps<typeof SelectPrimitive.Item> & { optionText?: string | null }) {
+  const registry = useContext(SelectSearchContext)?.options;
+  const apiOption = optionText !== undefined || children === undefined;
+  const { value, disabled } = props;
+  useEffect(() => {
+    if (!apiOption || !registry) return;
+    registry.set(value, { id: value, text: optionText?.trim() ?? "", disabled });
+    return () => {
+      registry.delete(value);
+    };
+  }, [registry, apiOption, value, optionText, disabled]);
+  if (children === undefined) children = formatOptionLabel(value, optionText);
+  return (
+    <SelectPrimitive.Item
+      data-option-id={apiOption ? value : undefined}
+      className={cn(
+        "focus:bg-accent focus:text-primary relative flex cursor-default items-center rounded-[3px] py-2 pr-8 pl-2 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        className,
+      )}
+      {...props}
+    >
+      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <span className="absolute right-2 flex size-4 items-center justify-center">
+        <SelectPrimitive.ItemIndicator>
+          <Check className="size-4" />
+        </SelectPrimitive.ItemIndicator>
+      </span>
+    </SelectPrimitive.Item>
+  );
+}
+
+export { Select, SelectContent, SelectItem, SelectTrigger, SelectValue };

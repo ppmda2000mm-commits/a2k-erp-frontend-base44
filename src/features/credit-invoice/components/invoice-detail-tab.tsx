@@ -1,5 +1,5 @@
-import { InvoiceFooterDetails } from "@/features/credit-invoice/components/invoice-footer-details"
-import { InvoiceItemsTable } from "@/features/credit-invoice/components/invoice-items-table"
+import { InvoiceFooterDetails } from "@/features/credit-invoice/components/invoice-footer-details";
+import { InvoiceItemsTable } from "@/features/credit-invoice/components/invoice-items-table";
 
 export function InvoiceDetailTab() {
   return (
@@ -7,5 +7,5 @@ export function InvoiceDetailTab() {
       <InvoiceItemsTable />
       <InvoiceFooterDetails />
     </div>
-  )
+  );
 }

@@ -1,15 +1,22 @@
-import { Plus } from "lucide-react"
+import { Plus } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import type { InvoiceLineItem } from "@/features/credit-invoice/types/credit-invoice-create.types"
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { InvoiceLineItem } from "@/features/credit-invoice/types/credit-invoice-create.types";
 
 type InvoiceItemColumn = {
-  key: keyof InvoiceLineItem | "actions"
-  label: string
-  numeric?: boolean
-  enabled: boolean
-}
+  key: keyof InvoiceLineItem | "actions";
+  label: string;
+  numeric?: boolean;
+  enabled: boolean;
+};
 
 const columns: InvoiceItemColumn[] = [
   { key: "id", label: "SrNo", enabled: true },
@@ -32,41 +39,70 @@ const columns: InvoiceItemColumn[] = [
   { key: "total", label: "Total", numeric: true, enabled: true },
   { key: "listPrice", label: "List Price", numeric: true, enabled: true },
   { key: "actions", label: "Actions", enabled: true },
-]
+];
 
-const visibleColumns = columns.filter((column) => column.enabled)
+const visibleColumns = columns.filter((column) => column.enabled);
 
 function formatCell(item: InvoiceLineItem, column: InvoiceItemColumn): string {
   if (column.key === "actions") {
-    return "—"
+    return "—";
   }
 
-  const value = item[column.key]
+  const value = item[column.key];
   if (column.numeric && typeof value === "number") {
-    return value.toLocaleString("en-SG", { minimumFractionDigits: 2 })
+    return value.toLocaleString("en-SG", { minimumFractionDigits: 2 });
   }
 
-  return String(value ?? "")
+  return String(value ?? "");
 }
 
 export function InvoiceItemsTable({ items = [] }: { items?: InvoiceLineItem[] }) {
   return (
-    <div className="border border-border bg-card">
-      <div className="border-b border-border px-3 py-2"><Button type="button" size="sm"><Plus />Add (F3)</Button></div>
+    <div className="border-border bg-card border">
+      <div className="border-border border-b px-3 py-2">
+        <Button type="button" size="sm">
+          <Plus />
+          Add (F3)
+        </Button>
+      </div>
       <div className="max-w-full overflow-x-auto">
         <Table className="min-w-[1180px]">
           <TableHeader>
-            <TableRow className="hover:bg-table-header">{visibleColumns.map((column) => <TableHead key={column.key} className={column.numeric ? "text-right" : undefined}>{column.label}</TableHead>)}</TableRow>
+            <TableRow className="hover:bg-table-header">
+              {visibleColumns.map((column) => (
+                <TableHead key={column.key} className={column.numeric ? "text-right" : undefined}>
+                  {column.label}
+                </TableHead>
+              ))}
+            </TableRow>
           </TableHeader>
           <TableBody>
             {items.length === 0 ? (
-              <TableRow className="hover:bg-card"><TableCell colSpan={visibleColumns.length} className="h-20 text-center text-muted-foreground">No invoice items added</TableCell></TableRow>
-            ) : items.map((item) => (
-              <TableRow key={item.id}>{visibleColumns.map((column) => <TableCell key={column.key} className={column.numeric ? "text-right tabular-nums" : undefined}>{formatCell(item, column)}</TableCell>)}</TableRow>
-            ))}
+              <TableRow className="hover:bg-card">
+                <TableCell
+                  colSpan={visibleColumns.length}
+                  className="text-muted-foreground h-20 text-center"
+                >
+                  No invoice items added
+                </TableCell>
+              </TableRow>
+            ) : (
+              items.map((item) => (
+                <TableRow key={item.id}>
+                  {visibleColumns.map((column) => (
+                    <TableCell
+                      key={column.key}
+                      className={column.numeric ? "text-right tabular-nums" : undefined}
+                    >
+                      {formatCell(item, column)}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </div>
     </div>
-  )
+  );
 }

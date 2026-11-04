@@ -1,0 +1,53 @@
+.so-custom {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  background: var(--card, #fff);
+  font-size: var(--global-font-size, 14px);
+}
+
+.so-custom-field {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 430px);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+}
+
+.so-custom-field label {
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--foreground, #222);
+}
+
+.so-custom-field input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 5px 8px;
+  border: 1px solid var(--input, #cbd5e1);
+  border-radius: 5px;
+  background: var(--background, #fff);
+  color: var(--foreground, #222);
+  font-size: inherit;
+  outline: none;
+}
+
+.so-custom-field input:focus {
+  border-color: #2b8463;
+  box-shadow: 0 0 0 2px rgb(43 132 99 / 12%);
+}
+
+@media (max-width: 900px) {
+  .so-custom-field {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .so-custom-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}

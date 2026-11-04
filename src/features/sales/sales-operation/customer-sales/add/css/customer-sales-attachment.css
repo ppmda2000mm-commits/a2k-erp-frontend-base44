@@ -1,0 +1,138 @@
+.so-attachment {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: #fff;
+  font-size: var(--global-font-size, 13px);
+}
+
+.so-attachment-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 38px;
+}
+
+.so-attachment-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.so-attachment-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  border-radius: 3px;
+  background: #2b8463;
+  color: white;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+.so-attachment-actions button:hover {
+  background: #216d50;
+}
+
+.so-attachment-hint {
+  margin: 0;
+  color: #1765ae;
+  font-size: 0.92em;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.so-attachment-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d0d0d0;
+}
+
+.so-attachment-table {
+  width: 100%;
+  min-width: 750px;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.so-attachment-table th {
+  padding: 10px 12px;
+  background: #d3dee8;
+  color: #24313b;
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid #dce3e9;
+  white-space: nowrap;
+}
+
+.so-attachment-table td {
+  padding: 9px 12px;
+  border: 1px solid #e0e5ea;
+  color: #344054;
+}
+
+.so-attachment-table tbody tr:hover {
+  background: #f7faf9;
+}
+
+.so-attachment-empty {
+  text-align: center;
+  color: #555;
+  padding: 10px !important;
+}
+
+.so-attachment-size {
+  display: block;
+  margin-top: 3px;
+  color: #7b8794;
+  font-size: 0.85em;
+}
+
+.so-attachment-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border: 1px solid #e3b4b4;
+  border-radius: 3px;
+  color: #c43838;
+}
+
+.so-attachment-remove:hover {
+  background: #fff1f1;
+}
+
+.so-attachment-error {
+  margin: 8px 0;
+  color: #c62828;
+  font-size: 0.92em;
+}
+
+.so-attachment-message {
+  margin: 8px 0;
+  color: #2b8463;
+  font-size: 0.92em;
+}
+
+@media (max-width: 768px) {
+  .so-attachment {
+    padding: 8px;
+  }
+
+  .so-attachment-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 20px;
+  }
+
+  .so-attachment-actions {
+    width: 100%;
+  }
+
+  .so-attachment-actions button {
+    flex: 1 1 auto;
+  }
+}

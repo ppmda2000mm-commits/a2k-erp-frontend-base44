@@ -1,0 +1,46 @@
+/* Opt-in scope for the CO action dialogs and their portalled select menus. */
+.erp-page-modal,
+.erp-page-modal-menu {
+  font-size: var(--global-font-size, 14px);
+  color: var(--foreground);
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.erp-page-modal :where(div, span, p, label, input, textarea, select, button, table, th, td, small),
+.erp-page-modal-menu :where(div, span, p, input, button) {
+  font-size: inherit;
+}
+
+.erp-page-modal :where(input, textarea)::placeholder {
+  font-size: inherit;
+  color: var(--muted-foreground);
+}
+
+.erp-page-modal :where(input, textarea, select, button),
+.erp-page-modal-menu [role="option"] {
+  line-height: 1.5;
+}
+
+.erp-page-modal :where(h1, h2, h3, h4, h5, h6) {
+  font-size: max(var(--global-font-size, 14px), 1rem);
+}
+
+.erp-page-modal > button {
+  color: var(--primary-foreground);
+}
+
+.erp-page-modal > button:hover {
+  background: var(--primary-hover);
+  color: var(--primary-foreground);
+}
+
+.erp-page-modal :where(input, textarea, select, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.erp-page-modal-menu [role="option"]:focus {
+  background: var(--accent);
+  color: var(--primary);
+}

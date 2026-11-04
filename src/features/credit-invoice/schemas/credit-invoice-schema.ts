@@ -1,6 +1,6 @@
-import { z } from "zod"
+import { z } from "zod";
 
-import type { CreditInvoiceFormValues } from "@/features/credit-invoice/types/credit-invoice-create.types"
+import type { CreditInvoiceFormValues } from "@/features/credit-invoice/types/credit-invoice-create.types";
 
 export const creditInvoiceSchema = z.object({
   header: z.object({
@@ -47,7 +47,7 @@ export const creditInvoiceSchema = z.object({
     scPwdDiscount: z.number(),
     billAmount: z.number(),
   }),
-}) satisfies z.ZodType<CreditInvoiceFormValues>
+}) satisfies z.ZodType<CreditInvoiceFormValues>;
 
 export const creditInvoiceDefaultValues: CreditInvoiceFormValues = {
   header: {
@@ -68,7 +68,30 @@ export const creditInvoiceDefaultValues: CreditInvoiceFormValues = {
     taxInclusive: false,
     consolidatedEInvoice: false,
   },
-  delivery: { deliveryTo: "", address1: "", address2: "", address3: "", address4: "", address5: "" },
-  terms: { deliveryMode: "", paymentTerm: "", paymentMode: "", invoiceType: "", buyerReference: "", vendorId: "" },
-  totals: { subTotal: 0, discount: 0, taxable: 0, tax: 0, withholdingTax: 0, roundingDifference: 0, scPwdDiscount: 0, billAmount: 0 },
-}
+  delivery: {
+    deliveryTo: "",
+    address1: "",
+    address2: "",
+    address3: "",
+    address4: "",
+    address5: "",
+  },
+  terms: {
+    deliveryMode: "",
+    paymentTerm: "",
+    paymentMode: "",
+    invoiceType: "",
+    buyerReference: "",
+    vendorId: "",
+  },
+  totals: {
+    subTotal: 0,
+    discount: 0,
+    taxable: 0,
+    tax: 0,
+    withholdingTax: 0,
+    roundingDifference: 0,
+    scPwdDiscount: 0,
+    billAmount: 0,
+  },
+};

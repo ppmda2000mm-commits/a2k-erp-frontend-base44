@@ -1,0 +1,252 @@
+.pm-dialog {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  translate: none;
+  transform: translate(-50%, -50%);
+  animation: none;
+  transition: none;
+  overflow: hidden;
+  border: 1px solid #bbb;
+  border-radius: 0;
+  background: white;
+  color: #333;
+  font-size: var(--global-font-size, 14px);
+  container-type: inline-size;
+}
+.pm-dialog :is(h2, h3, p, label, input, textarea, button, select),
+.pm-select-menu,
+.pm-select-menu * {
+  font-size: inherit;
+}
+.pm-select-menu {
+  z-index: 60;
+  font-size: var(--global-font-size, 14px);
+}
+.pm-header {
+  flex: none;
+  background: #2c8562;
+  padding: 10px 42px 10px 12px;
+  color: white;
+}
+.pm-header h2 {
+  color: inherit;
+  font-weight: 500;
+}
+.pm-dialog > button {
+  top: 7px;
+  right: 7px;
+  color: white;
+}
+.pm-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+.pm-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  margin-bottom: 10px;
+}
+.pm-code-description {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 20px;
+}
+.pm-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.pm-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.pm-section {
+  border: 1px solid #c6c1c1;
+  border-radius: 0 0 4px 4px;
+  overflow: hidden;
+}
+.pm-section h3 {
+  margin: 0;
+  background: #2c8562;
+  color: white;
+  text-align: center;
+  padding: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.pm-section-body {
+  padding: 10px;
+}
+.pm-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.pm-field:last-child {
+  margin-bottom: 0;
+}
+.pm-field > label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pm-field > * {
+  min-width: 0;
+}
+.pm-field :is(input, textarea, button[role="combobox"]) {
+  width: 100%;
+  min-height: 34px;
+  height: auto;
+  border: 1px solid #c6cbd5;
+  border-radius: 8px;
+  background: white;
+  padding: 5px 7px;
+  box-shadow: none;
+  color: #444;
+}
+.pm-field input[type="number"] {
+  text-align: right;
+}
+.pm-field input[readonly] {
+  background: #eee;
+}
+.pm-field textarea {
+  resize: vertical;
+}
+.pm-field textarea:focus-visible {
+  outline: 2px solid #2c8562;
+  outline-offset: 1px;
+}
+.pm-attributes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 3px 10px 18px;
+}
+.pm-attributes label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pm-attributes label:last-child {
+  grid-column: 1;
+}
+.pm-attributes input {
+  width: 18px;
+  height: 18px;
+  accent-color: #2c8562;
+}
+.pm-footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-top: 1px solid #ddd;
+}
+.pm-footer > div {
+  display: flex;
+  gap: 8px;
+}
+.pm-footer p {
+  margin: 0 0 0 auto;
+  color: #666;
+}
+.pm-footer button {
+  background: #2c8562;
+  border-color: #2c8562;
+  color: white;
+}
+.pm-footer button:hover {
+  background: #236a4e;
+}
+.pm-retry {
+  color: #a12626;
+  text-decoration: underline;
+}
+@container (max-width: 1000px) {
+  .pm-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .pm-top {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+@container (max-width: 620px) {
+  .pm-columns,
+  .pm-code-description {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .pm-field {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .pm-body {
+    padding: 10px;
+  }
+  .pm-footer p {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.pm-form-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.pm-error {
+  color: #a12626;
+  margin-bottom: 10px;
+}
+
+/* Scoped product lookup/alignment; keep the existing single body scroll and footer. */
+.pm-dialog .pm-top {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.pm-dialog .pm-code-description .pm-field {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.pm-dialog .pm-field .erp-search-select {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.pm-dialog .pm-field .erp-search-select-control > input {
+  height: 34px;
+  padding-right: 58px;
+}
+.pm-dialog .pm-field .erp-search-select-menu {
+  max-width: 100%;
+}
+.pm-dialog .pm-field .erp-search-select-menu [role="option"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pm-dialog .pm-field :is(input, textarea):focus-visible {
+  outline: 2px solid #2c8562;
+  outline-offset: 1px;
+}
+@container (max-width: 1000px) {
+  .pm-dialog .pm-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

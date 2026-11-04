@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Temporary development folders
+.codex-build/
+.migration/
+.session-migration/
+tests/
+
+# Local migration documentation
+AUTH-MIGRATION.md
+CO-*.md
+CUSTOMER-MAINTENANCE.md

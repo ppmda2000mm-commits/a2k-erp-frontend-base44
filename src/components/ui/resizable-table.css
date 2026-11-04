@@ -1,0 +1,89 @@
+:where(.resizable-table) .resizable-table-head {
+  position: relative;
+  padding-right: 14px;
+}
+:where(*):has(> .resizable-table) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.resizable-table {
+  min-width: 100%;
+}
+.resizable-table .resizable-table-head > .table-column-resize {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 10px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+.resizable-table .table-column-resize::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  height: 60%;
+  transform: translateY(-50%);
+  right: 1px;
+  width: 1px;
+  background: color-mix(in srgb, var(--foreground) 30%, var(--border));
+  pointer-events: none;
+}
+.resizable-table .resizable-table-head > span:first-child {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.resizable-table .table-column-resize:hover,
+.resizable-table .table-column-resize:focus-visible,
+.resizable-table [data-column-resizing="true"] > .table-column-resize {
+  background: rgb(43 132 99 / 10%);
+  outline: 1px solid #2b8463;
+  outline-offset: -1px;
+}
+.resizable-table .table-column-resize:hover::after,
+.resizable-table .table-column-resize:focus-visible::after,
+.resizable-table [data-column-resizing="true"] > .table-column-resize::after {
+  width: 2px;
+  background: #2b8463;
+}
+/* Fixed widths in page styles must not prevent the user's chosen widths. */
+.resizable-table[data-columns-resized] > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow-wrap: anywhere;
+}
+.resizable-table[data-columns-resized]
+  > tbody
+  > tr
+  > td:not(:has(input, textarea, button, [role="combobox"])) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Shrink controls and their layout wrappers, rather than letting their old
+   fixed/minimum widths paint over neighbouring cells. Keep lookup menus visible. */
+.resizable-table > tbody > tr > td > :is(div, span, fieldset),
+.resizable-table > tbody > tr > td :is(.erp-search-select, .erp-search-select-control) {
+  min-width: 0 !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.resizable-table
+  > tbody
+  > tr
+  > td
+  :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, [role="combobox"]) {
+  width: 100%;
+  min-width: 0 !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
