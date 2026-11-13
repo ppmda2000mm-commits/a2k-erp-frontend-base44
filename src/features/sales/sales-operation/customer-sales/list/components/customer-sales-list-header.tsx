@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useCoShortcutDestination } from "../../add/hooks/use-co-shortcut-destination";
+import { useState } from "react";
 import { Settings, Rocket } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -16,28 +17,7 @@ export function CustomerSalesListHeader() {
 
   const shortcutCount = shortcutCountResponse?.data?.count ?? 0;
 
-  /*
-   * Legacy Customer Sales Order shortcut:
-   * Controller = A21OPOrder
-   * ScreenId   = 10
-   *
-   * Build the URL from the current MVC origin
-   * instead of hardcoding localhost:65518.
-   */
-  const siteLink = useMemo(() => {
-    let origin = window.location.origin;
-
-    try {
-      if (window.parent && window.parent !== window) {
-        origin = window.parent.location.origin;
-      }
-    } catch {
-      // Cross-origin iframe.
-      // Keep current origin as fallback.
-    }
-
-    return `${origin}/Sales/A21OPOrder/10`;
-  }, []);
+  const destination = useCoShortcutDestination(shortcutOpen);
 
   return (
     <>
@@ -82,9 +62,16 @@ export function CustomerSalesListHeader() {
         open={shortcutOpen}
         onOpenChange={setShortcutOpen}
         description="Customer Sales Order"
-        siteLink={siteLink}
-        controller="A21OPOrder"
-        screenId={10}
+        siteLink={destination?.siteLink ?? ""}
+        controller={destination?.controller ?? ""}
+        screenId={destination?.screenId ?? null}
+        saveBlockedReason={
+          !destination
+            ? "Waiting for the MVC host page URL."
+            : new URL(destination.siteLink).search || new URL(destination.siteLink).hash
+              ? "The shortcut API cannot preserve this page query or fragment."
+              : undefined
+        }
         reportId={null}
         trnType={null}
         reportName=""

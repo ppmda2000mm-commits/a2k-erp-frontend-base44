@@ -21,6 +21,7 @@ export type AddShortcutDialogProps = {
 
   description: string;
   siteLink: string;
+  saveBlockedReason?: string;
   controller: string;
 
   reportId?: number | null;
@@ -51,6 +52,7 @@ function AddShortcutSession({
   onOpenChange,
   description,
   siteLink,
+  saveBlockedReason,
   controller,
   reportId = null,
   screenId = null,
@@ -72,7 +74,7 @@ function AddShortcutSession({
   const isLoading = saving || mutationLoading;
 
   const handleSave = async () => {
-    if (isLoading || successMessage) return;
+    if (isLoading || successMessage || saveBlockedReason) return;
     const value = shortcutDescription.trim();
 
     if (!value) {
@@ -173,6 +175,11 @@ function AddShortcutSession({
             />
           </div>
 
+          {saveBlockedReason && (
+            <p className="text-destructive mt-3" role="alert">
+              {saveBlockedReason}
+            </p>
+          )}
           {errorMessage && (
             <div className="text-destructive mt-3 ml-[166px]" role="alert">
               {errorMessage}
@@ -197,7 +204,12 @@ function AddShortcutSession({
             type="button"
             size="sm"
 
-            disabled={isLoading || Boolean(successMessage) || !shortcutDescription.trim()}
+            disabled={
+              isLoading ||
+              Boolean(successMessage) ||
+              !!saveBlockedReason ||
+              !shortcutDescription.trim()
+            }
             onClick={() => void handleSave()}
           >
             {successMessage ? <CheckCircle2 className="size-3.5" /> : <Save className="size-3.5" />}

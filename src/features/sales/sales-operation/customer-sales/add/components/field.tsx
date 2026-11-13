@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { useContext, useEffect, useRef } from "react";
 
 import { CoFieldErrors } from "./co-field-errors";
+import { useCoFormSettings } from "../co-form-settings";
+import { headerLimits } from "../co-validation";
 const names: Record<string, string> = {
   Type: "type",
   Customer: "customer",
@@ -40,6 +42,7 @@ export function Field({
   name,
 }: FieldProps) {
   const errors = useContext(CoFieldErrors);
+  const { visible } = useCoFormSettings();
   const key = name ?? names[label];
   const error = suppliedError ?? errors[key];
   const errorId = suppliedErrorId ?? `co-${key}-error`;
@@ -49,13 +52,21 @@ export function Field({
       "input, textarea, button[role=combobox], select",
     ) ?? []) {
       control.setAttribute("aria-invalid", String(!!error));
+      if (headerLimits[key] && control.matches("input, textarea"))
+        control.setAttribute("maxlength", String(headerLimits[key]));
       if (error) control.setAttribute("aria-describedby", errorId);
       else if (control.getAttribute("aria-describedby") === errorId)
         control.removeAttribute("aria-describedby");
     }
-  }, [error, errorId]);
+  }, [error, errorId, key]);
   return (
-    <div ref={ref} className="so-field" data-co-field={key} data-invalid={!!error}>
+    <div
+      ref={ref}
+      hidden={!visible(key)}
+      className="so-field"
+      data-co-field={key}
+      data-invalid={!!error}
+    >
       <span>{label}</span>
 
       <div className="so-field-control">

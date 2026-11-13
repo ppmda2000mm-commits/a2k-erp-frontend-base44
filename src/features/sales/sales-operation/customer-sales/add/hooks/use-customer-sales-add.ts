@@ -1,6 +1,8 @@
+import { coLineGstErrors, defaultCoGstType } from "../co-gst";
+import { useCoLoadQuotation } from "./use-co-load-quotation";
+import { useCoAdditional } from "./use-co-additional";
 import {
   coContextErrors,
-  coContextTotals,
   coContextCalculation,
   coContextMissingMessage,
   gstRateLabel,
@@ -17,11 +19,15 @@ import { useCoShipping } from "./use-co-shipping";
 import { useAppMessage } from "@/app/use-app-message";
 import { savedOrderLine } from "../saved-order-line";
 import { coSaveErrorMessages } from "../co-validation";
+import { coAdditionalCustomerDefaults } from "../co-customer-defaults";
 import { useNavigate } from "react-router-dom";
 import type { SavedSalesOrder } from "../types/saved-sales-order.types";
 import type { ProductDetail } from "../../product-maintenance/types/product-maintenance.types";
 import { refreshOrderProductDisplay } from "../order-product-display";
-import { useGetCustomerMaintenanceDetailQuery } from "../../maintenance/customer-maintenance-api";
+import {
+  useGetCustomerMaintenanceDetailQuery,
+  useLazyGetCustomerMaintenanceDetailQuery,
+} from "../../maintenance/customer-maintenance-api";
 
 import type { CustomerDetail } from "../../maintenance/types/customer-maintenance.types";
 import type { Customer } from "../../list/customer-sales-list-api";
@@ -134,6 +140,7 @@ export function useCustomerSalesAdd(
 
   const deliveryRequest = useRef(0);
   const deliveryEdits = useRef(new Set<string>());
+  const customerDefaultEdits = useRef(new Set<string>());
 
   // Retain the selected customer's original data even if the lookup
   // search/page changes later.
@@ -144,6 +151,8 @@ export function useCustomerSalesAdd(
   const [additionalHeaderOpen, setAdditionalHeaderOpen] = useState(false);
   const [resetConfirmationOpen, setResetConfirmationOpen] = useState(false);
   const [customerMaintenanceOpen, setCustomerMaintenanceOpen] = useState(false);
+  const [customerMaintenanceCreate, setCustomerMaintenanceCreate] = useState(false);
+  const [customerDefaultsLoading, setCustomerDefaultsLoading] = useState(false);
 
   const [savedCustomer, setSavedCustomer] = useState<Customer | null>(null);
 
@@ -217,6 +226,7 @@ export function useCustomerSalesAdd(
     : null;
   // Use the source order identity, not a newly created header receipt: a new
   // order's shipping remains its local draft throughout a partial save/retry.
+  const additional = useCoAdditional(shippingIdentity);
   const shipping = useCoShipping(
     shippingIdentity,
     JSON.stringify([company, type, shippingIdentity?.transactionNumber ?? null]),
@@ -278,6 +288,18 @@ export function useCustomerSalesAdd(
     error: coContextError,
     retry: retryCoContext,
   } = useCoContext(company, type, fields.date);
+  // Menu access belongs to company/type, not the editable date. Keep the last
+  // verified menu permissions while an invalid date is being corrected.
+  const verifiedAccess = useRef<{
+    company: string;
+    type: string;
+    permissions: { create: boolean; edit: boolean; view: boolean };
+  } | null>(null);
+  if (coContext) verifiedAccess.current = { company, type, permissions: coContext.permissions };
+  const accessPermissions =
+    verifiedAccess.current?.company === company && verifiedAccess.current.type === type
+      ? verifiedAccess.current.permissions
+      : undefined;
 
   const [lines, setLines] = useState<SalesOrderLine[]>(
     () =>
@@ -307,6 +329,8 @@ export function useCustomerSalesAdd(
   const activeRateChoice = useRef<ExchangeRateChoice | null>(null);
 
   const [getExchangeRate] = useLazyGetSalesOrderExchangeRateQuery();
+  const [getCustomerDetail] = useLazyGetCustomerMaintenanceDetailQuery();
+  const customerSelectionRequest = useRef(0);
 
   const setSalesPerson = (value: string) => {
     deliveryEdits.current.add("salesPerson");
@@ -323,6 +347,7 @@ export function useCustomerSalesAdd(
   useEffect(
     () => () => {
       rateRequest.current += 1;
+      customerSelectionRequest.current += 1;
       pendingCurrency.current = null;
       activeRateChoice.current = null;
     },
@@ -421,6 +446,7 @@ export function useCustomerSalesAdd(
 
   const updateField = (key: keyof SalesOrderFields, value: string) => {
     deliveryEdits.current.add(key);
+    customerDefaultEdits.current.add(key);
 
     setFields((previous) => ({
       ...previous,
@@ -657,6 +683,7 @@ export function useCustomerSalesAdd(
   // -------------------------
 
   const applyCustomerDelivery = (selected?: Customer) => {
+    customerDefaultEdits.current = new Set();
     originalCustomer.current = selected ?? null;
 
     deliveryRequest.current += 1;
@@ -668,6 +695,7 @@ export function useCustomerSalesAdd(
 
     setFields((previous) => ({
       ...previous,
+      ...coAdditionalCustomerDefaults(),
       location: "",
       address5: "",
       delivery: selected?.customerName ?? "",
@@ -691,6 +719,7 @@ export function useCustomerSalesAdd(
   };
 
   const selectCustomer = (code: string) => {
+    const request = ++customerSelectionRequest.current;
     setCustomer(code);
 
     const selected = customers.find((item) => item.code === code);
@@ -700,11 +729,41 @@ export function useCustomerSalesAdd(
     setSalesPerson((selected?.salesPerson ?? "").trim());
 
     void selectCurrency((selected?.currency ?? "").trim());
+    // Explicit selection only: never apply master defaults while hydrating an order.
+    setCustomerDefaultsLoading(!!company && !!code);
+    if (company && code)
+      void getCustomerDetail({ company, code })
+        .unwrap()
+        .then((response) => {
+          if (request !== customerSelectionRequest.current) return;
+          if (!response.success || response.data?.code !== code)
+            throw new Error("Customer defaults unavailable.");
+          const detail = response.data;
+          originalCustomer.current = { ...originalCustomer.current!, gstType: detail.gstType };
+          const values = coAdditionalCustomerDefaults(detail);
+          setFields((previous) => ({
+            ...previous,
+            ...Object.fromEntries(
+              Object.entries(values).filter(([key]) => !customerDefaultEdits.current.has(key)),
+            ),
+          }));
+        })
+        .catch(() => {
+          if (request === customerSelectionRequest.current)
+            setNotice(
+              "Customer additional defaults could not be loaded. Retry selecting the customer.",
+            );
+        })
+        .finally(() => {
+          if (request === customerSelectionRequest.current) setCustomerDefaultsLoading(false);
+        });
   };
 
   const applySavedCustomer = (selected: CustomerDetail) => {
+    customerSelectionRequest.current += 1;
+    setCustomerDefaultsLoading(false);
     setSavedCustomer(selected);
-    if (savedOrder) {
+    if (savedOrder && !customerMaintenanceCreate) {
       void message.success({
         key: "co-customer-save",
         content: "Customer saved successfully. Saved order values retained.",
@@ -715,6 +774,7 @@ export function useCustomerSalesAdd(
     setCustomer(selected.code);
 
     applyCustomerDelivery(selected);
+    setFields((previous) => ({ ...previous, ...coAdditionalCustomerDefaults(selected) }));
 
     setSalesPerson((selected.salesPerson ?? "").trim());
 
@@ -754,11 +814,7 @@ export function useCustomerSalesAdd(
           deliveryDate: fields.deliveryDate,
           date: fields.date,
           warehouse: fields.indicativeWarehouse,
-          gstType:
-            savedOrder?.header.gstType ??
-            originalCustomer.current?.gstType ??
-            coContext?.defaultGstType ??
-            "",
+          gstType: defaultCoGstType(savedOrder?.header.gstType, originalCustomer.current?.gstType, coContext?.defaultGstType),
         }),
     );
     setLineDraftError("");
@@ -800,6 +856,7 @@ export function useCustomerSalesAdd(
       return;
     }
     const error =
+      Object.values(coLineGstErrors([lineDraft], coContext?.taxRates))[0] ||
       validateOrderLineDraft(lineDraft) ||
       (lineDraft.details.deliveryDate && lineDraft.details.deliveryDate < fields.date
         ? "Delivery date cannot precede the transaction date."
@@ -821,7 +878,7 @@ export function useCustomerSalesAdd(
             deliveryDate: fields.deliveryDate,
             date: fields.date,
             warehouse: fields.indicativeWarehouse,
-            gstType: savedOrder?.header.gstType ?? "",
+            gstType: defaultCoGstType(savedOrder?.header.gstType, originalCustomer.current?.gstType, coContext?.defaultGstType),
           })
         : null,
     );
@@ -863,7 +920,7 @@ export function useCustomerSalesAdd(
 
   const headerDraft = { company, type, customer, salesPerson, fields, flags };
   const displayedLines = orderCalculationLines(lines, inlineDraft ?? lineDraft);
-  const { totals, missingInputs: missingTotalsInputs } = coContextCalculation(
+  const { totals, footerAmounts, missingInputs: missingTotalsInputs } = coContextCalculation(
     headerDraft,
     displayedLines,
     coContext,
@@ -879,7 +936,10 @@ export function useCustomerSalesAdd(
   // -------------------------
 
   const resetOrder = () => {
+    customerSelectionRequest.current += 1;
+    setCustomerDefaultsLoading(false);
     shipping.reset();
+    additional.reset();
     deliveryRequest.current += 1;
     deliveryEdits.current = new Set();
     originalCustomer.current = null;
@@ -942,6 +1002,7 @@ export function useCustomerSalesAdd(
       unsupportedTabs,
       totals,
       shipping: shipping.snapshot,
+      additional: additional.snapshot,
       validationErrors: coContext
         ? coContextErrors(coContext, !!savedOrder)
         : { rules: "ERP save rules are loading or unavailable." },
@@ -955,23 +1016,30 @@ export function useCustomerSalesAdd(
       );
       acceptContext(context);
       const errors = coContextErrors(context, !!savedOrder);
-      for (const line of snapshot.lines) {
-        if (
-          line.serverSerialNumber == null &&
-          line.details &&
-          !Object.hasOwn(context.taxRates, line.details.gstType)
-        )
-          errors[`line:${line.id}.gstType`] = "Select an active sales GST type.";
-      }
-      return { errors, totals: coContextTotals(snapshot.header, snapshot.lines, context) };
+      const gstErrors = coLineGstErrors(snapshot.lines, context.taxRates);
+      Object.assign(errors, gstErrors);
+      const calculation = coContextCalculation(snapshot.header, snapshot.lines, context);
+      return { errors, totals: calculation.totals,
+        totalsBlockedByGst: calculation.missingInputs.length === 1 && calculation.missingInputs[0] === "lines.gstRate" && Object.keys(gstErrors).length > 0 };
+
     },
     (committed) =>
       setLines((previous) =>
         previous.map((line) => committed.find((saved) => saved.id === line.id) ?? line),
       ),
     shipping.accept,
+    additional.accept,
   );
   const inlineLine = useInlineOrderLine({
+    preflight: async () => {
+      const context = await requestCoHostContext(
+        company,
+        savedOrder?.header.transactionType ?? type,
+        fields.date,
+      );
+      acceptContext(context);
+      return coContextErrors(context, !!persistence.transactionNumber);
+    },
     company,
     transactionType: savedOrder?.header.transactionType ?? type,
     transactionNumber: persistence.transactionNumber,
@@ -983,16 +1051,16 @@ export function useCustomerSalesAdd(
     acceptLine: persistence.acceptInlineLine,
     serialNumber: persistence.lineSerialNumber,
     gstRates: coContext?.taxRates,
-    persistTotals: persistence.persistSavedTotals,
+    acceptSavedOrder: persistence.acceptSavedOrderTotals,
     notify: (type, content) => {
       void message[type]({ key: "co-item-save", content, duration: type === "warning" ? 6 : 3 });
     },
   });
-  useLayoutEffect(() => {
-    rowActionLock.current =
-      !!inlineDraft || inlineLine.busy || inlineLine.refreshPending || persistence.saving;
-  }, [inlineDraft, inlineLine.busy, inlineLine.refreshPending, persistence.saving]);
   const saveOrder = async (explicit = false) => {
+    if (customerDefaultsLoading) {
+      setNotice("Wait for customer defaults to finish loading before saving.");
+      return false;
+    }
     if (inlineDraft || inlineLine.isBusy() || inlineLine.refreshPending) {
       setNotice(
         "Finish or cancel the inline line edit and refresh before saving or leaving the order.",
@@ -1048,8 +1116,30 @@ export function useCustomerSalesAdd(
     }
     setTab(next);
   };
+  const quotation = useCoLoadQuotation({
+    company, type, date: fields.date,
+    permitted: accessPermissions?.view === true &&
+      (savedOrder ? accessPermissions.edit : accessPermissions.create) === true,
+    busy: persistence.saving || inlineLine.busy || customerDefaultsLoading || !!rateChoice,
+    hasPendingLines: () => !!lineDraft || !!inlineDraft || inlineLine.isBusy() ||
+      inlineLine.refreshPending || persistence.hasPendingLines(),
+    currentIdentity: persistence.currentIdentity,
+    saveOrder: persistence.ensureQuotationContext,
+    apply: (order) => {
+      const refreshed = order.lines.map((line) => savedOrderLine(line, line.serialNumber));
+      persistence.acceptImportedOrder(order, refreshed);
+      setLines(refreshed);
+      setSelectedRowId(null);
+      nextId.current = Math.max(0, ...refreshed.map((line) => line.id)) + 1;
+    },
+  });
+  useLayoutEffect(() => {
+    rowActionLock.current = !!inlineDraft || inlineLine.busy || inlineLine.refreshPending ||
+      persistence.saving || quotation.loading || quotation.refreshPending;
+  }, [inlineDraft, inlineLine.busy, inlineLine.refreshPending, persistence.saving, quotation.loading, quotation.refreshPending]);
   const discardPending = () => {
     shipping.discard();
+    additional.discard();
     const restored = persistence.discardPending();
     setFields(restored.header.fields);
     setFlags(restored.header.flags);
@@ -1062,7 +1152,16 @@ export function useCustomerSalesAdd(
     setUnsupportedTabs([]);
   };
   return {
+    quotation,
     shipping,
+    additional,
+    editorAccess: {
+      status: coContextStatus,
+      canView: accessPermissions?.view === true,
+      canWrite:
+        accessPermissions?.view === true &&
+        (savedOrder ? accessPermissions.edit : accessPermissions.create) === true,
+    },
     reportViewAllowed: coContext?.permissions.view === true,
     savedOrder,
     company,
@@ -1085,6 +1184,20 @@ export function useCustomerSalesAdd(
     additionalHeaderOpen,
     setAdditionalHeaderOpen,
     customerMaintenanceOpen,
+    customerMaintenanceCreate,
+    openCustomerMaintenance: () => {
+      setCustomerMaintenanceCreate(false);
+      setCustomerMaintenanceOpen(true);
+    },
+    createCustomer: () => {
+      setCustomerMaintenanceCreate(true);
+      setCustomerMaintenanceOpen(true);
+    },
+    customerSearchHasNoMatches:
+      !!lookupSearch.customer &&
+      !customersQuery.isFetching &&
+      customersQuery.data?.success === true &&
+      queriedCustomers.length === 0,
     setCustomerMaintenanceOpen,
     applySavedCustomer,
 
@@ -1117,9 +1230,9 @@ export function useCustomerSalesAdd(
     lineDraftError,
     ...persistence,
     inlineLine,
-    saving: persistence.saving || inlineLine.busy,
-    hasUnsavedChanges: persistence.hasUnsavedChanges || inlineLine.refreshPending,
-    saveOrder,
+    saving: persistence.saving || inlineLine.busy || quotation.loading,
+    hasUnsavedChanges: persistence.hasUnsavedChanges || inlineLine.refreshPending || quotation.refreshPending,
+    saveOrder: (explicit = false) => quotation.isBusy() ? Promise.resolve(false) : saveOrder(explicit),
     requestTab,
     discardPending,
     markUnsupportedTab: (name: string) => {
@@ -1134,6 +1247,26 @@ export function useCustomerSalesAdd(
     refreshProductDisplay,
     removeLine,
 
+    acceptDeliveryDate: (deliveryDate: string) => {
+      persistence.acceptDeliveryDate(deliveryDate);
+      // The header already holds the selected date. Leave any newer edit intact.
+      setLines((previous) => previous.map((line) =>
+        line.serverSerialNumber != null && line.details &&
+        line.details.deliveryDate === lines.find((submitted) => submitted.id === line.id)?.details?.deliveryDate
+          ? { ...line, details: { ...line.details, deliveryDate } }
+          : line,
+      ));
+      const updateDraft = (submitted: OrderLineDraft | null) => (draft: OrderLineDraft | null) =>
+        draft?.serverSerialNumber != null && draft.id === submitted?.id &&
+        draft.details.deliveryDate === submitted.details.deliveryDate
+          ? { ...draft, details: { ...draft.details, deliveryDate } }
+          : draft;
+      setLineDraft(updateDraft(lineDraft));
+      setInlineDraft(updateDraft(inlineDraft));
+    },
+    deliveryDateError: (content: string) => {
+      void message.error({ key: "co-delivery-date", content, duration: 5 });
+    },
     notice,
     setNotice,
     unavailable,
@@ -1162,8 +1295,10 @@ export function useCustomerSalesAdd(
     paymentModes,
 
     subtotal,
+    savedTotals: persistence.savedTotals,
     totals,
     calculationSettings: coContext?.settings,
+    footerAmounts,
     totalsStatus: totals ? "ready" : coContextStatus === "loading" ? "loading" : "unavailable",
     totalsError: totals
       ? ""
@@ -1171,6 +1306,7 @@ export function useCustomerSalesAdd(
         coContextMissingMessage(missingTotalsInputs) ||
         "An item or header amount is invalid. Check quantities, prices, discounts, GST Fixed and Rounding Diff.",
     retryCoContext,
+    defaultLineGstType: defaultCoGstType(savedOrder?.header.gstType, originalCustomer.current?.gstType, coContext?.defaultGstType),
     coTaxOptions: Object.entries(coContext?.taxRates ?? {}).map(([id, rate]) => ({
       id,
       text: gstRateLabel(id, rate),

@@ -77,9 +77,11 @@ function calculate(o: FooterOptions) {
     totalLessTax = subtotal - totalDiscount - (o.inclusive ? gstAmount : 0);
     billAmount = RD(totalLessTax, 2) + RD(gstAmount, 2) - RD(withholdingTax, 2);
     if (o.pwd != null) billAmount -= RD(pwdDiscount, 2);
-  } else
+  } else {
+    totalLessTax = RD(subtotal, 2) - RD(o.discount, 2) - (o.inclusive ? RD(gstAmount, 2) : 0);
     billAmount =
       RD(subtotal, 2) - RD(o.discount, 2) + (o.inclusive ? -RD(gstAmount, 2) : RD(gstAmount, 2));
+  }
   return {
     subtotal,
     gstAmount,

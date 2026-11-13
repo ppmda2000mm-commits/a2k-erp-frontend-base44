@@ -1,10 +1,23 @@
+import { useModalViewport } from "@/hooks/use-modal-viewport";
+import { installDialogDrag } from "./dialog-drag";
+import "./dialog-drag.css";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { useState, type ComponentProps } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 
 import { DialogLayerContext, useDialogLayer, useDialogStack } from "./dialog-layer";
 
 import { cn } from "@/components/ui/utils";
+
+const DialogOpenContext = createContext(false);
 
 function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(props.defaultOpen ?? false);
@@ -14,19 +27,21 @@ function Dialog(props: ComponentProps<typeof DialogPrimitive.Root>) {
   const layer = useDialogStack(open && props.modal !== false);
 
   return (
-    <DialogLayerContext.Provider value={layer}>
-      <DialogPrimitive.Root
-        {...props}
-        open={open}
-        onOpenChange={(value) => {
-          if (props.open === undefined) {
-            setUncontrolledOpen(value);
-          }
+    <DialogOpenContext.Provider value={open}>
+      <DialogLayerContext.Provider value={layer}>
+        <DialogPrimitive.Root
+          {...props}
+          open={open}
+          onOpenChange={(value) => {
+            if (props.open === undefined) {
+              setUncontrolledOpen(value);
+            }
 
-          props.onOpenChange?.(value);
-        }}
-      />
-    </DialogLayerContext.Provider>
+            props.onOpenChange?.(value);
+          }}
+        />
+      </DialogLayerContext.Provider>
+    </DialogOpenContext.Provider>
   );
 }
 
@@ -68,9 +83,48 @@ function DialogContent({
   className,
   style,
   children,
+  ref: forwardedRef,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content>) {
   const layer = useDialogLayer();
+  const open = useContext(DialogOpenContext);
+  const viewport = useModalViewport();
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  const latest = useRef({ layer, viewport });
+  latest.current = { layer, viewport };
+  const drag = useRef<ReturnType<typeof installDialogDrag> | null>(null);
+  const contentRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      setNode(element);
+      if (typeof forwardedRef === "function") return forwardedRef(element);
+      if (forwardedRef) forwardedRef.current = element;
+    },
+    [forwardedRef],
+  );
+  useLayoutEffect(() => {
+    if (!node || !open) return;
+    const controller = installDialogDrag(node, {
+      topmost: () => latest.current.layer.topmost,
+      bounds: () => {
+        if (window.parent !== window) return latest.current.viewport;
+        const visual = window.visualViewport;
+        return {
+          left: visual?.offsetLeft ?? 0,
+          top: visual?.offsetTop ?? 0,
+          width: visual?.width ?? window.innerWidth,
+          height: visual?.height ?? window.innerHeight,
+        };
+      },
+    });
+    drag.current = controller;
+    return () => {
+      controller.dispose();
+      drag.current = null;
+    };
+  }, [node, open]);
+  useLayoutEffect(() => {
+    drag.current?.recheck();
+  }, [viewport, style, layer.topmost]);
 
   return (
     <DialogPortal>
@@ -78,6 +132,8 @@ function DialogContent({
 
       <DialogPrimitive.Content
         {...props}
+        data-draggable-dialog=""
+        ref={contentRef}
         className={cn(
           "fixed top-1/2 left-1/2",
           "w-[calc(100%-2rem)] max-w-lg",
@@ -118,7 +174,9 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-1", className)} {...props} />;
+  return (
+    <div data-dialog-drag-handle="" className={cn("flex flex-col gap-1", className)} {...props} />
+  );
 }
 
 function DialogFooter({ className, ...props }: ComponentProps<"div">) {
@@ -128,6 +186,7 @@ function DialogFooter({ className, ...props }: ComponentProps<"div">) {
 function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
+      data-dialog-drag-handle=""
       className={cn("text-foreground text-base font-semibold", className)}
       {...props}
     />

@@ -18,7 +18,40 @@ export type CoCalculationSettings = {
   seniorCitizenPwdEnabled?: boolean;
   withholdingTaxTypeEnabled?: boolean;
 };
+function discountOrZero<T>(value: T, zero: T): T {
+  return value == null || (typeof value === "string" && value.trim() === "") ? zero : value;
+}
+
+// Normalize calculation copies, never editable order state. Saved row operands
+// remain fractions; editable details remain percentages. Supplied invalid values
+// are retained so validation, rather than defaulting, rejects them.
+export function normalizeCoCalculationLines(lines: SalesOrderLine[]): SalesOrderLine[] {
+  return lines.map((line) => ({
+    ...line,
+    discount1: discountOrZero(line.discount1, 0),
+    discount2: discountOrZero(line.discount2, 0),
+    discount3: discountOrZero(line.discount3, 0),
+    ...(line.details
+      ? {
+          details: {
+            ...line.details,
+            discount1: discountOrZero(line.details.discount1, "0"),
+            discount2: discountOrZero(line.details.discount2, "0"),
+            discount3: discountOrZero(line.details.discount3, "0"),
+          },
+        }
+      : {}),
+  }));
+}
+
 export function coTotalsMissingInputs(
+  lines: SalesOrderLine[],
+  settings?: CoCalculationSettings,
+  header?: CoHeaderDraft,
+): string[] {
+  return missingNormalizedInputs(normalizeCoCalculationLines(lines), settings, header);
+}
+function missingNormalizedInputs(
   lines: SalesOrderLine[],
   settings?: CoCalculationSettings,
   header?: CoHeaderDraft,
@@ -39,16 +72,15 @@ export function coTotalsMissingInputs(
     const label = line.product ? `Item ${line.product}` : "New item";
     if (!finiteOperand(line.quantity)) missing.push(`${label}: quantity`);
     if (!finiteOperand(line.price)) missing.push(`${label}: unit price`);
-    if (line.details)
-      for (const key of ["discount1", "discount2", "discount3"] as const) {
-        const value = line.details[key];
-        if (!finiteOperand(value) || Number(value) < 0 || Number(value) > 100)
-          missing.push(`${label}: ${key} (0–100%)`);
-      }
+    for (const key of ["discount1", "discount2", "discount3"] as const) {
+      const value = lineDiscount(line, key);
+      if (!Number.isFinite(value) || value < 0 || value > 1)
+        missing.push(`${label}: ${key} (0–100%)`);
+    }
   }
   if (header)
     for (const key of ["gstFixed", "roundingDifference"] as const) {
-      if (header.fields[key] != null && !finiteOperand(header.fields[key]))
+      if (!Number.isFinite(optionalZeroOperand(header.fields[key])))
         missing.push(key === "gstFixed" ? "GST Fixed" : "Rounding Diff / header discount");
     }
   if (settings?.countryCode === "PH") {
@@ -79,6 +111,17 @@ export function coTotalsMissingInputs(
 function finiteOperand(value: string | undefined) {
   return value != null && value.trim() !== "" && Number.isFinite(Number(value));
 }
+// Only optional zero-neutral inputs use this default; malformed values stay invalid.
+function optionalZeroOperand(value: unknown): number {
+  if (value == null || (typeof value === "string" && value.trim() === "")) return 0;
+  return typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
+}
+function lineDiscount(line: SalesOrderLine, key: "discount1" | "discount2" | "discount3") {
+  // Editable details are percentages; saved row operands without details are fractions.
+  return line.details
+    ? optionalZeroOperand(line.details[key]) / 100
+    : optionalZeroOperand(line[key]);
+}
 function phOperand(line: SalesOrderLine, key: string, enabled?: boolean) {
   const legacy = line.details?.legacy;
   if (legacy && Object.hasOwn(legacy, key))
@@ -104,22 +147,24 @@ function legacyGross(value: number) {
     1e6
   );
 }
-export function calculateCoTotals(
+function calculateAmounts(
   h: CoHeaderDraft,
   lines: SalesOrderLine[],
   settings?: CoCalculationSettings,
+  allowMissingGst = false,
 ): CoTotals | null {
   // These are company settings, not the delivery country or guessed tax defaults.
-  if (coTotalsMissingInputs(lines, settings, h).length || !settings) return null;
-  const rows = lines.map((line) => {
-    const row = Array<number>(68).fill(0),
-      d = line.details;
+  const inputs = normalizeCoCalculationLines(lines);
+  const missing = missingNormalizedInputs(inputs, settings, h);
+  if (missing.some((key) => !allowMissingGst || key !== "lines.gstRate") || !settings) return null;
+  const rows = inputs.map((line) => {
+    const row = Array<number>(68).fill(0);
     row[3] = Number(line.quantity);
     row[5] = Number(line.price);
-    row[18] = line.gstRate!;
-    row[24] = d ? Number(d.discount1) / 100 : (line.discount1 ?? 0);
-    row[25] = d ? Number(d.discount2) / 100 : (line.discount2 ?? 0);
-    row[26] = d ? Number(d.discount3) / 100 : (line.discount3 ?? 0);
+    row[18] = line.gstRate == null ? NaN : line.gstRate;
+    row[24] = lineDiscount(line, "discount1");
+    row[25] = lineDiscount(line, "discount2");
+    row[26] = lineDiscount(line, "discount3");
     // MVC Get_Detail column 65 derives this amount, it is not a persisted setting.
     const discount = Math.abs((1 - row[24]) * (1 - row[25]) * (1 - row[26]));
     row[65] = (1 - discount) * legacyGross(row[3] * row[5]);
@@ -130,8 +175,8 @@ export function calculateCoTotals(
   });
   const ph = settings?.countryCode === "PH";
   if (ph && rows.some((row) => ![row[65], row[66], row[7]].every(Number.isFinite))) return null;
-  const fixed = Number(h.fields.gstFixed ?? 0),
-    discount = Number(h.fields.roundingDifference ?? 0);
+  const fixed = optionalZeroOperand(h.fields.gstFixed),
+    discount = optionalZeroOperand(h.fields.roundingDifference);
   const result = ph
     ? PH_CalFooters(
         rows,
@@ -184,5 +229,27 @@ export function calculateCoTotals(
     billAmount: RD(h.flags.taxInclusive ? result.subtotal : result.billAmount, 2),
     gstAmount: RD(result.gstAmount, 2),
   };
-  return Object.values(totals).every(Number.isFinite) ? totals : null;
+  return allowMissingGst || Object.values(totals).every(Number.isFinite) ? totals : null;
+}
+
+// Save/preflight still require the complete calculation, including confirmed GST rates.
+export function calculateCoTotals(h: CoHeaderDraft, lines: SalesOrderLine[], settings?: CoCalculationSettings): CoTotals | null {
+  return calculateAmounts(h, lines, settings);
+}
+export type CoFooterAmounts = {
+  subtotal: number | null;
+  gstAmount: number | null;
+  totalLessTax: number | null;
+  displayedBillAmount: number | null;
+};
+// These partial amounts are for rendering only; never use them in a save payload.
+export function calculateCoFooterAmounts(h: CoHeaderDraft, lines: SalesOrderLine[], settings?: CoCalculationSettings): CoFooterAmounts {
+  const amounts = lines.length ? calculateAmounts(h, lines, settings, true) : null;
+  const available = (value: number | undefined) => value != null && Number.isFinite(value) ? value : null;
+  return {
+    subtotal: available(amounts?.subtotal),
+    gstAmount: available(amounts?.gstAmount),
+    totalLessTax: available(amounts?.totalLessTax),
+    displayedBillAmount: available(amounts?.displayedBillAmount),
+  };
 }

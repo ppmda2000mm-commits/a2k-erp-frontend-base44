@@ -43,6 +43,38 @@ export type CurrencyExchangeRate = {
 };
 
 export type SalesPersonsQuery = PagedQuery;
+export type QuotationOption = {
+  value: number;
+  text: string;
+  quotationType: string;
+  transactionNumber: number;
+  documentNumber: string | null;
+  quotationDate: string | null;
+};
+
+type SalesOrderCacheIdentity = {
+  company: string;
+  transactionType: string;
+  transactionNumber: number | string;
+};
+
+// All endpoint aliases in this file inject into the SAME base-api instance.
+// The listing provides SalesOrders/LIST; detail keys include the company.
+export const salesOrderDetailTag = (id: SalesOrderCacheIdentity) => ({
+  type: "SalesOrders" as const,
+  id: JSON.stringify([id.company, id.transactionType, String(id.transactionNumber)]),
+});
+const invalidateSavedSalesOrder = (
+  result: ApiResponse<unknown> | undefined,
+  error: unknown,
+  identity?: SalesOrderCacheIdentity,
+) =>
+  !error && result?.success === true && result.data !== false
+    ? [
+        { type: "SalesOrders" as const, id: "LIST" },
+        ...(identity ? [salesOrderDetailTag(identity)] : []),
+      ]
+    : [];
 
 const pdsuEndpoints = {
   pdsu1: "/api/Projects/GetProjects",
@@ -53,12 +85,47 @@ const pdsuEndpoints = {
 
 export const customerSalesAddApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    getSalesOrderQuotationOptions: builder.query<
+      ApiResponse<QuotationOption[]>,
+      { company: string; transactionNumber: number; keyword: string }
+    >({
+      query: ({ company, transactionNumber, keyword }) => ({
+        url: `/api/SalesOrders/${encodeURIComponent(company)}/CO/${transactionNumber}/QuotationOptions`,
+        params: { keyword, limit: 30 },
+        validateStatus: (response, body) => response.ok && body?.success === true && Array.isArray(body.data),
+      }),
+    }),
+    loadSalesOrderQuotation: builder.mutation<
+      ApiResponse<{
+        company: string;
+        transactionType: string;
+        transactionNumber: number;
+        quotationType: string;
+        quotationNumber: number;
+        importedLineCount: number;
+        alreadyLoaded: boolean;
+        serialNumbers: number[];
+      }>,
+      { company: string; transactionNumber: number; quotationNumber: number }
+    >({
+      query: ({ company, transactionNumber, quotationNumber }) => ({
+        url: `/api/SalesOrders/${encodeURIComponent(company)}/CO/${transactionNumber}/LoadQuotation`,
+        method: "POST",
+        body: { quotationType: "CQ", quotationNumber },
+        validateStatus: (response, body) => response.ok && body?.success === true && !!body.data,
+      }),
+      // Renew before this non-replayable POST. Never retry even an authentication failure.
+      extraOptions: { renewBeforeSubmit: true, noReplay: true },
+      invalidatesTags: (result, error, id) =>
+        invalidateSavedSalesOrder(result, error, { ...id, transactionType: "CO" }),
+    }),
     updateSalesOrderDeliveryDate: builder.mutation<
       ApiResponse<unknown>,
       {
         transactionType: string;
         transactionNumber: number;
         deliveryDate: string;
+        company?: string;
       }
     >({
       query: ({ transactionType, transactionNumber, deliveryDate }) => ({
@@ -68,6 +135,12 @@ export const customerSalesAddApi = api.injectEndpoints({
         validateStatus: (response, body) =>
           response.ok && body?.success === true && body.data !== false,
       }),
+      invalidatesTags: (result, error, id) =>
+        invalidateSavedSalesOrder(
+          result,
+          error,
+          id.company ? { ...id, company: id.company } : undefined,
+        ),
     }),
     getSavedSalesOrder: builder.query<
       ApiResponse<SavedSalesOrder>,
@@ -77,6 +150,7 @@ export const customerSalesAddApi = api.injectEndpoints({
         transactionNumber: string;
       }
     >({
+      providesTags: (_result, _error, id) => [salesOrderDetailTag(id)],
       query: ({ company, transactionType, transactionNumber }) => ({
         url: `/api/SalesOrders/GetSalesOrder/${encodeURIComponent(company)}/${encodeURIComponent(transactionType)}/${encodeURIComponent(transactionNumber)}`,
         validateStatus: (response, body) => response.ok && body?.success === true,
@@ -362,6 +436,8 @@ export const customerSalesAddApi = api.injectEndpoints({
 });
 
 export const {
+  useLazyGetSalesOrderQuotationOptionsQuery,
+  useLoadSalesOrderQuotationMutation,
   useUpdateSalesOrderDeliveryDateMutation,
   useGetSavedSalesOrderQuery,
   useLazyGetSavedSalesOrderQuery,
@@ -415,7 +491,7 @@ export const orderLineApi = api.injectEndpoints({
         body,
         validateStatus: (response, body) => response.ok && body?.success === true,
       }),
-      invalidatesTags: (_result, error) => (error ? [] : ["SalesOrders"]),
+      invalidatesTags: (result, error, id) => invalidateSavedSalesOrder(result, error, id),
     }),
   }),
 });
@@ -442,7 +518,7 @@ export const inlineOrderLineApi = api.injectEndpoints({
         validateStatus: (response, body) =>
           response.ok && body?.success === true && body.data !== false,
       }),
-      invalidatesTags: (_result, error) => (error ? [] : ["SalesOrders"]),
+      invalidatesTags: (result, error, id) => invalidateSavedSalesOrder(result, error, id),
     }),
     deleteSalesOrderDetail: builder.mutation<ApiResponse<unknown>, DetailIdentity>({
       query: (id) => ({
@@ -451,7 +527,7 @@ export const inlineOrderLineApi = api.injectEndpoints({
         validateStatus: (response, body) =>
           response.ok && body?.success === true && body.data !== false,
       }),
-      invalidatesTags: (_result, error) => (error ? [] : ["SalesOrders"]),
+      invalidatesTags: (result, error, id) => invalidateSavedSalesOrder(result, error, id),
     }),
   }),
 });
@@ -476,7 +552,14 @@ export const coHeaderApi = api.injectEndpoints({
         body,
         validateStatus: (response, body) => response.ok && body?.success === true,
       }),
-      invalidatesTags: (_result, error) => (error ? [] : ["SalesOrders"]),
+      invalidatesTags: (result, error, id) =>
+        invalidateSavedSalesOrder(
+          result,
+          error,
+          id.transactionNumber == null
+            ? (result?.data ?? undefined)
+            : { ...id, transactionNumber: id.transactionNumber },
+        ),
     }),
   }),
 });
@@ -506,7 +589,7 @@ export const salesOrderShippingApi = api.injectEndpoints({
         validateStatus: (response, body) =>
           response.ok && body?.success === true && body.data !== false,
       }),
-      invalidatesTags: (_result, error) => (error ? [] : ["SalesOrders"]),
+      invalidatesTags: (result, error, id) => invalidateSavedSalesOrder(result, error, id),
     }),
   }),
 });

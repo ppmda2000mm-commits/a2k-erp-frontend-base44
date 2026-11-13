@@ -1,3 +1,4 @@
+import { useAppMessage } from "@/app/use-app-message";
 import { useUpdateSalesOrderDeliveryDateMutation } from "../customer-sales-add-api";
 import { customerErrorMessage } from "../../maintenance/customer-maintenance-validation";
 import type { SavedSalesOrder } from "../types/saved-sales-order.types";
@@ -6,14 +7,13 @@ import type { DeliveryDateUpdate } from "../components/delivery-date-control";
 export function useDeliveryDateUpdate({
   savedOrder,
   permitted,
-  refetchOrder,
-  notify,
+  onUpdated,
 }: {
   savedOrder?: SavedSalesOrder;
   permitted: boolean;
-  refetchOrder: () => Promise<unknown>;
-  notify: (message: string) => void;
+  onUpdated: (deliveryDate: string) => void;
 }): DeliveryDateUpdate {
+  const message = useAppMessage();
   const [update] = useUpdateSalesOrderDeliveryDateMutation();
   const header = savedOrder?.header;
   const enabled =
@@ -38,21 +38,15 @@ export function useDeliveryDateUpdate({
       }
       try {
         const result = await update({
+          ...(header.company ? { company: header.company } : {}),
           transactionType: header.transactionType,
           transactionNumber: header.transactionNumber,
           deliveryDate,
         }).unwrap();
         if (!result.success || result.data === false)
           return { success: false, message: result.message || "Unable to update delivery date." };
-        notify(result.message || "Delivery date updated successfully.");
-        try {
-          await refetchOrder();
-        } catch (error) {
-          return {
-            success: false,
-            message: `Delivery date updated, but refreshing the order failed. ${customerErrorMessage(error)}`,
-          };
-        }
+        onUpdated(deliveryDate);
+        void message.success({ key: "co-delivery-date", content: result.message || "Delivery date updated successfully.", duration: 3 });
         return { success: true };
       } catch (error) {
         return { success: false, message: customerErrorMessage(error) };

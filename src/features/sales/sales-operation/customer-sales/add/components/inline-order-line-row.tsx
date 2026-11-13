@@ -1,4 +1,6 @@
+import { useCoLineGst } from "../hooks/use-co-line-gst";
 import { Input } from "@/components/ui/input";
+import { CoUom } from "./co-uom";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { CustomerPriceProductLookup } from "../../maintenance/components/customer-price-product-lookup";
 import { useGetProductMaintenanceLookupQuery } from "../../product-maintenance/product-maintenance-api";
@@ -22,6 +24,7 @@ export function InlineOrderLineRow({
   const disabled = salesOrder.saving;
   const change = editor.change;
   const detail = (values: Partial<OrderLineDetails>) => change({ details: values });
+  const selectGst = useCoLineGst(salesOrder.company, draft, salesOrder.defaultLineGstType, (gstType) => detail({ gstType }));
   const fieldKeys: Record<string, string> = {
     "Line memo": "itemMemo",
     "Product description": "description",
@@ -83,9 +86,11 @@ export function InlineOrderLineRow({
             onChange={() => salesOrder.setSelectedRowId(draft.id)}
           />
         </td>
-        <td>{draft.serverSerialNumber ?? sequence}</td>
+        <td className="so-line-number-cell">{draft.serverSerialNumber ?? sequence}</td>
         <td>
           <CustomerPriceProductLookup
+            activeOnly
+            createInCompany={salesOrder.company}
             id={`inline-product-${draft.id}`}
             label="Product"
             value={draft.product}
@@ -95,6 +100,8 @@ export function InlineOrderLineRow({
               change({
                 product: product?.product ?? "",
                 description: product?.productName ?? draft.description,
+                uom: product?.salesUnit ?? "",
+                stockUom: product?.stockUnit ?? "",
               })
             }
           />
@@ -107,14 +114,21 @@ export function InlineOrderLineRow({
         </td>
         <td>{field("Quantity", draft.quantity, (quantity) => change({ quantity }), "number")}</td>
         <td>
-          <SearchableSelect
-            label="UOM"
-            value={draft.uom}
-            options={units.currentData ?? []}
-            disabled={disabled || draft.referenceLocked === true}
-            onValueChange={(uom) => change({ uom })}
-          />
-          {message("uom")}
+          <CoUom
+            company={salesOrder.company}
+            product={draft.product}
+            uom={draft.uom}
+            stockUom={draft.stockUom}
+          >
+            <SearchableSelect
+              label="UOM"
+              value={draft.uom}
+              options={units.currentData ?? []}
+              disabled={disabled || draft.referenceLocked === true}
+              onValueChange={(uom) => change({ uom })}
+            />
+            {message("uom")}
+          </CoUom>
         </td>
         <td>{field("Unit price", draft.price, (price) => change({ price }), "number")}</td>
         <td className="so-money">
@@ -166,7 +180,7 @@ export function InlineOrderLineRow({
                 value={draft.details.gstType}
                 options={salesOrder.coTaxOptions}
                 disabled={disabled}
-                onValueChange={(gstType) => detail({ gstType })}
+                onValueChange={(gstType) => { selectGst(); change({ gstTypeSelected: true, details: { gstType } }); }}
               />
               {message("gstType")}
             </label>

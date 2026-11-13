@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { LoadQuotationDialog } from "./load-quotation-dialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,8 @@ import type { CustomerSalesAddState } from "../hooks/use-customer-sales-add";
 
 import { AdditionalHeaderInfoDialog } from "./additional-header-info-dialog";
 import { Field } from "./field";
+import { headerLimits } from "../co-validation";
+import { useCoFormSettings } from "../co-form-settings";
 
 type CustomerSalesMainFormProps = {
   salesOrder: CustomerSalesAddState;
@@ -20,6 +23,7 @@ export function CustomerSalesMainForm({
   salesOrder,
   deliveryDateUpdate,
 }: CustomerSalesMainFormProps) {
+  const { visible } = useCoFormSettings();
   const handleCustomerChange = (code: string) => {
     salesOrder.selectCustomer(code);
   };
@@ -35,6 +39,8 @@ export function CustomerSalesMainForm({
       aria-invalid={!!salesOrder.saveErrors[key]}
       aria-describedby={salesOrder.saveErrors[key] ? "co-header-" + key + "-error" : undefined}
       type={inputType}
+      maxLength={headerLimits[key]}
+      step={inputType === "number" ? "any" : undefined}
       value={salesOrder.fields[key]}
       placeholder={placeholder}
       onChange={(event) => salesOrder.updateField(key, event.target.value)}
@@ -166,13 +172,6 @@ export function CustomerSalesMainForm({
           >
             {input("exchangeRate", "Exchange Rate", "Enter exchange rate", "number")}
           </Field>
-
-          {salesOrder.savedOrder && (
-            <p className="so-hint">
-              Saved order loaded. Header changes use the shared save coordinator; unavailable
-              contracts are reported before saving.
-            </p>
-          )}
         </div>
 
         <div className="so-fields">
@@ -190,7 +189,7 @@ export function CustomerSalesMainForm({
               onChange={(value) => salesOrder.updateField("deliveryDate", value)}
               transactionNumber={salesOrder.savedOrder?.header.transactionNumber}
               update={deliveryDateUpdate}
-              onError={salesOrder.setNotice}
+              onError={salesOrder.deliveryDateError}
             />
           </Field>
           <div className="so-flags">
@@ -201,7 +200,7 @@ export function CustomerSalesMainForm({
                 ["notify", "Notify"],
               ] as const
             ).map(([key, label]) => (
-              <label key={key}>
+              <label key={key} hidden={!visible(key)}>
                 <input
                   type="checkbox"
                   role="switch"
@@ -222,6 +221,7 @@ export function CustomerSalesMainForm({
           <div className="so-actions so-form-actions">
             <Button
               id="so-additional-header"
+              hidden={!visible("additionalButton")}
               size="sm"
               variant="outline"
               onClick={() => salesOrder.setAdditionalHeaderOpen(true)}
@@ -230,7 +230,12 @@ export function CustomerSalesMainForm({
               Additional
             </Button>
 
-            <Button size="sm" onClick={() => salesOrder.unavailable("Load Quotation")}>
+            <Button
+              hidden={!visible("loadQuotationButton")}
+              size="sm"
+              disabled={salesOrder.saving || !salesOrder.editorAccess.canWrite || salesOrder.type !== "CO"}
+              onClick={salesOrder.quotation.show}
+            >
               Load Quotation
             </Button>
           </div>
@@ -269,7 +274,13 @@ export function CustomerSalesMainForm({
           </p>
         )}
 
+      {salesOrder.quotation.open && <LoadQuotationDialog salesOrder={salesOrder} />}
       {salesOrder.additionalHeaderOpen && <AdditionalHeaderInfoDialog salesOrder={salesOrder} />}
+      {salesOrder.customerSearchHasNoMatches && (
+        <Button type="button" variant="outline" onClick={salesOrder.createCustomer}>
+          Create Customer
+        </Button>
+      )}
 
       {salesOrder.notice && (
         <div role="status" className="so-notice">

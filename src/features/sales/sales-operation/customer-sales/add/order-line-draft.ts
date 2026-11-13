@@ -48,13 +48,18 @@ export function createOrderLineDraft(
 
 // A21OPOrder/Script.cshtml callcalculateValue + general_new.js calculateValues.
 // Keep the confirmed 100%-off correction rather than legacy's zero-multiplier fallback.
+function optionalDiscountPercent(value: unknown): number {
+  if (value == null || (typeof value === "string" && value.trim() === "")) return 0;
+  return typeof value === "string" || typeof value === "number" ? Number(value) : NaN;
+}
 export function calculateOrderLineDraft(draft: OrderLineDraft, settings?: CoCalculationSettings) {
   const quantity = Number(draft.quantity),
     price = Number(draft.price);
   const discounts = [draft.details.discount1, draft.details.discount2, draft.details.discount3].map(
-    (value) => Number(value) / 100,
+    (value) => optionalDiscountPercent(value) / 100,
   );
   if (![quantity, price, ...discounts].every(Number.isFinite)) return null;
+  if (discounts.some((discount) => discount < 0 || discount > 1)) return null;
   const remaining = Number(
     Math.abs(discounts.reduce((factor, discount) => factor * (1 - discount), 1)).toFixed(15),
   );
@@ -111,18 +116,7 @@ export function orderLineFieldKey(label: string) {
 }
 export function isOrderLineRequired(key: string, draft: OrderLineDraft) {
   return (
-    [
-      "product",
-      "uom",
-      "quantity",
-      "price",
-      "gstType",
-      "warehouse",
-      "discount1",
-      "discount2",
-      "discount3",
-      "serviceCost",
-    ].includes(key) ||
+    ["product", "uom", "quantity", "price", "gstType", "warehouse", "serviceCost"].includes(key) ||
     (["quotationNumber", "quotationLineNumber"].includes(key) &&
       !!(draft.details.quotationNumber || draft.details.quotationLineNumber))
   );
@@ -143,12 +137,8 @@ export function getOrderLineErrors(draft: OrderLineDraft): OrderLineErrors {
   if (!d.gstType.trim()) errors.gstType = "Enter a sales GST type.";
   if (!d.warehouse.trim()) errors.warehouse = "Select a warehouse.";
   for (const key of ["discount1", "discount2", "discount3"] as const) {
-    if (
-      !d[key].trim() ||
-      !Number.isFinite(Number(d[key])) ||
-      Number(d[key]) < 0 ||
-      Number(d[key]) > 100
-    )
+    const value = optionalDiscountPercent(d[key]);
+    if (!Number.isFinite(value) || value < 0 || value > 100)
       errors[key] = "Enter a discount between 0 and 100.";
   }
   if (!d.serviceCost.trim() || !Number.isFinite(Number(d.serviceCost)) || Number(d.serviceCost) < 0)

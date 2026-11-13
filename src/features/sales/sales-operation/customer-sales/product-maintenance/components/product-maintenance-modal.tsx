@@ -295,10 +295,14 @@ export function ProductMaintenanceModal({
               : expanded
                 ? "98dvh"
                 : "90dvh",
-            visibility: viewport && (!viewport.width || !viewport.height) ? "hidden" : undefined,
+            visibility:
+              (window.parent !== window && !viewport) ||
+              (viewport && (!viewport.width || !viewport.height))
+                ? "hidden"
+                : undefined,
           }}
         >
-          <header className="pm-header">
+          <header data-dialog-drag-handle="" className="pm-header">
             <DialogTitle>Product & Service Maintenance</DialogTitle>
             <DialogDescription className="sr-only">
               Enter product details, classification, units, pricing, and attributes.

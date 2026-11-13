@@ -31,7 +31,9 @@ export function OrderLineDraftDialogs({
   onRestoreFocus,
   validationRequested = false,
   calculationSettings,
+  readOnlyReferences = false,
 }: {
+  readOnlyReferences?: boolean;
   validationRequested?: boolean;
   calculationSettings?: CoCalculationSettings;
   kind: LineDialogKind;
@@ -119,7 +121,10 @@ export function OrderLineDraftDialogs({
           aria-required={required}
           aria-invalid={!!errors[key]}
           aria-describedby={errors[key] ? inputId + "-error" : undefined}
-          readOnly={!change}
+          readOnly={
+            !change ||
+            (readOnlyReferences && ["quotationNumber", "quotationLineNumber"].includes(key))
+          }
           onChange={(event) => change?.(event.target.value)}
         />
         <FieldError id={inputId + "-error"} message={errors[key]} />

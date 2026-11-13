@@ -99,7 +99,8 @@ const rawBaseQuery = fetchBaseQuery({
 const authenticatedBaseQuery: BaseQueryFn<
   string | FetchArgs,
   unknown,
-  FetchBaseQueryError | AuthError
+  FetchBaseQueryError | AuthError,
+  { renewBeforeSubmit?: boolean; noReplay?: boolean }
 > = async (args, apiContext, extraOptions) => {
   /*
    * Make sure MVC session is still active and
@@ -148,7 +149,10 @@ const authenticatedBaseQuery: BaseQueryFn<
      *
      * getAccessToken() handles cached/expired tokens.
      */
-    const token = await getAccessToken();
+    const currentToken = await getAccessToken();
+    const token = extraOptions?.renewBeforeSubmit
+      ? await renewAccessToken(currentToken)
+      : currentToken;
 
     /*
      * First API request.
@@ -163,7 +167,7 @@ const authenticatedBaseQuery: BaseQueryFn<
      * Reauthenticate through the active MVC session
      * and retry exactly once.
      */
-    if (result.error?.status === 401) {
+    if (result.error?.status === 401 && !extraOptions?.noReplay) {
       const replacementToken = await renewAccessToken(token);
 
       ensureActive();

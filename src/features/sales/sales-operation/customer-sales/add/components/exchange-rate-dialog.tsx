@@ -72,9 +72,11 @@ export function ExchangeRateDialog({ salesOrder }: ExchangeRateDialogProps) {
       }}
     >
       <DialogContent
-        className="max-w-sm border-green-600 bg-green-50 p-4 text-green-950"
+        className="border-green-600 bg-green-50 p-4 text-green-950"
         style={{
           fontSize: "var(--global-font-size, 14px)",
+          width: 600,
+          maxWidth: "calc(100vw - 32px)",
           position: "fixed",
           left: viewport ? viewport.left + viewport.width / 2 : "50%",
           top: viewport ? viewport.top + viewport.height / 2 : "50%",
@@ -85,7 +87,7 @@ export function ExchangeRateDialog({ salesOrder }: ExchangeRateDialogProps) {
           animation: "none",
           transition: "none",
           ...(viewport && {
-            maxWidth: `min(24rem, ${viewport.width}px)`,
+            maxWidth: `min(calc(100vw - 32px), ${Math.max(0, viewport.width - 32)}px)`,
             maxHeight: viewport.height,
             overflow: "auto",
             visibility: viewport.width === 0 || viewport.height === 0 ? "hidden" : "visible",
@@ -103,13 +105,13 @@ export function ExchangeRateDialog({ salesOrder }: ExchangeRateDialogProps) {
           <p>Default rate: {rateChoice.defaultRate}</p>
         </div>
         <DialogDescription className="mt-3 text-[length:inherit] text-green-900">
-          Click OK for the latest rate. Click Cancel for the default rate.
+          Click <strong>OK</strong> for the latest rate. Click <strong>Cancel</strong> for the default rate.
         </DialogDescription>
         <DialogFooter className="mt-4">
           <Button
             type="button"
             variant="outline"
-            className="h-8 border-green-600 text-[length:inherit] text-green-900"
+            className="w-[88px] min-w-[88px] max-w-[88px] h-[40px] min-h-[40px] max-h-[40px] items-center justify-center font-bold border-green-600 text-[length:inherit] text-green-900"
             onClick={salesOrder.cancelRate}
           >
             Cancel
@@ -117,7 +119,7 @@ export function ExchangeRateDialog({ salesOrder }: ExchangeRateDialogProps) {
           <Button
             type="button"
             autoFocus
-            className="h-8 bg-green-700 text-[length:inherit] text-white hover:bg-green-800"
+            className="w-[88px] min-w-[88px] max-w-[88px] h-[40px] min-h-[40px] max-h-[40px] items-center justify-center font-bold bg-green-700 text-[length:inherit] text-white hover:bg-green-800"
             onClick={salesOrder.confirmRate}
           >
             OK

@@ -73,7 +73,7 @@ export function CustomerSalesListPage() {
           }
         />
       </section>
-      {report && (
+      {report && report.company === company && (
         <SalesOrderReportFormatDialog
           key={JSON.stringify(report)}
           request={report}

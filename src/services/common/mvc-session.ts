@@ -1,3 +1,5 @@
+import { sessionDiagnostic } from "./session-diagnostics";
+
 export class MvcSessionExpiredError extends Error {
   constructor() {
     super("Your MVC session expired. Returning to sign in.");
@@ -42,19 +44,39 @@ export function checkMvcSession(force = false): Promise<void> {
     return Promise.reject(error);
   }
   const requestId = crypto.randomUUID();
+  const started = performance.now();
+  sessionDiagnostic("request-created", requestId, started, {
+    expectedParentOrigin: origin,
+    embedded: window.parent !== window,
+    diagnosticsVersion: "session-v1",
+  });
   pending = new Promise<void>((resolve, reject) => {
     const cleanup = () => {
       window.clearTimeout(timeout);
       window.removeEventListener("message", receive);
     };
     const receive = (event: MessageEvent) => {
-      if (
-        event.origin !== origin ||
-        event.source !== window.parent ||
-        event.data?.type !== "A2000_MVC_SESSION_RESULT" ||
-        event.data.requestId !== requestId
-      )
+      const reason =
+        event.origin !== origin ? "origin" :
+        event.source !== window.parent ? "source" :
+        event.data?.type !== "A2000_MVC_SESSION_RESULT" ? "type" :
+        event.data.requestId !== requestId ? "requestId" : undefined;
+      if (reason) {
+        sessionDiagnostic("message-rejected", requestId, started, {
+          reason,
+          receivedOrigin: event.origin,
+          sourceMatches: event.source === window.parent,
+          typeMatches: event.data?.type === "A2000_MVC_SESSION_RESULT",
+          requestIdMatches: event.data?.requestId === requestId,
+        });
         return;
+      }
+      sessionDiagnostic("response-accepted", requestId, started, {
+        receivedOrigin: event.origin,
+        status: typeof event.data.status === "number" ? event.data.status : undefined,
+        authenticated: event.data.authenticated === true,
+        expired: event.data.code === "MVC_SESSION_EXPIRED",
+      });
       cleanup();
       if (event.data.status === 401 && event.data.code === "MVC_SESSION_EXPIRED") {
         confirmExpiry(origin);
@@ -72,12 +94,15 @@ export function checkMvcSession(force = false): Promise<void> {
       }
     };
     const timeout = window.setTimeout(() => {
+      sessionDiagnostic("timeout", requestId, started, { expectedParentOrigin: origin });
       cleanup();
       checkedAt = 0;
       reject(new Error("MVC session check timed out."));
     }, 15_000);
     window.addEventListener("message", receive);
+    sessionDiagnostic("listener-registered", requestId, started);
     window.parent.postMessage({ type: "A2000_MVC_SESSION_REQUEST", requestId }, origin);
+    sessionDiagnostic("request-sent", requestId, started, { targetOrigin: origin });
   }).finally(() => {
     pending = null;
   });

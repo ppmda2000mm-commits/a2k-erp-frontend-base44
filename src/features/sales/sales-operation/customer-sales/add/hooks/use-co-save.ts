@@ -1,4 +1,9 @@
-﻿import { useLayoutEffect, useRef, useState } from "react";
+import {
+  useSaveSalesOrderAdditionalDetailMutation,
+  type AdditionalBody,
+} from "../customer-sales-additional-api";
+import { useLayoutEffect, useRef, useState } from "react";
+import { quotationContextSnapshot } from "../co-quotation-context";
 import {
   useCreateOrderItemMutation,
   useSaveCoHeaderMutation,
@@ -18,7 +23,8 @@ import {
 } from "../co-save-coordinator";
 import type { SavedSalesOrder } from "../types/saved-sales-order.types";
 import { validateCoHeader } from "../co-validation";
-import { refreshSavedOrderLine, savedOrderLine } from "../saved-order-line";
+import { refreshSavedOrderLine } from "../saved-order-line";
+import { readCoSavedTotals, type CoSavedTotals } from "../co-saved-totals";
 import type { SalesOrderLine } from "../types/customer-sales-add.types";
 
 export function useCoSave(
@@ -27,15 +33,23 @@ export function useCoSave(
   preflight?: CoSaveAdapters["preflight"],
   onLinesSaved?: (lines: SalesOrderLine[]) => void,
   onShippingSaved?: (body: ShippingBody) => void,
+  onAdditionalSaved?: (body: AdditionalBody) => void,
 ) {
   const [, render] = useState(0);
   const [saveHeader] = useSaveCoHeaderMutation();
   const [saveDetail] = useCreateOrderItemMutation();
   const [updateDetail] = useUpdateSalesOrderDetailMutation();
   const [getOrder] = useLazyGetSavedSalesOrderQuery();
+  const [saveAdditional] = useSaveSalesOrderAdditionalDetailMutation();
   const [saveShipping] = useSaveSalesOrderShippingMutation();
   const [saving, setSaving] = useState(false);
   const [refreshPending, setRefreshPending] = useState(false);
+  const [savedTotals, setSavedTotals] = useState<CoSavedTotals | null>(() =>
+    typeof savedOrder?.header.billAmount === "number" &&
+    Number.isFinite(savedOrder.header.billAmount)
+      ? readCoSavedTotals(savedOrder.header)
+      : null,
+  );
   const inFlight = useRef<Promise<boolean> | null>(null);
   const partialSave = useRef(false);
   const pendingRefresh = useRef(new Map<number, SalesOrderLine>());
@@ -55,8 +69,8 @@ export function useCoSave(
           documentNumber: h.documentNumber,
         }
       : null;
-    // The current GET omits four fields overwritten by PUT. Fail safely instead
-    // of sending empty defaults over server values we have never read.
+    // Guard unrelated full-header edits when GET omitted fields overwritten by
+    // PUT. Line mutations and their totals refresh do not need this permission.
     const missingFields = h
       ? ["indicativeWH", "leadTime", "contact", "transactionNarration", "gstAmount"].filter(
           (key) => !Object.hasOwn(h, key) || h[key as keyof typeof h] === undefined,
@@ -74,6 +88,17 @@ export function useCoSave(
     );
   });
   const progress = () => render((value) => value + 1);
+  const acceptSavedOrderTotals = (order: SavedSalesOrder) => {
+    const id = coordinator.identity;
+    if (
+      !id ||
+      id.company !== order.header.company ||
+      id.transactionType !== order.header.transactionType ||
+      id.transactionNumber !== order.header.transactionNumber
+    )
+      throw new Error("The refreshed totals do not belong to the saved order.");
+    setSavedTotals(readCoSavedTotals(order.header));
+  };
   const refreshSavedDetails = async () => {
     if (!pendingRefresh.current.size || !coordinator.identity) return [];
     const id = coordinator.identity;
@@ -99,13 +124,16 @@ export function useCoSave(
       if (!stored) throw new Error("A saved line is not available yet. Retry Save to refresh it.");
       return refreshSavedOrderLine(stored, local);
     });
+    acceptSavedOrderTotals(order);
     for (const line of refreshed) coordinator.acceptInlineLine(line.id, line, order.header);
     onLinesSaved?.(refreshed);
     pendingRefresh.current.clear();
     setRefreshPending(false);
     return refreshed;
   };
-  const runSave = async (explicit: boolean) => {
+  const runSave = async (explicit: boolean, quotationContext = false) => {
+    const project = (value: CoSnapshot) => quotationContext && coordinator.identity
+      ? quotationContextSnapshot(value, coordinator.savedHeader) : value;
     let refreshed: SalesOrderLine[] = [];
     // A failed read must never replay a detail POST that already returned a receipt.
     try {
@@ -118,7 +146,7 @@ export function useCoSave(
       return false;
     }
     const toSave = {
-      ...latest.current,
+      ...project(latest.current),
       lines: latest.current.lines.map(
         (line) => refreshed.find((saved) => saved.id === line.id) ?? line,
       ),
@@ -126,6 +154,7 @@ export function useCoSave(
     const result = await coordinator.save(
       toSave,
       {
+        serverRecalculatesTotals: true,
         preflight,
         createHeader: async (header, body) => {
           const result = await saveHeader({
@@ -193,6 +222,10 @@ export function useCoSave(
             );
         },
         shippingSaved: onShippingSaved,
+        saveAdditional: async (identity, body) => {
+          await saveAdditional({ ...identity, body }).unwrap();
+        },
+        additionalSaved: onAdditionalSaved,
         progress,
       },
       explicit,
@@ -208,7 +241,7 @@ export function useCoSave(
     }
     if (!result) setFailedSnapshot(structuredClone(latest.current));
     const current = {
-      ...latest.current,
+      ...project(latest.current),
       lines: latest.current.lines.map(
         (line) => refreshed.find((saved) => saved.id === line.id) ?? line,
       ),
@@ -220,11 +253,11 @@ export function useCoSave(
     }
     return result;
   };
-  const saveOrder = (explicit = false) => {
+  const saveOrder = (explicit = false, quotationContext = false) => {
     if (inFlight.current) return inFlight.current;
     setSaving(true);
     const before = coordinator.committedWriteCount;
-    inFlight.current = runSave(explicit)
+    inFlight.current = runSave(explicit, quotationContext)
       .then((result) => {
         partialSave.current =
           !result &&
@@ -238,78 +271,6 @@ export function useCoSave(
         setSaving(false);
       });
     return inFlight.current;
-  };
-  const persistSavedTotals = async (order: SavedSalesOrder) => {
-    const id = coordinator.identity;
-    if (
-      !id ||
-      id.company !== order.header.company ||
-      id.transactionType !== order.header.transactionType ||
-      id.transactionNumber !== order.header.transactionNumber
-    )
-      throw new Error("Unable to confirm the order for updating stored totals.");
-    if (coordinator.busy) throw new Error("An order save is already processing.");
-    if (!coordinator.canUpdateHeaderTotals)
-      return {
-        warning:
-          "The item was saved, but stored order totals could not be updated because original header values are unavailable. Ask your administrator to enable totals updates.",
-      };
-    if (!preflight)
-      return {
-        warning:
-          "The item was saved, but calculation settings are unavailable for updating stored totals. Retry settings.",
-      };
-    // Calculate the database totals from saved rows and the SAVED header, never
-    // from another local row draft or unsaved header controls.
-    const snapshot: CoSnapshot = {
-      header: coordinator.savedHeader,
-      lines: order.lines.map((line) => savedOrderLine(line, line.serialNumber)),
-      modalDraft: null,
-      unsupportedTabs: [],
-    };
-    const headerErrors = validateCoHeader(snapshot.header);
-    if (Object.keys(headerErrors).length)
-      return {
-        warning:
-          "The item was saved, but the saved header needs correction before stored totals can be updated. " +
-          Object.values(headerErrors).join(" "),
-      };
-    const checked = await preflight(snapshot);
-    if (
-      Object.keys(checked.errors).length ||
-      !checked.totals ||
-      !Object.values(checked.totals).every(Number.isFinite)
-    ) {
-      return {
-        warning:
-          "The item was saved, but stored totals could not be updated. " +
-          (Object.values(checked.errors).join(" ") ||
-            "Required calculation inputs are unavailable. Retry settings or contact your administrator."),
-      };
-    }
-    const totals = { billAmount: checked.totals.billAmount, gstAmount: checked.totals.gstAmount };
-    const body = { ...headerBody(snapshot.header), documentNumber: id.documentNumber, ...totals };
-    const preserved = savedOrder
-      ? preserveUntouchedHeaderNulls(body, initialBody.current, savedOrder.header)
-      : body;
-    const response = await saveHeader({
-      company: id.company,
-      transactionType: id.transactionType,
-      transactionNumber: id.transactionNumber,
-      body: preserved,
-    }).unwrap();
-    const receipt = response.data;
-    if (
-      !receipt ||
-      receipt.company !== id.company ||
-      receipt.transactionType !== id.transactionType ||
-      receipt.transactionNumber !== id.transactionNumber
-    ) {
-      throw new Error("The stored totals update could not be confirmed. Retry refresh.");
-    }
-    coordinator.acceptPersistedTotals(totals);
-    progress();
-    return { totals };
   };
   const visibleErrors = { ...coordinator.errors };
   if (failedSnapshot) {
@@ -333,10 +294,26 @@ export function useCoSave(
     }
   }
   return {
+    ensureQuotationContext: () => saveOrder(false, true),
+    currentIdentity: () => coordinator.identity ? { ...coordinator.identity } : null,
+    hasPendingLines: () => latest.current.modalDraft != null ||
+      latest.current.lines.some((line) => coordinator.pendingLine(line)) ||
+      coordinator.receiptLines.some((saved) => !latest.current.lines.some((line) => line.id === saved.id)),
+    acceptImportedOrder: (order: SavedSalesOrder, lines: SalesOrderLine[]) => {
+      acceptSavedOrderTotals(order);
+      for (const previous of coordinator.receiptLines) coordinator.acceptInlineLine(previous.id, null);
+      for (const line of lines) coordinator.acceptInlineLine(line.id, line, order.header);
+      progress();
+    },
     currentErrors: () => coordinator.errors,
     lastSaveWasPartial: () => partialSave.current,
     saveOrder,
-    persistSavedTotals,
+    acceptSavedOrderTotals,
+    acceptDeliveryDate: (deliveryDate: string) => {
+      coordinator.acceptDeliveryDate(deliveryDate);
+      progress();
+    },
+    savedTotals,
     saving: saving || coordinator.busy,
     saveErrors: visibleErrors,
     saveErrorRevision: coordinator.errors,

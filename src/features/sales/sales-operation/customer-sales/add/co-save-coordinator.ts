@@ -1,3 +1,5 @@
+import type { AdditionalSnapshot } from "./hooks/use-co-additional";
+import type { AdditionalBody } from "./customer-sales-additional-api";
 import { backendFieldErrors, validateCoHeader } from "./co-validation";
 import type { CoTotals } from "./co-totals";
 import { getOrderLineErrors, unsupportedOrderLineValues } from "./order-line-draft";
@@ -24,7 +26,9 @@ export type CoSnapshot = {
   unsupportedTabs: string[];
   totals?: CoTotals | null;
   validationErrors?: Record<string, string>;
+  totalsBlockedByGst?: boolean;
   shipping?: ShippingSnapshot;
+  additional?: AdditionalSnapshot;
 };
 type HeaderBodyValues = {
   customerCode: string;
@@ -104,9 +108,10 @@ export type DetailBody = {
   quotationLineNumber: number | null;
 };
 export type CoSaveAdapters = {
+  serverRecalculatesTotals?: boolean;
   preflight?: (
     snapshot: CoSnapshot,
-  ) => Promise<{ errors: Record<string, string>; totals: CoSnapshot["totals"] }>;
+  ) => Promise<{ errors: Record<string, string>; totals: CoSnapshot["totals"]; totalsBlockedByGst?: boolean }>;
   createHeader: (header: CoHeaderDraft, body: HeaderBody) => Promise<HeaderReceipt>;
   updateHeader: (header: CoHeaderDraft, number: number, body: HeaderBody) => Promise<HeaderReceipt>;
   createDetail: (header: CoHeaderDraft, number: number, body: DetailBody) => Promise<DetailReceipt>;
@@ -117,6 +122,8 @@ export type CoSaveAdapters = {
     body: DetailBody,
   ) => Promise<void>;
   detailSaved?: (line: SalesOrderLine) => void;
+  saveAdditional?: (identity: HeaderReceipt, body: AdditionalBody) => Promise<void>;
+  additionalSaved?: (body: AdditionalBody) => void;
   saveShipping?: (identity: HeaderReceipt, body: ShippingBody) => Promise<void>;
   shippingSaved?: (body: ShippingBody) => void;
   progress: () => void;
@@ -181,9 +188,9 @@ export function detailBody(line: OrderLineDraft): DetailBody {
     orderQuantity: Number(line.quantity),
     unitPrice: Number(line.price),
     productDescription: line.description,
-    lineDiscount1: Number(d.discount1),
-    lineDiscount2: Number(d.discount2),
-    lineDiscount3: Number(d.discount3),
+    lineDiscount1: Number(d.discount1 ?? 0),
+    lineDiscount2: Number(d.discount2 ?? 0),
+    lineDiscount3: Number(d.discount3 ?? 0),
     itemDeliveryDate: d.deliveryDate || null,
     warehouse: d.warehouse,
     gstType: d.gstType,
@@ -213,10 +220,10 @@ export function preserveUntouchedHeaderNulls(
   }
   return result;
 }
-export function coSaveFailure(error: unknown) {
+export function coSaveFailure(error: unknown, operation?: "header") {
   const e = (error ?? {}) as {
     status?: number | string;
-    data?: { message?: string; errors?: unknown };
+    data?: { success?: boolean; statusCode?: number; data?: unknown; message?: string; errors?: unknown };
     error?: string;
     message?: string;
   };
@@ -224,7 +231,14 @@ export function coSaveFailure(error: unknown) {
     e.data?.message || e.error || e.message || "The request failed. Your draft is retained.";
   // These endpoints do not support idempotency keys or operation lookup. Never
   // replay a write whose commit may have succeeded before the response was lost.
-  const uncertain = typeof e.status !== "number" || e.status < 400 || e.status >= 500;
+  // SalesOrderService.EnsureSalesOrderHeaderMenuModeAsync throws this exact
+  // structured response before number allocation or any write; the transaction rolls back.
+  // Do not extend this exception to other 503s, transport errors or arbitrary messages.
+  const menuConfigurationRejected = operation === "header" &&
+    e.status === 503 && e.data?.statusCode === 503 && e.data.success === false &&
+    e.data.data == null && e.data.message === "The sales order menu item is not configured.";
+  const uncertain = !menuConfigurationRejected &&
+    (typeof e.status !== "number" || e.status === 408 || e.status < 400 || e.status >= 500);
   return { message, uncertain };
 }
 
@@ -235,13 +249,18 @@ export class CoSaveCoordinator {
   // Feedback only: confirmed writes let callers distinguish partial saves from
   // preflight/field validation failures without changing retry behavior.
   committedWriteCount = 0;
+  private hadExistingOrder: boolean;
   private baseline: CoHeaderDraft;
   private records = new Map<number, { line: SalesOrderLine; version: string; serial: number }>();
-  private uncertain = new Set<string>();
+  private uncertain = new Map<string, string>();
   private inFlight: Promise<boolean> | null = null;
   private totalsPending = false;
   private persistedTotals = { billAmount: 0, gstAmount: 0 };
   private headerReadComplete: boolean;
+  private savedAdditionalVersion: string | null = null;
+  private pendingAdditional(s: CoSnapshot) {
+    return !!s.additional?.dirty && encode(s.additional.body) !== this.savedAdditionalVersion;
+  }
   private savedShippingVersion: string | null = null;
   private pendingShipping(s: CoSnapshot) {
     return !!s.shipping?.dirty && encode(s.shipping.body) !== this.savedShippingVersion;
@@ -258,6 +277,7 @@ export class CoSaveCoordinator {
     if (persistedTotals) this.persistedTotals = { ...persistedTotals };
     this.baseline = structuredClone(initial.header);
     this.identity = identity;
+    this.hadExistingOrder = !!identity;
     for (const line of initial.lines)
       if (line.serverSerialNumber != null)
         this.records.set(line.id, {
@@ -268,6 +288,7 @@ export class CoSaveCoordinator {
   }
   dirty(s: CoSnapshot) {
     return (
+      this.pendingAdditional(s) ||
       this.pendingShipping(s) ||
       !!s.shipping?.blocked ||
       this.totalsPending ||
@@ -294,12 +315,14 @@ export class CoSaveCoordinator {
   get savedHeader() {
     return structuredClone(this.baseline);
   }
-  get canUpdateHeaderTotals() {
-    return this.headerReadComplete;
-  }
-  acceptPersistedTotals(totals: { billAmount: number; gstAmount: number }) {
-    this.persistedTotals = { ...totals };
-    this.totalsPending = false;
+  // The additional-date endpoint persists only these fields, never the whole draft.
+  acceptDeliveryDate(deliveryDate: string) {
+    this.baseline.fields.deliveryDate = deliveryDate;
+    for (const record of this.records.values()) {
+      if (!record.line.details) continue;
+      record.line.details.deliveryDate = deliveryDate;
+      record.version = lineVersion(record.line);
+    }
   }
   pendingLine(line: SalesOrderLine) {
     return this.records.get(line.id)?.version !== lineVersion(line);
@@ -356,7 +379,7 @@ export class CoSaveCoordinator {
     adapters.progress();
     return this.inFlight;
   }
-  private async run(s: CoSnapshot, a: CoSaveAdapters, explicit: boolean) {
+  private async run(s: CoSnapshot, a: CoSaveAdapters, explicit: boolean) { 
     this.errors = {};
     if (!this.dirty(s) && !explicit) return true;
     const headerDirty = !this.identity || headerVersion(s.header) !== headerVersion(this.baseline);
@@ -365,6 +388,7 @@ export class CoSaveCoordinator {
         const checked = await a.preflight(s);
         s.validationErrors = checked.errors;
         s.totals = checked.totals;
+        s.totalsBlockedByGst = checked.totalsBlockedByGst;
       } catch {
         this.errors.rules = "Unable to verify ERP save rules. Your draft is retained.";
         console.warn("[CO save] ERP_PREFLIGHT_UNAVAILABLE");
@@ -373,6 +397,10 @@ export class CoSaveCoordinator {
     }
     const h = s.header,
       f = h.fields;
+    if (s.additional?.blocked && this.pendingAdditional(s))
+      this.errors.additional = s.additional.blocked;
+    if (this.pendingAdditional(s) && !a.saveAdditional)
+      this.errors.additional = "Additional Detail cannot be saved.";
     if (s.shipping?.blocked) this.errors.shipping = s.shipping.blocked;
     if (this.pendingShipping(s)) {
       for (const [key, message] of Object.entries(s.shipping!.errors))
@@ -402,6 +430,7 @@ export class CoSaveCoordinator {
       s.validationErrors,
     );
     if (
+      !s.totalsBlockedByGst &&
       (headerDirty || this.totalsPending) &&
       (s.totals === null || (s.totals && !Object.values(s.totals).every(Number.isFinite)))
     )
@@ -442,7 +471,7 @@ export class CoSaveCoordinator {
         continue;
       }
       for (const [key, message] of Object.entries(getOrderLineErrors(line as OrderLineDraft)))
-        this.errors[`${prefix}.${key}`] = message;
+        if (!this.errors[`${prefix}.${key}`]) this.errors[`${prefix}.${key}`] = message;
       if (line.details.deliveryDate && validDate(f.date) && line.details.deliveryDate < f.date)
         this.errors[`${prefix}.deliveryDate`] =
           "Delivery date cannot precede the transaction date.";
@@ -451,9 +480,9 @@ export class CoSaveCoordinator {
         this.errors[prefix] =
           `These item values cannot currently be saved: ${missing.join(", ")}. Your entries are retained.`;
     }
-    for (const key of this.uncertain)
+    for (const [key, originalFailure] of this.uncertain)
       this.errors[key] =
-        "A previous write has an uncertain result. Automatic retry is blocked to avoid duplicates. Verify the server record before retrying; do not recreate it.";
+        "A previous write has an uncertain result. Automatic retry is blocked to avoid duplicates. Verify the server record before retrying; do not recreate it. Original failure: " + originalFailure;
     if (Object.keys(this.errors).length) return false;
     if (headerDirty) {
       const key = "header";
@@ -475,15 +504,15 @@ export class CoSaveCoordinator {
           throw new Error(
             "Header response identity is invalid. Verify the result before retrying.",
           );
-        this.totalsPending = s.totals != null;
+        this.totalsPending = !a.serverRecalculatesTotals && s.totals != null;
         this.identity = receipt; // record immediately, before any detail can fail
         this.committedWriteCount++;
         this.baseline = structuredClone(h);
         this.headerReadComplete = true;
         a.progress();
       } catch (error) {
-        const failure = coSaveFailure(error);
-        if (failure.uncertain) this.uncertain.add(key);
+        const failure = coSaveFailure(error, "header");
+        if (failure.uncertain) this.uncertain.set(key, failure.message);
         const fields = backendFieldErrors(error);
         Object.assign(this.errors, fields);
         if (!Object.keys(fields).length || failure.uncertain)
@@ -513,7 +542,8 @@ export class CoSaveCoordinator {
             version: lineVersion(line),
             serial: stored.serial,
           });
-          if (this.headerReadComplete && s.totals != null) this.totalsPending = true;
+          if (!a.serverRecalculatesTotals && this.headerReadComplete && s.totals != null)
+            this.totalsPending = true;
           a.detailSaved?.({ ...line, serverSerialNumber: stored.serial });
           a.progress();
           continue;
@@ -543,7 +573,8 @@ export class CoSaveCoordinator {
           serial: receipt.serialNumber,
         });
         this.committedWriteCount++;
-        if (this.headerReadComplete && s.totals != null) this.totalsPending = true;
+        if (!a.serverRecalculatesTotals && this.headerReadComplete && s.totals != null)
+          this.totalsPending = true;
         a.detailSaved?.({
           ...line,
           serverSerialNumber: receipt.serialNumber,
@@ -552,7 +583,7 @@ export class CoSaveCoordinator {
         a.progress();
       } catch (error) {
         const failure = coSaveFailure(error);
-        if (failure.uncertain) this.uncertain.add(key);
+        if (failure.uncertain) this.uncertain.set(key, failure.message);
         const fields = backendFieldErrors(error, line.id);
         Object.assign(this.errors, fields);
         if (!Object.keys(fields).length || failure.uncertain)
@@ -584,11 +615,30 @@ export class CoSaveCoordinator {
         this.totalsPending = false;
         a.progress();
       } catch (error) {
-        const failure = coSaveFailure(error);
-        if (failure.uncertain) this.uncertain.add("totals");
+        const failure = coSaveFailure(error, "header");
+        if (failure.uncertain) this.uncertain.set("totals", failure.message);
         const fields = backendFieldErrors(error);
         Object.assign(this.errors, fields);
         if (!Object.keys(fields).length || failure.uncertain) this.errors.totals = failure.message;
+        return false;
+      }
+    }
+    if (
+      s.additional &&
+      (this.pendingAdditional(s) ||
+        (!this.hadExistingOrder && this.savedAdditionalVersion === null))
+    ) {
+      try {
+        await a.saveAdditional!(this.identity!, s.additional.body);
+        this.savedAdditionalVersion = encode(s.additional.body);
+        this.committedWriteCount++;
+        a.additionalSaved?.(s.additional.body);
+        a.progress();
+      } catch (error) {
+        this.errors.additional =
+          "Additional Detail was not saved. " +
+          coSaveFailure(error).message +
+          " Your draft is retained. Retry Save.";
         return false;
       }
     }

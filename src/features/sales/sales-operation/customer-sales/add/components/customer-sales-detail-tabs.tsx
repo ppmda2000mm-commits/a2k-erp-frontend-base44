@@ -37,12 +37,15 @@ export function CustomerSalesDetailTabs({ salesOrder }: CustomerSalesDetailTabsP
       }}
       className="so-detail-tabs"
       onDropCapture={() => {
-        if (salesOrder.tab !== "Order Detail") salesOrder.markUnsupportedTab(salesOrder.tab);
+        if (salesOrder.tab !== "Order Detail" && salesOrder.tab !== "Additional Detail")
+          salesOrder.markUnsupportedTab(salesOrder.tab);
       }}
       onChangeCapture={(event) => {
         const target = event.target as HTMLElement;
         const panel = target.closest<HTMLElement>('[role="tabpanel"]');
-        if (panel && salesOrder.tab !== "Order Detail")
+        // Additional Detail reports actual edits itself. Typing in its local
+        // lookup search must not mark the order as changed.
+        if (panel && salesOrder.tab !== "Order Detail" && salesOrder.tab !== "Additional Detail")
           salesOrder.markUnsupportedTab(salesOrder.tab);
       }}
     >
@@ -56,7 +59,8 @@ export function CustomerSalesDetailTabs({ salesOrder }: CustomerSalesDetailTabsP
       </TabsList>
       {salesOrder.savedOrder &&
         salesOrder.tab !== "Order Detail" &&
-        salesOrder.tab !== "Shipping" && (
+        salesOrder.tab !== "Shipping" &&
+        salesOrder.tab !== "Additional Detail" && (
           <p className="so-hint" role="status">
             Saved {salesOrder.tab} data is not supplied by the order detail API. This tab requires
             an additional API/schema.
@@ -75,7 +79,21 @@ export function CustomerSalesDetailTabs({ salesOrder }: CustomerSalesDetailTabsP
 
       {/* Additional Detail */}
       <TabsContent value="Additional Detail" forceMount className="data-[state=inactive]:hidden">
-        <CustomerSalesAdditionalTab />
+        {salesOrder.additional.loading && <p role="status">Loading Additional Detail...</p>}
+        {salesOrder.additional.error && (
+          <p role="alert">
+            Unable to load Additional Detail.{" "}
+            <button type="button" onClick={() => void salesOrder.additional.retry()}>
+              Retry
+            </button>
+          </p>
+        )}
+        <CustomerSalesAdditionalTab
+          active={salesOrder.tab === "Additional Detail"}
+          readOnly={salesOrder.saving || salesOrder.editorAccess?.canWrite !== true}
+          values={salesOrder.additional.values}
+          onChange={salesOrder.additional.change}
+        />
       </TabsContent>
 
       {/* Customer Department */}

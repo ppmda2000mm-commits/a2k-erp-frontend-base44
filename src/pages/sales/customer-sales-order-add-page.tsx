@@ -1,3 +1,4 @@
+import { orderCalculationLines } from "@/features/sales/sales-operation/customer-sales/add/order-calculation-lines";
 import { CoFieldErrors } from "@/features/sales/sales-operation/customer-sales/add/components/co-field-errors";
 import { coSaveErrorLabel } from "@/features/sales/sales-operation/customer-sales/add/co-validation";
 import { useGetSavedSalesOrderQuery } from "@/features/sales/sales-operation/customer-sales/add/customer-sales-add-api";
@@ -172,19 +173,7 @@ function CustomerSalesDraftPage() {
       key={JSON.stringify([company, transactionType, transactionNumber])}
       deliveryContext={deliveryContext}
       savedOrder={saved ? (data ?? undefined) : undefined}
-      refetchOrder={async () => {
-        const refreshed = await order.refetch().unwrap();
-        const header = refreshed.data?.header;
-        if (
-          !refreshed.success ||
-          header?.company !== company ||
-          header.transactionType !== transactionType ||
-          String(header.transactionNumber) !== transactionNumber ||
-          !Array.isArray(refreshed.data?.lines)
-        ) {
-          throw new Error("The refreshed order does not match the requested identifiers.");
-        }
-      }}
+
     />
   );
 }
@@ -192,11 +181,9 @@ function CustomerSalesDraftPage() {
 function CustomerSalesEditor({
   deliveryContext,
   savedOrder,
-  refetchOrder,
 }: {
   deliveryContext?: CustomerSalesDeliveryContext;
   savedOrder?: SavedSalesOrder;
-  refetchOrder: () => Promise<void>;
 }) {
   const contentRef = useRef<HTMLElement>(null);
   useMvcFrameHeight(contentRef);
@@ -215,13 +202,10 @@ function CustomerSalesEditor({
       submitting.current = false;
     }
   };
-  // The trusted MVC delivery context does not currently contain CO EditAccess.
-  // Customer-maintenance rights and the presence of a saved order are not CO edit permission.
   const deliveryDateUpdate = useDeliveryDateUpdate({
     savedOrder,
-    permitted: false,
-    refetchOrder,
-    notify: salesOrder.setNotice,
+    permitted: salesOrder.editorAccess.canWrite,
+    onUpdated: salesOrder.acceptDeliveryDate,
   });
 
   const focusedErrorRevision = useRef<Record<string, string> | null>(null);
@@ -245,10 +229,24 @@ function CustomerSalesEditor({
     });
     return () => cancelAnimationFrame(frame);
   }, [salesOrder.saveErrorRevision, salesOrder.saveErrors, salesOrder.lines]);
+  if (
+    salesOrder.editorAccess?.status === "ready" &&
+    (!salesOrder.editorAccess.canView || (!savedOrder && !salesOrder.editorAccess.canWrite))
+  ) {
+    return (
+      <main ref={contentRef} className="sales-order-add">
+        <p role="alert">Your menu access does not permit opening this order entry screen.</p>
+      </main>
+    );
+  }
   return (
     <CoFieldErrors.Provider value={salesOrder.saveErrors}>
       <main ref={contentRef} className="sales-order-add">
-        <CustomerSalesAddHeader transactionNumber={salesOrder.transactionNumber} />
+        <CustomerSalesAddHeader
+          transactionNumber={salesOrder.transactionNumber}
+          lines={orderCalculationLines(salesOrder.lines, salesOrder.inlineLine.draft ?? salesOrder.lineDraft)}
+          pendingDeleteLineId={salesOrder.inlineLine.pendingDeleteLineId}
+        />
         {!!Object.keys(salesOrder.saveErrors).length && (
           <div className="so-inline-error" role="alert" tabIndex={-1} data-co-general-error>
             {Object.entries(salesOrder.saveErrors).map(([key, reason]) => (
@@ -259,18 +257,27 @@ function CustomerSalesEditor({
           </div>
         )}
 
-        <fieldset disabled={salesOrder.saving} className="so-editor-fieldset">
+        {salesOrder.editorAccess && !salesOrder.editorAccess.canWrite && (
+          <p role="status">
+            {salesOrder.editorAccess.status === "loading"
+              ? "Loading order permissions..."
+              : salesOrder.editorAccess.canView
+                ? "This order is read only for your menu access."
+                : "Order access is unavailable or not permitted."}
+          </p>
+        )}
+        <fieldset
+          disabled={
+            salesOrder.saving || (salesOrder.editorAccess && !salesOrder.editorAccess.canWrite)
+          }
+          className="so-editor-fieldset"
+        >
           <section className="so-panel">
             <CustomerSalesAddToolbar salesOrder={salesOrder} />
             <CustomerSalesMainForm
               salesOrder={salesOrder}
               deliveryDateUpdate={deliveryDateUpdate}
             />
-            {savedOrder && (
-              <p className="so-hint" role="status">
-                Bulk delivery-date updates are unavailable for this saved order.
-              </p>
-            )}
           </section>
 
           <section className="so-panel so-detail">
@@ -280,13 +287,12 @@ function CustomerSalesEditor({
               <CustomerSalesBottomDetails salesOrder={salesOrder} />
             )}
           </section>
-
-          <CustomerSalesAddFooter
-            salesOrder={salesOrder}
-            onDiscard={navigation.discardAndExit}
-            onSave={saveAndExit}
-          />
         </fieldset>
+        <CustomerSalesAddFooter
+          salesOrder={salesOrder}
+          onDiscard={navigation.discardAndExit}
+          onSave={saveAndExit}
+        />
 
         <ExchangeRateDialog salesOrder={salesOrder} />
 
@@ -299,7 +305,7 @@ function CustomerSalesEditor({
 
         {salesOrder.customerMaintenanceOpen && (
           <CustomerMaintenanceModal
-            customerCode={salesOrder.customer}
+            customerCode={salesOrder.customerMaintenanceCreate ? "" : salesOrder.customer}
             context={{
               company: deliveryContext?.company ?? "",
               canMaintainCustomers: deliveryContext?.canMaintainCustomers === true,

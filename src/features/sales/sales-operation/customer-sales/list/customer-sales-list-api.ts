@@ -36,7 +36,7 @@ export type CustomersQuery = PagedQuery;
 export const customerSalesListApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getSalesOrders: builder.query<ApiResponse<PagedResponse<SalesOrderRow>>, SalesOrdersQuery>({
-      providesTags: ["SalesOrders"],
+      providesTags: [{ type: "SalesOrders", id: "LIST" }],
       query: (params) => ({
         url: "/api/SalesOrders/GetSalesOrders",
         method: "GET",

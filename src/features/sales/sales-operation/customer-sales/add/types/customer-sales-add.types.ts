@@ -6,6 +6,8 @@ export type SalesOrderLine = {
   serverIdentityMissing?: boolean;
   referenceLocked?: boolean;
   gstRate?: number;
+  gstTypeSelected?: boolean;
+  stockUom?: string;
   isFoc?: boolean;
   calculationInputs?: {
     pwdDiscountAmount?: number | null;

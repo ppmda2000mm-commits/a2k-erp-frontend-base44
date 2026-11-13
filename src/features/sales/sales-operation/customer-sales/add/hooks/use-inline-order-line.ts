@@ -1,3 +1,4 @@
+import { coGstRate } from "../co-gst";
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   useCreateOrderItemMutation,
@@ -55,9 +56,8 @@ type Options = {
   ) => void;
   serialNumber: (id: number) => number | undefined;
   gstRates?: Record<string, number>;
-  persistTotals?: (
-    order: SavedSalesOrder,
-  ) => Promise<{ totals?: { billAmount: number; gstAmount: number }; warning?: string }>;
+  preflight?: () => Promise<Record<string, string>>;
+  acceptSavedOrder?: (order: SavedSalesOrder) => void;
   notify?: (type: "success" | "warning" | "info", content: string) => void;
 };
 export function useInlineOrderLine(options: Options) {
@@ -74,6 +74,7 @@ export function useInlineOrderLine(options: Options) {
   const original = useRef<OrderLineDraft | null>(null);
   const [switchTarget, setSwitchTarget] = useState<SalesOrderLine | null>(null);
   const [error, setError] = useState("");
+  const [deletingLineId, setDeletingLineId] = useState<number | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<SalesOrderLine | null>(null);
   // Once a write succeeds, a failed refresh may only repeat the read.
   const [refreshTarget, setRefreshTarget] = useState<{
@@ -112,8 +113,8 @@ export function useInlineOrderLine(options: Options) {
     if (target.deleted ? !!stored : !stored)
       throw new Error("The refreshed order does not yet reflect the line change. Retry refresh.");
     const line = stored ? refreshSavedOrderLine(stored, target.local) : null;
-    const persisted = await options.persistTotals?.(order);
-    options.acceptLine(target.id, line, persisted?.totals ?? order.header);
+    options.acceptSavedOrder?.(order);
+    options.acceptLine(target.id, line, order.header);
     // Merge only the committed line; header fields and every other local draft survive.
     setLines((previous) =>
       line
@@ -121,8 +122,7 @@ export function useInlineOrderLine(options: Options) {
         : previous.filter((item) => item.id !== target.id),
     );
     setRefreshTarget(null);
-    if (persisted?.warning) setError(persisted.warning);
-    return persisted?.warning;
+    if (target.deleted) setDeletingLineId(null);
   };
   const run = async (deleted: boolean) => {
     const line = deleted ? deleteTarget : draft;
@@ -142,6 +142,11 @@ export function useInlineOrderLine(options: Options) {
     if (!deleted) {
       const edited = line as OrderLineDraft;
       const errors = getOrderLineErrors(edited);
+      if (
+        coGstRate(options.gstRates, edited.details.gstType) === undefined &&
+        (edited.serverSerialNumber == null || edited.gstRate == null)
+      )
+        errors.gstType = `Item ${edited.product}: select an active sales GST type in this editor.`;
       if (edited.details.deliveryDate && edited.details.deliveryDate < options.date)
         errors.deliveryDate = "Delivery date cannot precede the transaction date.";
       if (serial != null && edited.quotationReferencesKnown !== true)
@@ -160,7 +165,7 @@ export function useInlineOrderLine(options: Options) {
         return false;
       }
     }
-    if (serial == null && (deleted || !options.transactionNumber)) {
+    if (serial == null) {
       setLines((previous) =>
         deleted
           ? previous.filter((item) => item.id !== line.id)
@@ -174,10 +179,20 @@ export function useInlineOrderLine(options: Options) {
     active.current = true;
     setBusy(true);
     setOperation(deleted ? "deleting" : "saving");
-    if (deleted) setDeleteTarget(null);
+    if (deleted) {
+      setDeletingLineId(line.id);
+      setDeleteTarget(null);
+    }
     let creating = false;
     let committed = line;
     try {
+      if (options.preflight) {
+        const errors = await options.preflight();
+        if (Object.keys(errors).length) {
+          setError(Object.values(errors).join(" "));
+          return false;
+        }
+      }
       if (serial == null) {
         if (!options.company || !options.transactionNumber)
           throw new Error("Select an order before saving this item.");
@@ -220,16 +235,15 @@ export function useInlineOrderLine(options: Options) {
       }
       const target = { id: line.id, serial, deleted, local: committed };
       setRefreshTarget(target);
-      setDraft(null);
       setDeleteTarget(null);
       try {
-        const warning = await refresh(target);
+        await refresh(target);
+        setDraft(null);
         options.notify?.(
-          warning ? "warning" : "success",
-          warning ||
-            (deleted
-              ? "Sales order item deleted successfully."
-              : "Sales order item saved successfully."),
+          "success",
+          deleted
+            ? "Sales order item deleted successfully."
+            : "Sales order item saved successfully.",
         );
       } catch (error) {
         const warning = "The item change was saved, but refresh failed. " + inlineLineError(error);
@@ -239,6 +253,7 @@ export function useInlineOrderLine(options: Options) {
       }
       return true;
     } catch (error) {
+      if (deleted) setDeletingLineId(null);
       if (creating && coSaveFailure(error).uncertain) uncertainCreates.current.add(line.id);
       if (!deleted)
         setFieldErrors(
@@ -277,12 +292,6 @@ export function useInlineOrderLine(options: Options) {
   };
   const cancel = () => {
     if (locked()) return;
-    if (
-      draft &&
-      !draft.serverIdentityMissing &&
-      (options.serialNumber(draft.id) ?? draft.serverSerialNumber) == null
-    )
-      setLines((previous) => previous.filter((item) => item.id !== draft.id));
     setDraft(null);
     setError("");
     setFieldErrors({});
@@ -294,6 +303,7 @@ export function useInlineOrderLine(options: Options) {
     fieldErrors,
     error,
     deleteTarget,
+    pendingDeleteLineId: deleteTarget?.id ?? deletingLineId,
     switchTarget,
     refreshPending: !!refreshTarget,
     start: (line: SalesOrderLine) => {
@@ -325,7 +335,7 @@ export function useInlineOrderLine(options: Options) {
       if (locked() || !draft) return;
       const line = overlayOrderLine(draft, changes) as OrderLineDraft;
       if (line.details.gstType !== draft.details.gstType)
-        line.gstRate = options.gstRates?.[line.details.gstType];
+        line.gstRate = coGstRate(options.gstRates, line.details.gstType);
       setDraft(line);
     },
     cancel,
@@ -352,13 +362,13 @@ export function useInlineOrderLine(options: Options) {
       setBusy(true);
       setError("");
       try {
-        const warning = await refresh(refreshTarget);
+        await refresh(refreshTarget);
+        setDraft(null);
         options.notify?.(
-          warning ? "warning" : "success",
-          warning ||
-            (refreshTarget.deleted
-              ? "Sales order item deleted successfully."
-              : "Sales order item saved successfully."),
+          "success",
+          refreshTarget.deleted
+            ? "Sales order item deleted successfully."
+            : "Sales order item saved successfully.",
         );
       } catch (error) {
         setError(inlineLineError(error));

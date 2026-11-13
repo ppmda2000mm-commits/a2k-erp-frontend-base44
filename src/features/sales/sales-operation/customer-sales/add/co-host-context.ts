@@ -1,6 +1,7 @@
+import { coGstRate } from "./co-gst";
 import { mvcParentOrigin } from "@/services/common/mvc-session";
 import type { CoHeaderDraft } from "./co-save-coordinator";
-import { calculateCoTotals, coTotalsMissingInputs, type CoCalculationSettings } from "./co-totals";
+import { calculateCoFooterAmounts, calculateCoTotals, coTotalsMissingInputs, type CoCalculationSettings } from "./co-totals";
 import type { SalesOrderLine } from "./types/customer-sales-add.types";
 
 export type CoHostContext = {
@@ -27,7 +28,7 @@ export function normalizeCoHostContext(value: unknown): unknown {
     taxRateUnit: "fraction",
     taxRates: Object.fromEntries(
       Object.entries(c.taxRates).map(([code, rate]) => [
-        code,
+        code.trim(),
         typeof rate === "number" && Number.isFinite(rate)
           ? c.taxRateUnit === "fraction"
             ? rate
@@ -156,7 +157,7 @@ export function contextLines(lines: SalesOrderLine[], c?: CoHostContext) {
       ? line
       : {
           ...line,
-          gstRate: c?.taxRates[line.details?.gstType ?? ""],
+          gstRate: coGstRate(c?.taxRates, line.details?.gstType ?? ""),
         },
   );
 }
@@ -171,6 +172,7 @@ export function coContextCalculation(h: CoHeaderDraft, lines: SalesOrderLine[], 
   const inputs = contextLines(lines, c);
   return {
     totals: calculateCoTotals(h, inputs, c?.settings),
+    footerAmounts: calculateCoFooterAmounts(h, inputs, c?.settings),
     missingInputs: coTotalsMissingInputs(inputs, c?.settings, h),
   };
 }

@@ -26,6 +26,7 @@ type Props = {
   onSearchChange?: (search: string) => void;
   serverSearch?: boolean;
   clearable?: boolean;
+  textOnly?: boolean;
 };
 
 export function SearchableSelect({
@@ -45,6 +46,7 @@ export function SearchableSelect({
   onSearchChange,
   serverSearch = false,
   clearable = true,
+  textOnly = false,
 }: Props) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -77,7 +79,9 @@ export function SearchableSelect({
     uniqueOptions.find((option) => option.id === value) ??
     (remembered?.id === value ? remembered : undefined);
 
-  const selectedLabel = value ? formatOptionLabel(value, selected?.text) : "";
+  const optionLabel = (id: string, text?: string | null) =>
+    textOnly ? text || id : formatOptionLabel(id, text);
+  const selectedLabel = value ? optionLabel(value, selected?.text) : "";
 
   const availableOptions = useMemo(() => {
     if (value && !uniqueOptions.some((option) => option.id === value)) {
@@ -367,6 +371,7 @@ export function SearchableSelect({
         <FloatingSelectMenu
           anchorRef={localInputRef}
           menuRef={menuRef}
+          onDismiss={closeMenu}
           className="erp-search-select-menu"
         >
           <ul id={listId} role="listbox" aria-label={label} aria-busy={loading}>
@@ -402,7 +407,7 @@ export function SearchableSelect({
                     localInputRef.current?.focus();
                   }}
                 >
-                  <span>{formatOptionLabel(option.id, option.text)}</span>
+                  <span>{optionLabel(option.id, option.text)}</span>
 
                   {option.id === value && <Check size={16} aria-hidden="true" />}
                 </li>

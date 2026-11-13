@@ -1,3 +1,5 @@
+import { useInitialListingWidths, listingMinimumWidths } from "../hooks/use-initial-listing-widths";
+import { deliveryStatus, ckStatus, salesOrderStatuses } from "../sales-order-status";
 import { CustomerSalesRowActions } from "./customer-sales-row-actions";
 import { salesOrderEditUrl, type SalesOrderActionHandler } from "../customer-sales-list-actions";
 import { Link } from "react-router-dom";
@@ -78,32 +80,38 @@ function EmptySalesOrders() {
   );
 }
 
+function StatusTick({ color }: { color: keyof typeof salesOrderStatuses | null }) {
+  return color ? (
+    <span
+      role="img"
+      aria-label={salesOrderStatuses[color]}
+      title={salesOrderStatuses[color]}
+      className={`legend-check legend-${color}`}
+    >
+      {"\u2713"}
+    </span>
+  ) : null;
+}
 function StatusLegend() {
   return (
     <div className="order-status-legend" aria-label="Status legend">
-      <div className="order-legend-column">
-        <span className="order-legend-item">
-          <span className="legend-check legend-green">{"\u2713"}</span>
-          Fully Delivered And Invoiced
-        </span>
-
-        <span className="order-legend-item">
-          <span className="legend-check legend-red">{"\u2713"}</span>
-          Not Delivered / Partially Delivered / Not Invoiced
-        </span>
-      </div>
-
-      <div className="order-legend-column">
-        <span className="order-legend-item">
-          <span className="legend-check legend-blue">{"\u2713"}</span>
-          Transaction that Already CK
-        </span>
-
-        <span className="order-legend-item">
-          <span className="legend-check legend-cyan">{"\u2713"}</span>
-          Transaction that is Not Yet CK
-        </span>
-      </div>
+      {(
+        [
+          ["green", "red"],
+          ["blue", "cyan"],
+        ] as const
+      ).map((colors, index) => (
+        <div key={index} className="order-legend-column">
+          {colors.map((color) => (
+            <span key={color} className="order-legend-item">
+              <span aria-hidden="true">
+                <StatusTick color={color} />
+              </span>
+              {salesOrderStatuses[color]}
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -124,6 +132,7 @@ export function CustomerSalesListResults({
   onPrint,
   reportUnavailableReason,
 }: CustomerSalesListResultsProps) {
+  const { container, widths } = useInitialListingWidths();
   const totalCount = pagination?.totalCount ?? 0;
   const pageNumber = pagination?.pageNumber ?? query.pageNumber;
   const pageSize = pagination?.pageSize ?? query.pageSize;
@@ -145,173 +154,196 @@ export function CustomerSalesListResults({
       </div>
 
       {/* Table */}
-      <div className="order-table-scroll">
-        <Table className="order-table">
-          <TableHeader>
-            <TableRow>
-              {salesOrderColumns.map((column) => (
+      <div className="order-table-scroll" ref={container}>
+        {widths && (
+          <Table className="order-table" preserveColumnWidths minimumColumnWidth={32}>
+            <TableHeader>
+              <TableRow>
+                {salesOrderColumns.map((column, index) => (
+                  <TableHead
+                    key={column}
+                    minColumnWidth={listingMinimumWidths[index]}
+                    initialColumnWidth={widths[index]}
+                    aria-label={column}
+                    title={column}
+                    aria-sort={
+                      column === "Trn No"
+                        ? query.sortDirection === "desc"
+                          ? "descending"
+                          : "ascending"
+                        : undefined
+                    }
+                    className={column === "Amount" ? "text-right" : ""}
+                  >
+                    {column === "Trn No" ? (
+                      <button
+                        type="button"
+                        onClick={() => setSort("TrnNo")}
+                        className="cursor-pointer text-inherit"
+                        aria-label="Sort by transaction number"
+                      >
+                        {column} {query.sortDirection === "desc" ? "\u2193" : "\u2191"}
+                      </button>
+                    ) : column === "Delivery / Invoice" ? (
+                      "D/I"
+                    ) : column === "CK Status" ? (
+                      "CK"
+                    ) : column === "Type" ? (
+                      "Ty"
+                    ) : column === "Curr" ? (
+                      "CCY"
+                    ) : (
+                      column
+                    )}
+                  </TableHead>
+                ))}
+
                 <TableHead
-                  key={column}
-                  aria-sort={
-                    column === "Trn No"
-                      ? query.sortDirection === "desc"
-                        ? "descending"
-                        : "ascending"
-                      : undefined
-                  }
-                  className={column === "Amount" ? "text-right" : ""}
+                  className="text-center"
+                  minColumnWidth={listingMinimumWidths[14]}
+                  initialColumnWidth={widths[14]}
                 >
-                  {column === "Trn No" ? (
-                    <button
-                      type="button"
-                      onClick={() => setSort("TrnNo")}
-                      className="cursor-pointer text-inherit"
-                      aria-label="Sort by transaction number"
-                    >
-                      {column} {query.sortDirection === "desc" ? "\u2193" : "\u2191"}
-                    </button>
-                  ) : (
-                    column
-                  )}
+                  Actions
                 </TableHead>
-              ))}
+              </TableRow>
+            </TableHeader>
 
-              <TableHead className="text-center">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
+            <TableBody>
+              {!isSalesOrdersLoading &&
+                !salesOrdersError &&
+                salesOrders.map((order) => (
+                  <TableRow key={`${order.trnType}-${order.trnNo}`}>
+                    <TableCell>
+                      <FullValue value={order.trnType} />
+                    </TableCell>
 
-          <TableBody>
-            {!isSalesOrdersLoading &&
-              !salesOrdersError &&
-              salesOrders.map((order) => (
-                <TableRow key={`${order.trnType}-${order.trnNo}`}>
-                  <TableCell>
-                    <FullValue value={order.trnType} />
-                  </TableCell>
-
-                  <TableCell>
-                    <Link
-                      className="order-transaction-link"
-                      to={salesOrderEditUrl(company, order.trnType, order.trnNo)}
-                      aria-disabled={!company}
-                      title={
-                        !company
-                          ? "Waiting for the active company from your ERP session"
-                          : undefined
-                      }
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        if (!company) {
-                          event.preventDefault();
-                          return;
+                    <TableCell>
+                      <Link
+                        className="order-transaction-link"
+                        to={salesOrderEditUrl(company, order.trnType, order.trnNo)}
+                        aria-disabled={!company}
+                        title={
+                          !company
+                            ? "Waiting for the active company from your ERP session"
+                            : undefined
                         }
-                        if (
-                          event.button === 0 &&
-                          !event.ctrlKey &&
-                          !event.metaKey &&
-                          !event.shiftKey &&
-                          !event.altKey
-                        ) {
-                          event.preventDefault();
-                          onEdit(order.trnType, order.trnNo);
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          if (!company) {
+                            event.preventDefault();
+                            return;
+                          }
+                          if (
+                            event.button === 0 &&
+                            !event.ctrlKey &&
+                            !event.metaKey &&
+                            !event.shiftKey &&
+                            !event.altKey
+                          ) {
+                            event.preventDefault();
+                            onEdit(order.trnType, order.trnNo);
+                          }
+                        }}
+                        onDoubleClick={(event) => event.stopPropagation()}
+                        aria-label={`Edit ${order.trnType} ${order.trnNo}`}
+                      >
+                        {formatSalesOrderValue(order.trnNo)}
+                      </Link>
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={order.refNo} />
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={formatSalesOrderDate(order.trnDate)} />
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={order.customerName} />
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={order.custPONumber} />
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={order.currency} />
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={formatSalesOrderDate(order.deliveredDate)} />
+                    </TableCell>
+
+                    <TableCell className="text-right tabular-nums">
+                      <FullValue value={formatSalesOrderAmount(order.amount)} />
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={order.refInvNo} />
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={order.refDocNo} />
+                    </TableCell>
+
+                    <TableCell>
+                      <FullValue value={order.salesPerson} />
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      <StatusTick color={deliveryStatus(order)} />
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <StatusTick color={ckStatus(order)} />
+                    </TableCell>
+
+                    <TableCell className="text-center">
+                      <CustomerSalesRowActions
+                        row={order}
+                        onEdit={company ? onEdit : undefined}
+                        onPreviewReport={order.trnType === "CO" ? onPreviewReport : undefined}
+                        onPrint={order.trnType === "CO" ? onPrint : undefined}
+                        reportUnavailableReason={
+                          order.trnType === "CO"
+                            ? reportUnavailableReason
+                            : "Report formats are only available for CO orders"
                         }
-                      }}
-                      onDoubleClick={(event) => event.stopPropagation()}
-                      aria-label={`Edit ${order.trnType} ${order.trnNo}`}
-                    >
-                      {formatSalesOrderValue(order.trnNo)}
-                    </Link>
-                  </TableCell>
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
 
-                  <TableCell>
-                    <FullValue value={order.refNo} />
-                  </TableCell>
-
-                  <TableCell>
-                    <FullValue value={formatSalesOrderDate(order.trnDate)} />
-                  </TableCell>
-
-                  <TableCell>
-                    <FullValue value={order.customerName} />
-                  </TableCell>
-
-                  <TableCell>
-                    <FullValue value={order.custPONumber} />
-                  </TableCell>
-
-                  <TableCell>
-                    <FullValue value={order.currency} />
-                  </TableCell>
-
-                  <TableCell>
-                    <FullValue value={formatSalesOrderDate(order.deliveredDate)} />
-                  </TableCell>
-
-                  <TableCell className="text-right tabular-nums">
-                    <FullValue value={formatSalesOrderAmount(order.amount)} />
-                  </TableCell>
-
-                  <TableCell>
-                    <FullValue value={order.refInvNo} />
-                  </TableCell>
-
-                  <TableCell>
-                    <FullValue value={order.refDocNo} />
-                  </TableCell>
-
-                  <TableCell>
-                    <FullValue value={order.salesPerson} />
-                  </TableCell>
-
-                  {/* No explicit delivery/invoice or CK fields in the API yet. */}
-                  <TableCell />
-                  <TableCell />
-
-                  <TableCell className="text-center">
-                    <CustomerSalesRowActions
-                      row={order}
-                      onEdit={company ? onEdit : undefined}
-                      onPreviewReport={order.trnType === "CO" ? onPreviewReport : undefined}
-                      onPrint={order.trnType === "CO" ? onPrint : undefined}
-                      reportUnavailableReason={
-                        order.trnType === "CO"
-                          ? reportUnavailableReason
-                          : "Report formats are only available for CO orders"
-                      }
-                    />
+              {(isSalesOrdersLoading || salesOrdersError || salesOrders.length === 0) && (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={salesOrderColumns.length + 1} className="p-0">
+                    {isSalesOrdersLoading ? (
+                      <div className="order-empty-results" role="status">
+                        Loading sales orders...
+                      </div>
+                    ) : salesOrdersError ? (
+                      <div className="erp-api-error" role="alert">
+                        <span>{errorMessage(salesOrdersError)}</span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            allowTokenIssuance();
+                            void refetchSalesOrders();
+                          }}
+                        >
+                          Retry
+                        </Button>
+                      </div>
+                    ) : (
+                      <EmptySalesOrders />
+                    )}
                   </TableCell>
                 </TableRow>
-              ))}
-
-            {(isSalesOrdersLoading || salesOrdersError || salesOrders.length === 0) && (
-              <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={salesOrderColumns.length + 1} className="p-0">
-                  {isSalesOrdersLoading ? (
-                    <div className="order-empty-results" role="status">
-                      Loading sales orders...
-                    </div>
-                  ) : salesOrdersError ? (
-                    <div className="erp-api-error" role="alert">
-                      <span>{errorMessage(salesOrdersError)}</span>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          allowTokenIssuance();
-                          void refetchSalesOrders();
-                        }}
-                      >
-                        Retry
-                      </Button>
-                    </div>
-                  ) : (
-                    <EmptySalesOrders />
-                  )}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              )}
+            </TableBody>
+          </Table>
+        )}
       </div>
 
       {/* Footer */}

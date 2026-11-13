@@ -263,10 +263,6 @@ export function CustomerSalesProgressClaimTab() {
         <input id="so-stage-completion-ref" type="text" readOnly />
       </div>
 
-      <p className="so-progress-note">
-        Progress claims are local draft entries. Amount, tax and total calculations require the
-        original ERP business rules and APIs.
-      </p>
     </div>
   );
 }

@@ -52,6 +52,8 @@ export type SalesOrderRow = {
   refDocNo: string | null;
   salesPerson: string | null;
   status: string | null;
+  flagStatus?: number | null;
+  ckFlagStatus?: number | null;
 };
 
 export const salesOrderColumns = [

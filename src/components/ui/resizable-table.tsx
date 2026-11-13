@@ -17,9 +17,11 @@ const minimumWidth = 80;
 export type ResizableTableProps = TableHTMLAttributes<HTMLTableElement> & {
   minimumColumnWidth?: number;
   preserveColumnWidths?: boolean;
+  fillColumnIndex?: number;
 };
 export type ResizableTableHeadProps = ThHTMLAttributes<HTMLTableCellElement> & {
   minColumnWidth?: number;
+  initialColumnWidth?: number;
 };
 
 export function ResizableTable({
@@ -28,6 +30,7 @@ export function ResizableTable({
   style,
   minimumColumnWidth = minimumWidth,
   preserveColumnWidths = false,
+  fillColumnIndex,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -79,10 +82,21 @@ export function ResizableTable({
         const container = availableWidth();
         if (!count || (container === previousContainer && count === previousCount)) return;
         const existing = currentWidths.current?.length === count ? currentWidths.current : null;
-        // Modal scrollbar compensation and iframe resizes must not rewrite CO's
-        // established column widths. Only a new column set needs measurement.
-        if (!preserveColumnWidths || !existing)
-          commit(fitColumnWidths(existing ?? measure(), minimums(), container));
+        // Preserve established widths; an opted-in filler alone takes extra container space.
+        if (!preserveColumnWidths || !existing || fillColumnIndex != null)
+          commit(
+            fitColumnWidths(
+              existing ??
+                cells().map(
+                  (cell) =>
+                    Number(cell.dataset.initialColumnWidth) || cell.getBoundingClientRect().width,
+                ),
+              minimums(),
+              container,
+              -1,
+              fillColumnIndex,
+            ),
+          );
         previousContainer = container;
         previousCount = count;
       };
@@ -96,10 +110,10 @@ export function ResizableTable({
         headers.disconnect();
         finishResize();
       };
-      // These helpers read refs/DOM only; changing rows must not detach observers or reset widths.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [minimumColumnWidth, preserveColumnWidths],
+    // These helpers read refs/DOM only; changing rows must not reset widths or observers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [minimumColumnWidth, preserveColumnWidths, fillColumnIndex],
   );
   const handleIndex = (target: EventTarget) => {
     const handle = (target as HTMLElement).closest<HTMLElement>("[data-column-resize]");
@@ -111,8 +125,9 @@ export function ResizableTable({
       fitColumnWidths(
         initial.map((value, i) => (i === index ? width : value)),
         minimums(),
-        preserveColumnWidths ? 0 : availableWidth(),
+        preserveColumnWidths && fillColumnIndex == null ? 0 : availableWidth(),
         index,
+        fillColumnIndex,
       ),
     );
   };
@@ -134,7 +149,7 @@ export function ResizableTable({
       data-columns-resized={widths ? "true" : undefined}
       style={{
         ...style,
-        minWidth: preserveColumnWidths && total ? total : "100%",
+        minWidth: preserveColumnWidths && total && fillColumnIndex == null ? total : "100%",
         ...(total ? { width: total, maxWidth: "none", tableLayout: "fixed" } : {}),
       }}
       onClickCapture={(event) => {
@@ -220,6 +235,7 @@ export function ResizableTableHead({
   children,
   className,
   minColumnWidth,
+  initialColumnWidth,
   ...props
 }: ResizableTableHeadProps) {
   const id = useId();
@@ -227,6 +243,7 @@ export function ResizableTableHead({
     <th
       {...props}
       data-min-column-width={minColumnWidth}
+      data-initial-column-width={initialColumnWidth}
       className={cn("resizable-table-head", className)}
     >
       <span id={id}>{children}</span>

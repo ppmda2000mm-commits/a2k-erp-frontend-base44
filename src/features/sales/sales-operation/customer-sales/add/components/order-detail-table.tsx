@@ -1,5 +1,4 @@
 import { ResizableTable, ResizableTableHead } from "@/components/ui/resizable-table";
-import { useLayoutEffect, useRef } from "react";
 
 import { Plus, Trash2 } from "lucide-react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -10,7 +9,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { InlineOrderLineRow } from "./inline-order-line-row";
+import { CoUom } from "./co-uom";
 
 import { Button } from "@/components/ui/button";
 
@@ -24,33 +23,6 @@ type OrderDetailTableProps = {
 };
 
 export function OrderDetailTable({ salesOrder }: OrderDetailTableProps) {
-  const tableGroup = useRef<HTMLDivElement>(null);
-  const activeItemId = salesOrder.inlineLine.draft?.id;
-  useLayoutEffect(() => {
-    const group = tableGroup.current;
-    if (!group || activeItemId == null) return;
-    const fields = group.querySelector<HTMLElement>(".so-inline-edit-details");
-    const actions = group.querySelector<HTMLElement>(".so-item-action-bar");
-    const table = group.querySelector("table");
-    if (!fields || !actions || !table) return;
-    // Reserve space beneath the fields; actions live outside the scroller.
-    const position = () => {
-      group.style.setProperty(
-        "--so-item-actions-top",
-        `${fields.getBoundingClientRect().bottom - group.getBoundingClientRect().top}px`,
-      );
-      group.style.setProperty(
-        "--so-item-actions-height",
-        `${actions.getBoundingClientRect().height}px`,
-      );
-    };
-    position();
-    const observer = new ResizeObserver(position);
-    observer.observe(table);
-    observer.observe(fields);
-    observer.observe(actions);
-    return () => observer.disconnect();
-  }, [activeItemId]);
   return (
     <>
       <div className="so-detail-toolbar">
@@ -71,19 +43,16 @@ export function OrderDetailTable({ salesOrder }: OrderDetailTableProps) {
         </Button>
 
         {!salesOrder.customer && <span className="so-hint">Select a customer first.</span>}
-        <span className="so-hint">
-          {salesOrder.lines.length} lines ·{" "}
-          {salesOrder.hasUnsavedChanges
-            ? "Unsaved changes"
-            : salesOrder.transactionNumber
-              ? "Saved order"
-              : "Local draft"}
-        </span>
+        <span className="so-hint">{salesOrder.lines.length} lines</span>
       </div>
 
-      <div className="so-item-table-group" ref={tableGroup}>
+      <div className="so-item-table-group">
         <div className="so-table-scroll" tabIndex={0} role="region" aria-label="Order detail table">
-          <ResizableTable preserveColumnWidths>
+          <ResizableTable
+            className="so-order-detail-table"
+            preserveColumnWidths
+            fillColumnIndex={3}
+          >
             <thead>
               <tr>
                 {[
@@ -102,8 +71,15 @@ export function OrderDetailTable({ salesOrder }: OrderDetailTableProps) {
                   <ResizableTableHead
                     key={index}
                     scope="col"
-                    minColumnWidth={index === 0 ? 44 : index === 1 ? 56 : index === 2 ? 160 : 80}
-                    className={index === 0 ? "so-row-select-cell" : undefined}
+                    minColumnWidth={index === 0 ? 44 : index === 1 ? 56 : 80}
+                    initialColumnWidth={index === 1 ? 56 : index === 2 ? 120 : undefined}
+                    className={
+                      index === 0
+                        ? "so-row-select-cell"
+                        : index === 1
+                          ? "so-line-number-cell"
+                          : undefined
+                    }
                   >
                     {label}
                   </ResizableTableHead>
@@ -120,170 +96,126 @@ export function OrderDetailTable({ salesOrder }: OrderDetailTableProps) {
                 </tr>
               )}
 
-              {salesOrder.lines.map((line, index) =>
-                salesOrder.inlineLine.draft?.id === line.id ? (
-                  <InlineOrderLineRow
-                    key={line.id}
-                    salesOrder={salesOrder}
-                    draft={salesOrder.inlineLine.draft}
-                    sequence={index + 1}
-                  />
-                ) : (
-                  <tr
-                    key={line.id}
-                    data-active={
-                      !salesOrder.inlineLine.draft && salesOrder.selectedRowId === line.id
+              {salesOrder.lines.map((line, index) => (
+                <tr
+                  key={line.id}
+                  data-active={!salesOrder.inlineLine.draft && salesOrder.selectedRowId === line.id}
+                  data-pending={salesOrder.lineIsPending(line.id)}
+                  onClickCapture={(event) => {
+                    if (!(event.target as HTMLElement).closest("[data-row-selection]")) {
+                      if (salesOrder.inlineLine.draft) salesOrder.inlineLine.start(line);
+                      else salesOrder.setSelectedRowId(line.id);
                     }
-                    data-pending={salesOrder.lineIsPending(line.id)}
-                    onClickCapture={(event) => {
-                      if (!(event.target as HTMLElement).closest("[data-row-selection]")) {
-                        if (salesOrder.inlineLine.draft) salesOrder.inlineLine.start(line);
-                        else salesOrder.setSelectedRowId(line.id);
+                  }}
+                  onFocusCapture={(event) => {
+                    if (
+                      !salesOrder.inlineLine.draft &&
+                      !(event.target as HTMLElement).closest("[data-row-selection]")
+                    )
+                      salesOrder.setSelectedRowId(line.id);
+                  }}
+                >
+                  <td className="so-row-select-cell">
+                    <input
+                      type="checkbox"
+                      aria-invalid={Object.keys(salesOrder.saveErrors).some(
+                        (key) => key === `line:${line.id}` || key.startsWith(`line:${line.id}.`),
+                      )}
+                      data-row-selection
+                      checked={salesOrder.selectedRowId === line.id}
+                      aria-label={`Select order line ${index + 1}`}
+                      disabled={salesOrder.saving}
+                      onChange={(event) =>
+                        salesOrder.setSelectedRowId(event.target.checked ? line.id : null)
                       }
-                    }}
-                    onFocusCapture={(event) => {
-                      if (
-                        !salesOrder.inlineLine.draft &&
-                        !(event.target as HTMLElement).closest("[data-row-selection]")
-                      )
-                        salesOrder.setSelectedRowId(line.id);
-                    }}
-                  >
-                    <td className="so-row-select-cell">
-                      <input
-                        type="checkbox"
-                        aria-invalid={Object.keys(salesOrder.saveErrors).some(
-                          (key) => key === `line:${line.id}` || key.startsWith(`line:${line.id}.`),
-                        )}
-                        data-row-selection
-                        checked={
-                          !salesOrder.inlineLine.draft && salesOrder.selectedRowId === line.id
-                        }
-                        aria-label={`Select order line ${index + 1}`}
-                        disabled={salesOrder.saving}
-                        onChange={(event) =>
-                          salesOrder.inlineLine.draft
-                            ? salesOrder.inlineLine.start(line)
-                            : salesOrder.setSelectedRowId(event.target.checked ? line.id : null)
-                        }
-                      />
-                    </td>
-                    <td>
-                      {salesOrder.lineSerialNumber(line.id) ?? line.serverSerialNumber ?? index + 1}
-                    </td>
+                    />
+                  </td>
+                  <td className="so-line-number-cell">
+                    {salesOrder.lineSerialNumber(line.id) ?? line.serverSerialNumber ?? index + 1}
+                  </td>
 
-                    {(["product", "description", "quantity", "uom", "price"] as const).map(
-                      (key) => (
-                        <td key={key}>
-                          {key === "product" ? (
-                            <div className="so-line-product-actions">
-                              <button
-                                type="button"
-                                className="so-line-product"
-                                disabled={
-                                  salesOrder.saving ||
-                                  !!salesOrder.lineDraft ||
-                                  salesOrder.inlineLine.refreshPending
-                                }
-                                onClick={() => salesOrder.inlineLine.start(line)}
-                              >
-                                {line.product || "Edit line"}
-                              </button>
-                            </div>
-                          ) : (
-                            line[key]
-                          )}
-                          {salesOrder.saveErrors[`line:${line.id}.${key}`] && (
-                            <p className="so-inline-error">
-                              {salesOrder.saveErrors[`line:${line.id}.${key}`]}
-                            </p>
-                          )}
-                          {key === "product" && salesOrder.saveErrors[`line:${line.id}`] && (
-                            <p className="so-inline-error" tabIndex={-1} data-co-general-error>
-                              {salesOrder.saveErrors[`line:${line.id}`]}
-                            </p>
-                          )}
-                        </td>
-                      ),
-                    )}
-
-                    <td className="so-money">
-                      {line.details
-                        ? (calculateOrderLineDraft(
-                            line as OrderLineDraft,
-                            salesOrder.calculationSettings,
-                          )?.value.toFixed(2) ?? "Not supplied")
-                        : salesOrder.savedOrder
-                          ? "Not supplied"
-                          : ((Number(line.quantity) || 0) * (Number(line.price) || 0)).toFixed(2)}
+                  {(["product", "description", "quantity", "uom", "price"] as const).map((key) => (
+                    <td key={key}>
+                      {key === "product" ? (
+                        <div className="so-line-product-actions">
+                          <button
+                            type="button"
+                            className="so-line-product"
+                            title={line.product}
+                            disabled={
+                              salesOrder.saving ||
+                              !!salesOrder.lineDraft ||
+                              salesOrder.inlineLine.refreshPending
+                            }
+                            onClick={() => salesOrder.inlineLine.start(line)}
+                          >
+                            {line.product || "Edit line"}
+                          </button>
+                        </div>
+                      ) : key === "uom" ? (
+                        <CoUom
+                          company={salesOrder.company}
+                          product={line.product}
+                          uom={line.uom}
+                          stockUom={line.stockUom}
+                        >
+                          {line.uom}
+                        </CoUom>
+                      ) : (
+                        line[key]
+                      )}
+                      {salesOrder.saveErrors[`line:${line.id}.${key}`] && (
+                        <p className="so-inline-error">
+                          {salesOrder.saveErrors[`line:${line.id}.${key}`]}
+                        </p>
+                      )}
+                      {key === "product" && salesOrder.saveErrors[`line:${line.id}`] && (
+                        <p className="so-inline-error" tabIndex={-1} data-co-general-error>
+                          {salesOrder.saveErrors[`line:${line.id}`]}
+                        </p>
+                      )}
                     </td>
+                  ))}
 
-                    <td>{line.cs}</td>
-                    <td>{line.listPrice}</td>
-                    <td>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="so-line-delete"
-                        title="Delete or remove item"
-                        aria-label={"Delete or remove item " + (index + 1)}
-                        disabled={
-                          salesOrder.saving ||
-                          !!salesOrder.inlineLine.draft ||
-                          !!salesOrder.lineDraft ||
-                          salesOrder.inlineLine.refreshPending
-                        }
-                        onClick={() => salesOrder.inlineLine.requestDelete(line)}
-                      >
-                        <Trash2 />
-                        {line.serverSerialNumber != null || line.serverIdentityMissing
-                          ? "Delete item"
-                          : "Remove item"}
-                      </Button>
-                    </td>
-                  </tr>
-                ),
-              )}
+                  <td className="so-money">
+                    {line.details
+                      ? (calculateOrderLineDraft(
+                          line as OrderLineDraft,
+                          salesOrder.calculationSettings,
+                        )?.value.toFixed(2) ?? "Not supplied")
+                      : salesOrder.savedOrder
+                        ? "Not supplied"
+                        : ((Number(line.quantity) || 0) * (Number(line.price) || 0)).toFixed(2)}
+                  </td>
+
+                  <td>{line.cs}</td>
+                  <td>{line.listPrice}</td>
+                  <td>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="so-line-delete"
+                      title="Delete or remove item"
+                      aria-label={"Delete or remove item " + (index + 1)}
+                      disabled={
+                        salesOrder.saving ||
+                        !!salesOrder.inlineLine.draft ||
+                        !!salesOrder.lineDraft ||
+                        salesOrder.inlineLine.refreshPending
+                      }
+                      onClick={() => salesOrder.inlineLine.requestDelete(line)}
+                    >
+                      <Trash2 />
+                      {line.serverSerialNumber != null || line.serverIdentityMissing
+                        ? "Delete item"
+                        : "Remove item"}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </ResizableTable>
         </div>
-        {salesOrder.inlineLine.draft && (
-          <div className="so-item-action-bar" aria-label="Item editor actions">
-            <Button
-              type="button"
-              variant="outline"
-              className="so-item-remove"
-              disabled={salesOrder.saving || salesOrder.inlineLine.refreshPending}
-              onClick={() => salesOrder.inlineLine.requestDelete(salesOrder.inlineLine.draft!)}
-            >
-              <Trash2 />
-              {salesOrder.inlineLine.operation === "deleting"
-                ? "Deleting\u2026"
-                : salesOrder.inlineLine.draft.serverSerialNumber != null ||
-                    salesOrder.inlineLine.draft.serverIdentityMissing
-                  ? "Delete item"
-                  : "Remove item"}
-            </Button>
-            <div>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={salesOrder.saving || salesOrder.inlineLine.refreshPending}
-                onClick={salesOrder.inlineLine.cancel}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                className="so-item-save"
-                disabled={salesOrder.saving || salesOrder.inlineLine.refreshPending}
-                onClick={() => void salesOrder.inlineLine.save()}
-              >
-                {salesOrder.inlineLine.operation === "saving" ? "Saving\u2026" : "Save item"}
-              </Button>
-            </div>
-          </div>
-        )}
       </div>
       {salesOrder.inlineLine.operation === "deleting" && !salesOrder.inlineLine.draft && (
         <p role="status">{"Deleting\u2026"}</p>
@@ -331,6 +263,14 @@ export function OrderDetailTable({ salesOrder }: OrderDetailTableProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {salesOrder.inlineLine.draft && (
+        <AddOrderItemDialog
+          key={"edit-" + salesOrder.inlineLine.draft.id}
+          mode="edit"
+          draft={salesOrder.inlineLine.draft}
+          salesOrder={salesOrder}
+        />
+      )}
       {salesOrder.lineDraft && (
         <AddOrderItemDialog draft={salesOrder.lineDraft} salesOrder={salesOrder} />
       )}

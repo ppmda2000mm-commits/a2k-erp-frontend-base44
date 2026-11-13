@@ -14,7 +14,8 @@ type CustomerSalesBottomDetailsProps = {
 };
 
 export function CustomerSalesBottomDetails({ salesOrder }: CustomerSalesBottomDetailsProps) {
-  const pendingTotal = salesOrder.totalsStatus === "loading" ? "Calculating…" : "Unavailable";
+  const savedTotals = salesOrder.savedTotals;
+  const showSavedTotals = !!savedTotals && !salesOrder.hasUnsavedChanges;
   return (
     <div className="so-bottom-grid">
       <div className="so-delivery">
@@ -255,11 +256,21 @@ export function CustomerSalesBottomDetails({ salesOrder }: CustomerSalesBottomDe
       <div className="so-totals">
         <Field label="Sub Total">
           <output>
-            {salesOrder.totals ? RD(salesOrder.totals.subtotal, 2).toFixed(2) : pendingTotal}
+            {salesOrder.footerAmounts.subtotal == null ? "0" : RD(salesOrder.footerAmounts.subtotal, 2).toFixed(2)}
           </output>
         </Field>
-        <Field label="Tax">
-          <output>{salesOrder.totals?.gstAmount.toFixed(2) ?? pendingTotal}</output>
+        <Field label={savedTotals && salesOrder.hasUnsavedChanges ? "Tax (draft)" : "Tax"}>
+          <output
+            title={
+              showSavedTotals && savedTotals.gstAmount == null
+                ? "Stored GST amount is not supplied by GetSalesOrder."
+                : undefined
+            }
+          >
+            {showSavedTotals
+              ? (savedTotals.gstAmount?.toFixed(2) ?? "0")
+              : (salesOrder.footerAmounts.gstAmount?.toFixed(2) ?? "0")}
+          </output>
         </Field>
         <Field label="GST Fixed">
           <Input
@@ -281,20 +292,26 @@ export function CustomerSalesBottomDetails({ salesOrder }: CustomerSalesBottomDe
         </Field>
         <Field label="Total Less Tax">
           <output>
-            {salesOrder.totals ? RD(salesOrder.totals.totalLessTax, 2).toFixed(2) : pendingTotal}
+            {salesOrder.footerAmounts.totalLessTax == null ? "0" : RD(salesOrder.footerAmounts.totalLessTax, 2).toFixed(2)}
           </output>
         </Field>
-        <Field label="Bill Amount">
-          <output>{salesOrder.totals?.displayedBillAmount.toFixed(2) ?? pendingTotal}</output>
+        <Field
+          label={
+            savedTotals && salesOrder.hasUnsavedChanges ? "Bill Amount (draft)" : "Bill Amount"
+          }
+        >
+          <output>
+            {showSavedTotals
+              ? (savedTotals.billAmount?.toFixed(2) ?? "0")
+              : (salesOrder.footerAmounts.displayedBillAmount?.toFixed(2) ?? "0")}
+          </output>
         </Field>
-        {!salesOrder.totals && salesOrder.totalsStatus !== "loading" && (
-          <p className="so-error" role="alert">
-            {salesOrder.totalsError} Your draft is retained.{" "}
-            <Button type="button" variant="outline" size="sm" onClick={salesOrder.retryCoContext}>
-              Retry settings
-            </Button>
-          </p>
+        {savedTotals && salesOrder.hasUnsavedChanges && (
+          <Field label="Saved Bill Amount">
+            <output>{savedTotals.billAmount.toFixed(2)}</output>
+          </Field>
         )}
+
       </div>
     </div>
   );

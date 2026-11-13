@@ -6,8 +6,7 @@
   min-height: 0;
   padding: 0;
   margin: 0;
-  translate: none;
-  transform: translate(-50%, -50%);
+  /* DialogContent supplies the single centering translation. */
   animation: none;
   transition: none;
   overflow: hidden;

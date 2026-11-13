@@ -1,4 +1,7 @@
-import { useMemo, useState } from "react";
+import { useAppMessage } from "@/app/use-app-message";
+import type { SalesOrderLine } from "../types/customer-sales-add.types";
+import { useCoShortcutDestination } from "../hooks/use-co-shortcut-destination";
+import { useState } from "react";
 import { Rocket, Settings, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +18,8 @@ import { CustomerSalesGlobalChangesDialog } from "./customer-sales-global-change
 
 type CustomerSalesAddHeaderProps = {
   transactionNumber?: number;
+  lines?: readonly SalesOrderLine[];
+  pendingDeleteLineId?: number | null;
   shortcut?: Partial<Omit<AddShortcutDialogProps, "open" | "onOpenChange" | "contentStyle">>;
   settings?: Partial<Omit<FormSettingsDialogProps, "open" | "onOpenChange" | "contentStyle">>;
   useShortcutCount?: () => number;
@@ -28,11 +33,14 @@ function useDefaultShortcutCount() {
 
 export function CustomerSalesAddHeader({
   transactionNumber,
+  lines = [],
+  pendingDeleteLineId,
   shortcut,
   settings,
   useShortcutCount = useDefaultShortcutCount,
   globalTaxOptions,
 }: CustomerSalesAddHeaderProps) {
+  const message = useAppMessage();
   const [globalOpen, setGlobalOpen] = useState(false);
   const [shortcutOpen, setShortcutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -47,29 +55,24 @@ export function CustomerSalesAddHeader({
         visibility: !viewport.width || !viewport.height ? ("hidden" as const) : undefined,
       }
     : undefined;
-  const siteLink = useMemo(() => {
-    let origin = window.location.origin;
-    try {
-      if (window.parent !== window) origin = window.parent.location.origin;
-    } catch {
-      /* Cross-origin iframe: keep the same fallback as the listing. */
-    }
-    return `${origin}/Sales/A21OPOrder/10`;
-  }, []);
+  const destination = useCoShortcutDestination(shortcutOpen);
   return (
     <>
       <header className="so-heading">
         <div>
           <h1>Customer Sales Order</h1>
 
-          <span>{transactionNumber ?? "New order"}</span>
+          {transactionNumber != null && <span>{transactionNumber}</span>}
         </div>
 
         <div className="so-header-actions">
-          <span className="so-draft">
-            {transactionNumber == null ? "Unsaved draft" : "Saved order"}
-          </span>
-          <Button type="button" variant="secondary" size="sm" onClick={() => setGlobalOpen(true)}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => {
+            if (!lines.some((line) => line.id !== pendingDeleteLineId && line.product.trim())) {
+              void message.info("Please insert or create line detail first.");
+              return;
+            }
+            setGlobalOpen(true);
+          }}>
             <SlidersHorizontal aria-hidden="true" />
             Global Changes
           </Button>
@@ -102,15 +105,22 @@ export function CustomerSalesAddHeader({
         open={shortcutOpen}
         onOpenChange={setShortcutOpen}
         description="Customer Sales Order"
-        siteLink={siteLink}
-        controller="A21OPOrder"
-        screenId={10}
         reportId={null}
         trnType={null}
         reportName=""
         module="SALES"
         group="SALES OPERATIONS"
         {...shortcut}
+        siteLink={destination?.siteLink ?? ""}
+        controller={destination?.controller ?? ""}
+        screenId={destination?.screenId ?? null}
+        saveBlockedReason={
+          !destination
+            ? "The MVC host has not supplied its page URL. Update the host delivery context to include hostPageUrl."
+            : new URL(destination.siteLink).search || new URL(destination.siteLink).hash
+              ? "The shortcut API cannot preserve this page query or fragment. Its destination contract needs an update."
+              : undefined
+        }
         contentStyle={contentStyle}
       />
       <FormSettingsDialog

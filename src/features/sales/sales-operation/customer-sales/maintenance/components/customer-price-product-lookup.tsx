@@ -4,6 +4,7 @@ import { useGetCustomerPriceProductsQuery } from "../customer-price-api";
 import type { CustomerPriceProductOption } from "../types/customer-price.types";
 import { customerErrorMessage } from "../customer-maintenance-validation";
 import { FloatingSelectMenu } from "@/components/ui/floating-select-menu";
+import { ProductMaintenanceModal } from "../../product-maintenance/components/product-maintenance-modal";
 
 type Props = {
   id?: string;
@@ -11,6 +12,8 @@ type Props = {
   required?: boolean;
   invalid?: boolean;
   describedBy?: string;
+  activeOnly?: boolean;
+  createInCompany?: string;
   value: string;
   productName: string;
   disabled: boolean;
@@ -27,12 +30,15 @@ export function CustomerPriceProductLookup({
   required = false,
   invalid = false,
   describedBy,
+  activeOnly = false,
+  createInCompany,
 }: Props) {
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const paging = useRef(false);
   const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState({ search: "", pageNumber: 1 });
   const [loaded, setLoaded] = useState<{
@@ -70,7 +76,7 @@ export function CustomerPriceProductLookup({
         ...new Map(
           [
             ...(query.pageNumber > 1 && previous.search === query.search ? previous.rows : []),
-            ...page.data,
+            ...page.data.filter((row) => !activeOnly || row.obsolete === false),
           ].map((row) => [row.product, row]),
         ).values(),
       ],
@@ -226,6 +232,7 @@ export function CustomerPriceProductLookup({
           <FloatingSelectMenu
             anchorRef={input}
             menuRef={menu}
+            onDismiss={close}
             className="erp-search-select-menu"
             onScroll={(event) => {
               const target = event.currentTarget;
@@ -272,11 +279,57 @@ export function CustomerPriceProductLookup({
             {!loading && !products.isError && !rows.length && (
               <div className="erp-search-select-message" role="status">
                 No matching products.
+                {createInCompany && (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      close();
+                      setCreating(true);
+                    }}
+                  >
+                    Create Product
+                  </button>
+                )}
               </div>
+            )}
+            {!loading && !products.isError && page?.hasNextPage && (
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={loadMore}
+              >
+                Load more products
+              </button>
             )}
           </FloatingSelectMenu>
         )}
       </div>
+      {creating && createInCompany && (
+        <ProductMaintenanceModal
+          company={createInCompany}
+          product=""
+          onClose={() => setCreating(false)}
+          onSaved={(_message, product) => {
+            if (product.company !== createInCompany) return;
+            if (activeOnly && product.obsolete !== false) {
+              setCreating(false);
+              return;
+            }
+            onSelect({
+              company: product.company,
+              product: product.product,
+              productName: typeof product.productName === "string" ? product.productName : "",
+              stockUnit: typeof product.stockUnit === "string" ? product.stockUnit : null,
+              salesUnit: typeof product.salesUnit === "string" ? product.salesUnit : null,
+              listPrice: typeof product.listPrice === "number" ? product.listPrice : null,
+              obsolete: product.obsolete === true,
+            });
+            setCreating(false);
+          }}
+        />
+      )}
     </div>
   );
 }

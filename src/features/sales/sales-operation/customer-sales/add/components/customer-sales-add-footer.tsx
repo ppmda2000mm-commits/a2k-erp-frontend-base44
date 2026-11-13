@@ -1,3 +1,4 @@
+import { useAppMessage } from "@/app/use-app-message";
 import { Eye, LogOut, Printer, Save } from "lucide-react";
 import { useState } from "react";
 import { SalesOrderReportFormatDialog } from "../../reports/sales-order-report-format-dialog";
@@ -7,6 +8,12 @@ import {
 } from "../../reports/sales-order-reports-api";
 
 import { Button } from "@/components/ui/button";
+import { useGetFormSettingsQuery } from "@/features/common/form-settings/form-settings-api";
+import {
+  coFooterActions,
+  coFooterActionVisible,
+  coFooterActionBlockedReason,
+} from "../co-footer-actions";
 
 import type { CustomerSalesAddState } from "../hooks/use-customer-sales-add";
 
@@ -16,21 +23,16 @@ type CustomerSalesAddFooterProps = {
   onSave: () => Promise<void>;
 };
 
-const secondaryActions = [
-  "Exchange Rate",
-  "Close Order",
-  "Clone",
-  "Create PO",
-  "Pending Only",
-  "Flush Details",
-];
-
 export function CustomerSalesAddFooter({
   salesOrder,
   onDiscard,
   onSave,
 }: CustomerSalesAddFooterProps) {
+  const message = useAppMessage();
   const [report, setReport] = useState<SalesOrderReportRequest | null>(null);
+  // Same query key as the Settings modal; successful saves invalidate this subscription.
+  const settingsQuery = useGetFormSettingsQuery("A21OPOrder");
+  const settings = settingsQuery.currentData?.success ? settingsQuery.currentData.data : null;
   const identity = salesOrder.savedIdentity;
   const canSelectReport =
     validCoReportOrder(identity) && salesOrder.reportViewAllowed && !salesOrder.saving;
@@ -53,16 +55,28 @@ export function CustomerSalesAddFooter({
   return (
     <footer className="so-footer">
       <div className="so-actions so-footer-secondary">
-        {secondaryActions.map((action) => (
-          <Button
-            key={action}
-            size="sm"
-            variant="outline"
-            onClick={() => salesOrder.unavailable(action)}
-          >
-            {action}
-          </Button>
-        ))}
+        {!settings && (
+          <span role={settingsQuery.isError ? "alert" : "status"}>
+            {settingsQuery.isFetching
+              ? "Loading footer settings..."
+              : "Footer settings unavailable."}
+          </span>
+        )}
+        {settings &&
+          coFooterActions
+            .filter((action) => coFooterActionVisible(action, settings))
+            .map((action) => (
+              <Button
+                key={action.label}
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled
+                title={coFooterActionBlockedReason(action, salesOrder.savedOrder, undefined)}
+              >
+                {action.label}
+              </Button>
+            ))}
       </div>
 
       <div className="so-actions so-footer-primary">
@@ -92,9 +106,25 @@ export function CustomerSalesAddFooter({
 
         <Button
           size="sm"
-          disabled={salesOrder.saving}
+          disabled={
+            salesOrder.saving || (salesOrder.editorAccess && !salesOrder.editorAccess.canWrite)
+          }
           onClick={() => {
-            void onSave();
+            void (async () => {
+              await onSave();
+              const errors = salesOrder.currentErrors();
+              const gstErrors = Object.entries(errors)
+                .filter(([key, reason]) => /gst/i.test(key) || /GST (type|rate)/i.test(reason))
+                .map(([, reason]) => reason);
+              if (!gstErrors.length && (errors.totals || errors.rules) && /GST (type|rate)/i.test(salesOrder.totalsError))
+                gstErrors.push(salesOrder.totalsError);
+              if (gstErrors.length)
+                void message.error({
+                  key: "co-order-save",
+                  content: [...new Set(gstErrors)].join(" "),
+                  duration: 6,
+                });
+            })();
           }}
         >
           <Save />
@@ -107,13 +137,6 @@ export function CustomerSalesAddFooter({
         </Button>
       </div>
 
-      <p className="so-save-note">
-        {salesOrder.hasUnsavedChanges
-          ? "Unsaved changes. Save or leave through app navigation to save pending records. Exit / Discard drops only pending local changes."
-          : salesOrder.transactionNumber
-            ? "All current header and detail changes are saved."
-            : "No pending changes."}
-      </p>
       {report && (
         <SalesOrderReportFormatDialog
           key={JSON.stringify(report)}

@@ -50,11 +50,7 @@ export function CustomerSalesAddToolbar({ salesOrder }: CustomerSalesAddToolbarP
         </Button>
       </div>
 
-      <Button
-        size="sm"
-        id="so-customer-maintenance"
-        onClick={() => salesOrder.setCustomerMaintenanceOpen(true)}
-      >
+      <Button size="sm" id="so-customer-maintenance" onClick={salesOrder.openCustomerMaintenance}>
         <User />
         Customer
       </Button>

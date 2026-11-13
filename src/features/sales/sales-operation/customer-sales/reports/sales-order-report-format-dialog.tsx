@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { SalesOrderReportPdfDialog } from "./sales-order-report-pdf-dialog";
 import { Eye, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -23,6 +24,7 @@ export function SalesOrderReportFormatDialog({
 }) {
   const id = useId();
   const [chosen, setChosen] = useState("");
+  const [executing, setExecuting] = useState("");
   const eligible = validCoReportOrder(request);
   const query = useGetCoReportFormatsQuery(undefined, {
     skip: !eligible,
@@ -50,6 +52,7 @@ export function SalesOrderReportFormatDialog({
     void query.refetch();
   };
   const Icon = request.mode === "Print" ? Printer : Eye;
+  if (executing) return <SalesOrderReportPdfDialog key={JSON.stringify([request, executing])} request={{ ...request, printFormat: executing }} onClose={onClose} />;
   return (
     <PageModal
       open
@@ -128,15 +131,12 @@ export function SalesOrderReportFormatDialog({
               )}
             </fieldset>
           )}
-          <p id={`${id}-unavailable`} className="text-muted-foreground mt-4 mb-0">
-            Report preview and printing are not connected yet
-          </p>
         </div>
         <DialogFooter className="border-border bg-muted/20 shrink-0 border-t px-4 py-3">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="button" disabled aria-describedby={`${id}-unavailable`}>
+          <Button type="button" disabled={!eligible || loading || query.isError || !selected} onClick={() => setExecuting(selected)}>
             <Icon aria-hidden="true" />
             {request.mode}
           </Button>

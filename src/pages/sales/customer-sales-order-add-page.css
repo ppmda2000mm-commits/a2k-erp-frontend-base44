@@ -63,8 +63,7 @@
 }
 
 .sales-order-add .so-heading span,
-.sales-order-add .so-hint,
-.sales-order-add .so-save-note {
+.sales-order-add .so-hint {
   color: var(--muted-foreground);
 
   font-size: calc(var(--global-font-size, 14px));
@@ -585,12 +584,6 @@
   justify-content: flex-end;
 
   margin-left: auto;
-}
-
-.sales-order-add .so-save-note {
-  flex-basis: 100%;
-
-  margin: 0;
 }
 
 .so-select [role="option"] {

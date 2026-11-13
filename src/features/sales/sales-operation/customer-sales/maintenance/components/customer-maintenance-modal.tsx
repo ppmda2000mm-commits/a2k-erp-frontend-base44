@@ -90,7 +90,7 @@ export function CustomerMaintenanceModal(props: Props) {
       }}
     >
       <DialogContent className="cm-dialog">
-        <header className="cm-header">
+        <header data-dialog-drag-handle="" className="cm-header">
           <DialogTitle>Customer Maintenance</DialogTitle>
 
           <DialogDescription className="sr-only">
@@ -215,7 +215,7 @@ function CustomerEditor({
           document.getElementById("so-customer-maintenance")?.focus();
         }}
       >
-        <header className="cm-header">
+        <header data-dialog-drag-handle="" className="cm-header">
           <DialogTitle>Customer Maintenance</DialogTitle>
 
           <DialogDescription className="sr-only">

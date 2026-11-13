@@ -562,15 +562,15 @@
 .customer-orders .order-table {
   width: 100%;
 
-  min-width: 1350px;
+  min-width: 0;
 
-  table-layout: auto;
+  table-layout: fixed;
 }
 
 .customer-orders .order-table th {
   height: 36px;
 
-  padding: 6px 9px;
+  padding: 6px;
 
   background: #dce6ec;
 
@@ -586,7 +586,7 @@
 
 .customer-orders .order-table td {
   height: 34px;
-  padding: 3px 9px;
+  padding: 3px 6px;
   border-bottom: 1px solid #e4e9ed;
 
   font-size: calc(var(--global-font-size, 14px));
@@ -956,4 +956,26 @@
   height: 28px;
   width: 28px;
   min-width: 28px;
+}
+
+/* Listing-only fixed columns share the resizer's colgroup for head and body. */
+.customer-orders .order-table .resizable-table-head {
+  padding-right: 10px;
+}
+.customer-orders .order-table td > span,
+.customer-orders .order-table .order-transaction-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.customer-orders .order-table th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.customer-orders .order-row-actions {
+  flex-wrap: nowrap;
+}
+.customer-orders .order-row-actions > span {
+  flex: none;
 }

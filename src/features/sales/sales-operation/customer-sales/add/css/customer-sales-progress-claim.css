@@ -218,12 +218,6 @@
   font-size: var(--global-font-size, 14px);
 }
 
-.sales-order-add .so-progress-note {
-  margin: 12px 0 0;
-  color: var(--muted-foreground);
-  font-size: calc(var(--global-font-size, 14px) - 1px);
-}
-
 /* Mobile */
 
 @media (max-width: 700px) {

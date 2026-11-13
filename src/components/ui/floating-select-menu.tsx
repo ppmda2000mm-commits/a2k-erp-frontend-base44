@@ -1,3 +1,4 @@
+import { useDismissOnDialogDrag } from "./use-dismiss-on-dialog-drag";
 import {
   useLayoutEffect,
   useState,
@@ -11,11 +12,13 @@ import { useDialogLayer } from "./dialog-layer";
 type Props = HTMLAttributes<HTMLDivElement> & {
   anchorRef: RefObject<HTMLElement | null>;
   menuRef: RefObject<HTMLDivElement | null>;
+  onDismiss: () => void;
 };
 
 // Keep options outside transformed/scrolling dialog content. Input focus stays
 // in the dialog while options are clicked, including in nested dialogs.
-export function FloatingSelectMenu({ anchorRef, menuRef, children, ...props }: Props) {
+export function FloatingSelectMenu({ anchorRef, menuRef, onDismiss, children, ...props }: Props) {
+  useDismissOnDialogDrag(anchorRef, onDismiss);
   const layer = useDialogLayer();
   const [position, setPosition] = useState<CSSProperties>({ visibility: "hidden" });
 
@@ -24,6 +27,7 @@ export function FloatingSelectMenu({ anchorRef, menuRef, children, ...props }: P
     const menu = menuRef.current;
     if (!anchor || !menu) return;
     let host: { left: number; top: number; width: number; height: number } | undefined;
+    let viewportFrame = 0;
     const update = () => {
       const rect = anchor.getBoundingClientRect();
       const viewport = window.visualViewport;
@@ -96,6 +100,10 @@ export function FloatingSelectMenu({ anchorRef, menuRef, children, ...props }: P
         return;
       host = rect;
       update();
+      // The dialog consumes this same message through React. Measure again
+      // after its new viewport-centered position has been committed.
+      cancelAnimationFrame(viewportFrame);
+      viewportFrame = requestAnimationFrame(update);
     };
     update();
     const observer = new ResizeObserver(update);
@@ -111,6 +119,7 @@ export function FloatingSelectMenu({ anchorRef, menuRef, children, ...props }: P
     if (origin && window.parent !== window)
       window.parent.postMessage({ type: "A2000_MVC_VISIBLE_VIEWPORT_REQUEST" }, origin);
     return () => {
+      cancelAnimationFrame(viewportFrame);
       observer.disconnect();
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);

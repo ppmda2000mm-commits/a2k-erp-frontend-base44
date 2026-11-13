@@ -1,71 +1,113 @@
-import { useState } from "react";
+import type { AdditionalDetail } from "../customer-sales-additional-api";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { Button } from "@/components/ui/button";
+import type { CommonSelect } from "@/services/common/base-api";
+import { useCoFormSettings } from "../co-form-settings";
+import {
+  useGetSalesOrderIncoTermsQuery,
+  useGetSalesOrderWarrantyTermsQuery,
+  useGetSalesOrderSellingConditionsQuery,
+} from "../customer-sales-additional-api";
 
 import "../css/customer-sales-additional.css";
 
-type AdditionalFields = {
-  closedOrderRemarks: string;
-  incoTerms: string;
-  billingAddress1: string;
-  billingAddress2: string;
-  billingAddress3: string;
-  billingAddress4: string;
-  warrantyTerms: string;
-  warrantyTermDesc: string;
-  specialInstructions: string;
-  sellingConditions: string;
-  sellingConditionDesc: string;
+type LookupResult = {
+  data?: CommonSelect[];
+  isFetching: boolean;
+  isError: boolean;
+  refetch: () => unknown;
 };
+export function CustomerSalesAdditionalTab({
+  active,
+  readOnly = false,
+  values: fields,
+  onChange,
+}: {
+  active: boolean;
+  readOnly?: boolean;
+  values: AdditionalDetail;
+  onChange: (patch: Partial<AdditionalDetail>) => void;
+}) {
+  const { visible } = useCoFormSettings();
+  const incoTerms = useGetSalesOrderIncoTermsQuery(undefined, { skip: !active });
+  const warrantyTerms = useGetSalesOrderWarrantyTermsQuery(undefined, { skip: !active });
+  const sellingConditions = useGetSalesOrderSellingConditionsQuery(undefined, { skip: !active });
 
-const initialFields: AdditionalFields = {
-  closedOrderRemarks: "",
-  incoTerms: "",
-  billingAddress1: "",
-  billingAddress2: "",
-  billingAddress3: "",
-  billingAddress4: "",
-  warrantyTerms: "",
-  warrantyTermDesc: "",
-  specialInstructions: "",
-  sellingConditions: "",
-  sellingConditionDesc: "",
-};
-
-export function CustomerSalesAdditionalTab() {
-  const [fields, setFields] = useState<AdditionalFields>(initialFields);
-
-  function updateField(field: keyof AdditionalFields, value: string) {
-    setFields((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
+  function updateField(field: keyof AdditionalDetail, value: string) {
+    if (readOnly || fields[field] === value) return;
+    onChange({ [field]: value });
   }
+
+  const lookup = (
+    field: "incoTerms" | "warrantyTerm" | "sellingCondition",
+    label: string,
+    query: LookupResult,
+    description?: "warrantyTermDesc" | "sellingConditionDesc",
+  ) => {
+    const options = query.data ?? [];
+    const statusId = `so-${field}-lookup-status`;
+    return (
+      <div className="so-additional-lookup">
+        <SearchableSelect
+          id={`so-${field}`}
+          label={label}
+          value={fields[field]}
+          options={options}
+          loading={query.isFetching}
+          disabled={readOnly || query.isFetching || query.isError}
+          invalid={query.isError}
+          describedBy={query.isFetching || query.isError || !options.length ? statusId : undefined}
+          placeholder={`Select ${label}`}
+          clearable
+          onValueChange={(id) => {
+            if (readOnly || id === fields[field]) return;
+            const selected = options.find((option) => option.id === id);
+            if (id && !selected) return;
+            onChange({
+              [field]: id,
+              ...(description ? { [description]: id ? selected!.text : "" } : {}),
+            });
+          }}
+        />
+        {query.isFetching ? (
+          <p id={statusId} role="status">
+            Loading {label}...
+          </p>
+        ) : query.isError ? (
+          <div id={statusId} role="alert">
+            Unable to load {label}.{" "}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={readOnly}
+              onClick={() => void query.refetch()}
+            >
+              Retry {label}
+            </Button>
+          </div>
+        ) : !options.length ? (
+          <p id={statusId} role="status">
+            No {label.toLowerCase()} available.
+          </p>
+        ) : null}
+      </div>
+    );
+  };
 
   return (
     <div className="so-additional">
-      <div className="so-additional-grid">
+      <fieldset
+        className="so-additional-grid"
+        disabled={readOnly}
+        aria-label="Additional order details"
+      >
         {/* Left Column */}
         <div className="so-additional-left">
-          <div className="so-additional-field">
-            <label htmlFor="so-closed-remarks">Closed Order Remarks</label>
+          <div className="so-additional-field" hidden={!visible("incoTerms")}>
+            <label htmlFor="so-incoTerms">Inco Terms</label>
 
-            <textarea
-              id="so-closed-remarks"
-              rows={2}
-              value={fields.closedOrderRemarks}
-              onChange={(event) => updateField("closedOrderRemarks", event.target.value)}
-            />
-          </div>
-
-          <div className="so-additional-field">
-            <label htmlFor="so-inco-terms">Inco Terms</label>
-
-            <select
-              id="so-inco-terms"
-              value={fields.incoTerms}
-              onChange={(event) => updateField("incoTerms", event.target.value)}
-            >
-              <option value="">Select Inco Terms</option>
-            </select>
+            {lookup("incoTerms", "Inco Terms", incoTerms)}
           </div>
 
           <div className="so-additional-field so-additional-address-field">
@@ -73,7 +115,7 @@ export function CustomerSalesAdditionalTab() {
 
             <div className="so-additional-address">
               {([1, 2, 3, 4] as const).map((number) => {
-                const key = `billingAddress${number}` as keyof AdditionalFields;
+                const key = `billingAddress${number}` as keyof AdditionalDetail;
 
                 return (
                   <input
@@ -93,15 +135,9 @@ export function CustomerSalesAdditionalTab() {
         {/* Middle Column */}
         <div className="so-additional-middle">
           <div className="so-additional-heading-field">
-            <label htmlFor="so-warranty-terms">Warranty Terms</label>
+            <label htmlFor="so-warrantyTerm">Warranty Terms</label>
 
-            <select
-              id="so-warranty-terms"
-              value={fields.warrantyTerms}
-              onChange={(event) => updateField("warrantyTerms", event.target.value)}
-            >
-              <option value="">Select Warranty Term</option>
-            </select>
+            {lookup("warrantyTerm", "Warranty Terms", warrantyTerms, "warrantyTermDesc")}
           </div>
 
           <textarea
@@ -118,8 +154,8 @@ export function CustomerSalesAdditionalTab() {
             <textarea
               id="so-special-instructions"
               placeholder=""
-              value={fields.specialInstructions}
-              onChange={(event) => updateField("specialInstructions", event.target.value)}
+              value={fields.specInstruction}
+              onChange={(event) => updateField("specInstruction", event.target.value)}
             />
           </div>
         </div>
@@ -127,15 +163,14 @@ export function CustomerSalesAdditionalTab() {
         {/* Right Column */}
         <div className="so-additional-right">
           <div className="so-additional-heading-field">
-            <label htmlFor="so-selling-conditions">Selling Conditions</label>
+            <label htmlFor="so-sellingCondition">Selling Conditions</label>
 
-            <select
-              id="so-selling-conditions"
-              value={fields.sellingConditions}
-              onChange={(event) => updateField("sellingConditions", event.target.value)}
-            >
-              <option value="">Select Selling Condition</option>
-            </select>
+            {lookup(
+              "sellingCondition",
+              "Selling Conditions",
+              sellingConditions,
+              "sellingConditionDesc",
+            )}
           </div>
 
           <textarea
@@ -146,7 +181,7 @@ export function CustomerSalesAdditionalTab() {
             onChange={(event) => updateField("sellingConditionDesc", event.target.value)}
           />
         </div>
-      </div>
+      </fieldset>
     </div>
   );
 }

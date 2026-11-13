@@ -1,14 +1,17 @@
+import { useDismissOnDialogDrag } from "./use-dismiss-on-dialog-drag";
 import { useDialogLayer } from "./dialog-layer";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
   type ComponentProps,
   type KeyboardEvent,
+  type RefObject,
 } from "react";
 
 import { cn } from "@/components/ui/utils";
@@ -16,6 +19,7 @@ import { formatOptionLabel } from "./option-label";
 
 type SearchOption = { id: string; text: string; disabled?: boolean };
 const SelectSearchContext = createContext<{
+  trigger: RefObject<HTMLButtonElement | null>;
   options: Map<string, SearchOption>;
   typeahead: (event: KeyboardEvent<HTMLElement>, menu: boolean) => void;
 } | null>(null);
@@ -24,8 +28,18 @@ function Select({
   value,
   defaultValue,
   onValueChange,
+  open,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: ComponentProps<typeof SelectPrimitive.Root>) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
+  const changeOpen = (next: boolean) => {
+    setInternalOpen(next);
+    onOpenChange?.(next);
+  };
+  useDismissOnDialogDrag(trigger, () => changeOpen(false));
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [options] = useState(() => new Map<string, SearchOption>());
   const search = useRef({ text: "", time: 0 });
@@ -74,8 +88,14 @@ function Select({
     } else if (match.id !== selectedValue) changeValue(match.id);
   };
   return (
-    <SelectSearchContext.Provider value={{ options: options, typeahead }}>
-      <SelectPrimitive.Root {...props} value={selectedValue} onValueChange={changeValue} />
+    <SelectSearchContext.Provider value={{ trigger, options: options, typeahead }}>
+      <SelectPrimitive.Root
+        {...props}
+        open={open ?? internalOpen}
+        onOpenChange={changeOpen}
+        value={selectedValue}
+        onValueChange={changeValue}
+      />
     </SelectSearchContext.Provider>
   );
 }
@@ -88,11 +108,22 @@ function SelectTrigger({
   className,
   children,
   onKeyDown,
+  ref: forwardedRef,
   ...props
 }: ComponentProps<typeof SelectPrimitive.Trigger>) {
   const search = useContext(SelectSearchContext);
+  const triggerRef = search?.trigger;
+  const setTrigger = useCallback(
+    (node: HTMLButtonElement | null) => {
+      if (triggerRef) triggerRef.current = node;
+      if (typeof forwardedRef === "function") return forwardedRef(node);
+      if (forwardedRef) forwardedRef.current = node;
+    },
+    [triggerRef, forwardedRef],
+  );
   return (
     <SelectPrimitive.Trigger
+      ref={setTrigger}
       className={cn(
         "theme-3-focus border-input bg-card text-foreground data-[placeholder]:text-muted-foreground flex h-9 w-full items-center justify-between gap-2 rounded-[4px] border px-3 text-sm shadow-sm [&>span]:truncate",
         className,

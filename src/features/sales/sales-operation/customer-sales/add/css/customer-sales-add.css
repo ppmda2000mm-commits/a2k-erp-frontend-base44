@@ -66,8 +66,7 @@
   gap: 12px;
 }
 .sales-order-add .so-heading span,
-.sales-order-add .so-hint,
-.sales-order-add .so-save-note {
+.sales-order-add .so-hint {
   color: var(--muted-foreground);
   font-size: calc(var(--global-font-size, 14px));
 }
@@ -336,6 +335,14 @@
 .sales-order-add th:nth-child(2) {
   min-width: 140px;
 }
+.sales-order-add .so-order-detail-table .so-line-number-cell {
+  width: 56px;
+  min-width: 56px;
+  padding-left: 6px;
+  padding-right: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
 .sales-order-add th:nth-child(3) {
   min-width: 240px;
 }
@@ -420,11 +427,7 @@
   justify-content: flex-end;
   margin-left: auto;
 }
-.sales-order-add .so-save-note {
-  flex-basis: 100%;
-  margin: 0;
-}
-.sales-order-add :is(.so-hint, .so-save-note, .so-inline-error) {
+.sales-order-add :is(.so-hint, .so-inline-error) {
   overflow-wrap: anywhere;
 }
 .so-select [role="option"] {
@@ -706,4 +709,34 @@
   height: var(--so-item-actions-height, 70px);
   padding: 0;
   border: 0;
+}
+.sales-order-add [hidden],
+.so-field[hidden] {
+  display: none !important;
+}
+.sales-order-add [data-co-uom-mismatch="true"],
+[role="dialog"] [data-co-uom-mismatch="true"],
+.sales-order-add [data-co-uom-mismatch="true"] input,
+[role="dialog"] [data-co-uom-mismatch="true"] input {
+  color: red !important;
+}
+
+/* Order Detail only: the shared colgroup keeps headers and body cells aligned.
+   Product Description remains the filler; user resizing overrides these defaults. */
+.sales-order-add .so-order-detail-table :is(th, td):nth-child(3) {
+  width: 120px;
+  min-width: 80px;
+}
+.sales-order-add .so-order-detail-table .so-line-product-actions {
+  min-width: 0;
+  width: 100%;
+}
+.sales-order-add .so-order-detail-table .so-line-product {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
 }

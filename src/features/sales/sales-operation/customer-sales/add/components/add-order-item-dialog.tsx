@@ -1,3 +1,4 @@
+import { useCoLineGst } from "../hooks/use-co-line-gst";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,6 +7,7 @@ import { DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { PageModal, PageModalContent } from "@/features/common/page-modal/page-modal";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { CustomerPriceProductLookup } from "../../maintenance/components/customer-price-product-lookup";
+import { CoUom } from "./co-uom";
 import { useGetProductMaintenanceLookupQuery } from "../../product-maintenance/product-maintenance-api";
 import { useGetAdditionalHeaderWarehousesQuery } from "../customer-sales-add-api";
 import {
@@ -26,10 +28,16 @@ import "../css/order-line-draft.css";
 export function AddOrderItemDialog({
   salesOrder,
   draft,
+  mode = "add",
 }: {
   salesOrder: CustomerSalesAddState;
   draft: OrderLineDraft;
+  mode?: "add" | "edit";
 }) {
+  const editing = mode === "edit";
+  const busy = salesOrder.saving || (editing && salesOrder.inlineLine.busy);
+  const refreshPending = editing && salesOrder.inlineLine.refreshPending;
+  const cancel = editing ? salesOrder.inlineLine.cancel : salesOrder.cancelLineDraft;
   const id = useId();
   const [dialog, setDialog] = useState<LineDialogKind | null>(null);
   const [child, setChild] = useState(draft);
@@ -38,7 +46,10 @@ export function AddOrderItemDialog({
   const [submittedDraftId, setSubmittedDraftId] = useState<number | null>(null);
   const submitted = submittedDraftId === draft.id;
   const [validateChild, setValidateChild] = useState(false);
-  const errors = submitted ? getOrderLineErrors(draft) : {};
+  const errors = {
+    ...(submitted ? getOrderLineErrors(draft) : {}),
+    ...(editing ? salesOrder.inlineLine.fieldErrors : {}),
+  };
   if (
     submitted &&
     draft.details.deliveryDate &&
@@ -52,9 +63,32 @@ export function AddOrderItemDialog({
     document.getElementById(id + "product")?.focus();
   }, [draft.id, id]);
   const calc = calculateOrderLineDraft(draft, salesOrder.calculationSettings);
-  const change = (value: OrderLineDraft) => salesOrder.setLineDraft(value);
+  const change = (value: OrderLineDraft) => {
+    if (!editing) {
+      salesOrder.setLineDraft(value);
+      return;
+    }
+    // Keep the original identity and reference restrictions through child dialogs too.
+    salesOrder.inlineLine.change({
+      ...value,
+      id: draft.id,
+      product: draft.referenceLocked ? draft.product : value.product,
+      uom: draft.referenceLocked ? draft.uom : value.uom,
+      details: {
+        ...value.details,
+        quotationNumber: draft.details.quotationNumber,
+        quotationLineNumber: draft.details.quotationLineNumber,
+      },
+    });
+  };
   const details = (value: Partial<OrderLineDetails>) =>
     change({ ...draft, details: { ...draft.details, ...value } });
+  const selectGst = useCoLineGst(
+    salesOrder.company,
+    draft,
+    salesOrder.defaultLineGstType,
+    (gstType) => details({ gstType }),
+  );
   const field = (
     label: string,
     value: string,
@@ -76,7 +110,9 @@ export function AddOrderItemDialog({
           type={type}
           step="any"
           value={value}
-          readOnly={!update}
+          readOnly={
+            !update || (editing && ["quotationNumber", "quotationLineNumber"].includes(key))
+          }
           aria-description={maxLength ? `Use at most ${maxLength} characters.` : undefined}
           aria-required={required}
           aria-invalid={!!errors[key]}
@@ -124,13 +160,14 @@ export function AddOrderItemDialog({
       requestAnimationFrame(() => focusError(Object.keys(invalid)[0]));
       return;
     }
-    salesOrder.confirmLineDraft(another);
+    if (editing) void salesOrder.inlineLine.save();
+    else salesOrder.confirmLineDraft(another);
   };
   return (
     <PageModal
       open
       onOpenChange={(open) => {
-        if (!open && !dialog) salesOrder.cancelLineDraft();
+        if (!open && !dialog && !busy && !refreshPending) cancel();
       }}
     >
       <PageModalContent
@@ -148,7 +185,7 @@ export function AddOrderItemDialog({
         }}
         onInteractOutside={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => {
-          if (dialog) event.preventDefault();
+          if (dialog || busy || refreshPending) event.preventDefault();
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -156,16 +193,22 @@ export function AddOrderItemDialog({
         }}
       >
         <DialogHeader className="co-line-dialog-header">
-          <DialogTitle className="co-line-dialog-title">Add Order Item</DialogTitle>
+          <DialogTitle className="co-line-dialog-title">
+            {editing ? "Edit Item" : "Add Order Item"}
+          </DialogTitle>
         </DialogHeader>
         <div className="co-line-dialog-body" ref={contentRef}>
           <RequiredNote />
           {!salesOrder.customer && <p className="co-field-error">Select a customer first.</p>}
-          <fieldset>
+          <fieldset
+            disabled={busy || refreshPending || (editing && !salesOrder.editorAccess.canWrite)}
+          >
             <legend className="co-line-dialog-section">Product & pricing</legend>
             <div className="co-line-information-grid">
               <div className="co-line-dialog-field co-line-product" data-validation-key="product">
                 <CustomerPriceProductLookup
+                  activeOnly
+                  createInCompany={salesOrder.company}
                   label="Product"
                   required
                   invalid={!!errors.product}
@@ -173,13 +216,18 @@ export function AddOrderItemDialog({
                   id={id + "product"}
                   value={draft.product}
                   productName={draft.description}
-                  disabled={!salesOrder.company || !salesOrder.customer}
+                  disabled={
+                    !salesOrder.company ||
+                    !salesOrder.customer ||
+                    (editing && draft.referenceLocked === true)
+                  }
                   onSelect={(product) =>
                     change({
                       ...draft,
                       product: product?.product ?? "",
                       description: product?.productName ?? "",
                       uom: product?.salesUnit ?? "",
+                      stockUom: product?.stockUnit ?? "",
                       price: "0",
                       listPrice: product?.listPrice == null ? "" : String(product.listPrice),
                     })
@@ -197,25 +245,32 @@ export function AddOrderItemDialog({
                 "number",
               )}
               <div className="co-line-dialog-field" data-validation-key="uom">
-                <Label htmlFor={id + "uom"}>
-                  UOM
-                  <RequiredMark />
-                </Label>
-                <SearchableSelect
-                  label="UOM"
-                  id={id + "uom"}
-                  required
-                  invalid={!!errors.uom}
-                  describedBy={errors.uom ? id + "uom-error" : undefined}
-                  value={draft.uom}
-                  onValueChange={(uom) => change({ ...draft, uom })}
-                  options={units.data ?? []}
-                  loading={units.isFetching}
-                  disabled={units.isError}
-                  placeholder="Select UOM"
-                  clearable={false}
-                />
-                <FieldError id={id + "uom-error"} message={errors.uom} />
+                <CoUom
+                  company={salesOrder.company}
+                  product={draft.product}
+                  uom={draft.uom}
+                  stockUom={draft.stockUom}
+                >
+                  <Label htmlFor={id + "uom"}>
+                    UOM
+                    <RequiredMark />
+                  </Label>
+                  <SearchableSelect
+                    label="UOM"
+                    id={id + "uom"}
+                    required
+                    invalid={!!errors.uom}
+                    describedBy={errors.uom ? id + "uom-error" : undefined}
+                    value={draft.uom}
+                    onValueChange={(uom) => change({ ...draft, uom })}
+                    options={units.data ?? []}
+                    loading={units.isFetching}
+                    disabled={units.isError || (editing && draft.referenceLocked === true)}
+                    placeholder="Select UOM"
+                    clearable={false}
+                  />
+                  <FieldError id={id + "uom-error"} message={errors.uom} />
+                </CoUom>
               </div>
               {field(
                 "Unit Price",
@@ -236,7 +291,14 @@ export function AddOrderItemDialog({
                   clearable={false}
                   value={draft.details.gstType}
                   options={salesOrder.coTaxOptions ?? []}
-                  onValueChange={(gstType) => details({ gstType })}
+                  onValueChange={(gstType) => {
+                    selectGst();
+                    change({
+                      ...draft,
+                      gstTypeSelected: true,
+                      details: { ...draft.details, gstType },
+                    });
+                  }}
                   invalid={!!errors.gstType}
                   describedBy={errors.gstType ? id + "gstType-error" : undefined}
                   placeholder="Select sales GST type"
@@ -381,11 +443,6 @@ export function AddOrderItemDialog({
               </section>
             ))}
           </details>
-          <p>
-            Select an active sales GST type. Customer-specific pricing and product eligibility still
-            require verified values. PD, warranty, Alias UOM and other unsupported values remain in
-            the local draft. Save adds this item locally and does not save to the server.
-          </p>
           {(units.isError || warehouses.isError) && (
             <p role="alert">
               Unable to load UOM or warehouse options.{" "}
@@ -401,21 +458,50 @@ export function AddOrderItemDialog({
             </p>
           )}
         </div>
+        {(editing ? salesOrder.inlineLine.error : salesOrder.lineDraftError) && (
+          <p role="alert" className="co-field-error">
+            {editing ? salesOrder.inlineLine.error : salesOrder.lineDraftError}
+          </p>
+        )}
         <DialogFooter className="co-line-dialog-footer">
-          <Button type="button" variant="secondary" onClick={salesOrder.cancelLineDraft}>
+          {editing && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy || refreshPending}
+              onClick={() => salesOrder.inlineLine.requestDelete(draft)}
+            >
+              {draft.serverSerialNumber != null ? "Delete Item" : "Remove Item"}
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy || refreshPending}
+            onClick={cancel}
+          >
             Cancel
           </Button>
-          <Button type="button" variant="outline" onClick={() => save(true)}>
-            Save & Add Another
-          </Button>
-          <Button type="button" onClick={() => save(false)}>
-            Save
+          {!editing && (
+            <Button type="button" variant="outline" onClick={() => save(true)}>
+              Save & Add Another
+            </Button>
+          )}
+          <Button
+            type="button"
+            disabled={busy || (editing && !salesOrder.editorAccess.canWrite)}
+            onClick={() =>
+              refreshPending ? void salesOrder.inlineLine.retryRefresh() : save(false)
+            }
+          >
+            {busy ? "Saving..." : refreshPending ? "Retry refresh" : editing ? "Save Item" : "Save"}
           </Button>
         </DialogFooter>
         {dialog && (
           <OrderLineDraftDialogs
             key={dialog}
             kind={dialog}
+            readOnlyReferences={editing}
             calculationSettings={salesOrder.calculationSettings}
             validationRequested={validateChild}
             draft={child}

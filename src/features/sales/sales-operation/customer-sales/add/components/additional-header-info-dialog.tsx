@@ -231,7 +231,7 @@ export function AdditionalHeaderInfoDialog({ salesOrder }: { salesOrder: Custome
           visibility: viewport && (!viewport.width || !viewport.height) ? "hidden" : undefined,
         }}
       >
-        <header className="ahi-header">
+        <header data-dialog-drag-handle="" className="ahi-header">
           <DialogTitle>Additional Header Info</DialogTitle>
           <DialogDescription className="sr-only">
             Additional sales order header fields. Values remain in the order draft when closed.
