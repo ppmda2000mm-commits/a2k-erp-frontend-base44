@@ -1,0 +1,742 @@
+.sales-order-add {
+  --primary: #2b8463;
+  --primary-hover: #236e52;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: var(--global-font-size, 14px);
+}
+.sales-order-add * {
+  box-sizing: border-box;
+}
+/* Fieldsets otherwise keep their min-content width, including the wide table.
+   Keep the editor constrained while its table owns horizontal scrolling. */
+.sales-order-add .so-editor-fieldset {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sales-order-add
+  :is(
+    .so-form-grid,
+    .so-bottom-grid,
+    .so-detail-tabs,
+    .so-detail-tabs > [role="tabpanel"],
+    .so-field-control,
+    .so-field-control > div,
+    .erp-search-select,
+    .erp-search-select-control
+  ) {
+  min-width: 0;
+  max-width: 100%;
+}
+.sales-order-add .so-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.sales-order-add .so-heading .so-header-actions {
+  align-items: center;
+  gap: 8px;
+}
+.sales-order-add h1 {
+  margin: 0;
+  font-size: calc(var(--global-font-size, 14px) + 1px);
+  font-weight: 600;
+}
+.sales-order-add .so-heading div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sales-order-add .so-heading span,
+.sales-order-add .so-hint {
+  color: var(--muted-foreground);
+  font-size: calc(var(--global-font-size, 14px));
+}
+.sales-order-add .so-draft {
+  padding: 3px 8px;
+  background: var(--secondary);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.sales-order-add .so-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px;
+  margin-bottom: 8px;
+  min-width: 0;
+}
+.sales-order-add .so-toolbar,
+.sales-order-add .so-actions,
+.sales-order-add .so-records {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.sales-order-add .so-toolbar {
+  margin-bottom: 14px;
+  row-gap: 8px;
+}
+.sales-order-add .so-records {
+  flex-wrap: nowrap;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.sales-order-add .so-records button {
+  border: 0;
+  border-radius: 0;
+}
+.sales-order-add .so-records span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 64px;
+  padding: 0 10px;
+  border-right: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: var(--card);
+  text-align: center;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.sales-order-add button {
+  width: auto;
+  min-width: max-content;
+  max-width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  gap: 6px;
+  overflow: visible;
+  font-size: calc(var(--global-font-size, 14px));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.sales-order-add button:has(> svg:only-child) {
+  padding: 6px;
+}
+.sales-order-add svg,
+.so-select svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.sales-order-add input,
+.sales-order-add textarea,
+.sales-order-add button[role="combobox"] {
+  font-size: calc(var(--global-font-size, 14px));
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.sales-order-add input,
+.sales-order-add button[role="combobox"] {
+  height: 34px;
+}
+.sales-order-add input {
+  padding: 0 8px;
+}
+.sales-order-add .so-delivery-date-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+.sales-order-add .so-delivery-date-row > input {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+}
+.sales-order-add .so-update-delivery-trigger {
+  display: inline-flex;
+  flex: none;
+}
+.sales-order-add .so-update-delivery {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--primary);
+}
+.sales-order-add .erp-search-select {
+  position: relative;
+}
+.sales-order-add .erp-search-select-control > input {
+  height: 34px;
+  padding: 0 32px 0 8px;
+  border-radius: 4px;
+}
+.sales-order-add .erp-search-select-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+}
+.sales-order-add textarea {
+  display: block;
+  min-height: 60px;
+  padding: 8px;
+  resize: vertical;
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  background: var(--card);
+}
+.sales-order-add textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.sales-order-add .so-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.sales-order-add .so-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.sales-order-add .so-field {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sales-order-add .so-field > span,
+.sales-order-add .so-delivery > label {
+  font-size: calc(var(--global-font-size, 14px));
+  font-weight: 500;
+}
+.sales-order-add .so-customer-control {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.sales-order-add .so-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 4px 0;
+}
+.sales-order-add .so-flags label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(var(--global-font-size, 14px));
+}
+.sales-order-add .so-flags input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+.sales-order-add .theme-3-focus:focus-visible {
+  --tw-ring-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.sales-order-add input:focus-visible,
+.sales-order-add button[role="combobox"]:focus-visible {
+  border-color: var(--primary);
+}
+.sales-order-add .so-hint {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+.sales-order-add .so-notice,
+.sales-order-add .so-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  margin-top: 12px;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: calc(var(--global-font-size, 14px));
+}
+.sales-order-add .so-error {
+  color: #b42318;
+}
+.sales-order-add .so-tabs {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.sales-order-add .so-tabs button {
+  height: auto;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-bottom-color: transparent;
+  border-radius: 0;
+  color: var(--muted-foreground);
+}
+.sales-order-add .so-tabs button[data-state="active"] {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+.sales-order-add .so-detail-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 10px 0;
+}
+.sales-order-add .so-detail-toolbar button {
+  flex: none;
+}
+.sales-order-add .so-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+.sales-order-add table {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+  font-size: calc(var(--global-font-size, 14px));
+}
+.sales-order-add th {
+  text-align: left;
+  padding: 10px 8px;
+  background: var(--table-header);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sales-order-add td {
+  padding: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.sales-order-add th:nth-child(2) {
+  min-width: 140px;
+}
+.sales-order-add .so-order-detail-table .so-line-number-cell {
+  width: 56px;
+  min-width: 56px;
+  padding-left: 6px;
+  padding-right: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sales-order-add th:nth-child(3) {
+  min-width: 240px;
+}
+.sales-order-add th:nth-child(4),
+.sales-order-add th:nth-child(6),
+.sales-order-add th:nth-child(9) {
+  min-width: 105px;
+}
+.sales-order-add td.so-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+.sales-order-add .so-money {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sales-order-add .so-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.2fr);
+  gap: 24px;
+  margin-top: 16px;
+}
+.sales-order-add .so-delivery,
+.sales-order-add .so-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.sales-order-add .so-delivery button {
+  align-self: stretch;
+  justify-content: space-between;
+  min-height: 34px;
+  height: auto;
+  padding-block: 7px;
+  white-space: nowrap;
+}
+.sales-order-add .so-totals .so-field {
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+.sales-order-add output {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 34px;
+  padding: 7px 8px;
+  text-align: right;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: calc(var(--global-font-size, 14px));
+  font-variant-numeric: tabular-nums;
+}
+.sales-order-add .so-tab-placeholder {
+  padding: 24px 12px;
+  color: var(--muted-foreground);
+}
+.sales-order-add h2 {
+  font-size: var(--global-font-size, 14px);
+  font-weight: 600;
+}
+.sales-order-add .so-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+}
+.sales-order-add .so-footer .so-actions {
+  row-gap: 8px;
+}
+.sales-order-add .so-footer-secondary {
+  flex: 1 1 620px;
+}
+.sales-order-add .so-footer-primary {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.sales-order-add :is(.so-hint, .so-inline-error) {
+  overflow-wrap: anywhere;
+}
+.so-select [role="option"] {
+  font-size: calc(var(--global-font-size, 14px));
+}
+@media (max-width: 1200px) {
+  .sales-order-add .so-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .sales-order-add .so-form-actions {
+    align-items: stretch;
+  }
+  .sales-order-add .so-bottom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .sales-order-add .so-totals {
+    grid-column: 2;
+  }
+  .sales-order-add .so-footer-primary {
+    margin-left: 0;
+  }
+}
+@media (max-width: 900px) {
+  .sales-order-add .so-toolbar {
+    align-items: stretch;
+  }
+  .sales-order-add .so-form-actions button {
+    flex: 1 1 auto;
+  }
+  .sales-order-add .so-delivery button {
+    white-space: normal;
+    text-align: left;
+  }
+  .sales-order-add .so-footer .so-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 700px) {
+  .sales-order-add .so-form-grid,
+  .sales-order-add .so-bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sales-order-add .so-totals {
+    grid-column: auto;
+  }
+  .sales-order-add .so-field {
+    grid-template-columns: 95px minmax(0, 1fr);
+  }
+  .sales-order-add .so-panel {
+    padding: 10px;
+  }
+  .sales-order-add .so-notice,
+  .sales-order-add .so-error {
+    flex-wrap: wrap;
+  }
+}
+
+.sales-order-add .so-order-product-lookup {
+  min-width: 220px;
+}
+.sales-order-add .so-order-product-lookup .cm-field {
+  margin: 0;
+}
+.sales-order-add .so-order-product-lookup label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sales-order-add .so-order-product-lookup .erp-search-select {
+  position: relative;
+}
+.sales-order-add .so-order-product-lookup .erp-search-select-menu {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.sales-order-add .so-order-product-lookup .erp-search-select-menu > ul {
+  max-height: none;
+  overflow: visible;
+}
+.sales-order-add .so-detail-tabs tr[data-active="true"] > td {
+  background: #f0f7f4;
+}
+
+/* Only the Order Detail row selector overrides inherited input dimensions. */
+.sales-order-add .so-table-scroll .so-row-select-cell {
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  padding: 4px 2px;
+  text-align: center;
+  vertical-align: middle;
+}
+.sales-order-add .so-row-select-cell input[type="checkbox"][data-row-selection] {
+  display: block;
+  box-sizing: border-box;
+  width: 16px;
+  min-width: 16px;
+  max-width: 16px;
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
+  margin: 0 auto;
+  padding: 0;
+  accent-color: #2c8562;
+}
+.sales-order-add .so-row-select-cell input[data-row-selection]:focus-visible {
+  outline: 2px solid #2c8562;
+  outline-offset: 2px;
+}
+.so-save-lock {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: contents;
+}
+.so-detail tr[data-pending="true"] td:first-child {
+  border-left: 3px solid #2b8463;
+}
+.sales-order-add .so-field-control {
+  min-width: 0;
+}
+.sales-order-add .so-inline-error {
+  margin: 4px 0 0;
+  color: #b42318;
+  font-size: inherit;
+}
+.sales-order-add .so-field:has(.so-inline-error) {
+  align-items: start;
+}
+.sales-order-add .so-field:has(.so-inline-error) > span {
+  padding-top: 6px;
+}
+.sales-order-add [aria-invalid="true"] {
+  border-color: #c43227;
+}
+
+.so-field[data-invalid="true"] input,
+.so-field[data-invalid="true"] textarea,
+.so-field[data-invalid="true"] button[role="combobox"],
+.sales-order-add [aria-invalid="true"] {
+  border-color: #dc2626;
+  outline-color: #dc2626;
+}
+.so-inline-error {
+  color: #b91c1c;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+.sales-order-add .so-line-product-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.sales-order-add .so-line-product {
+  color: #1d4ed8;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+.sales-order-add .so-line-product:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.sales-order-add .so-line-save {
+  color: #15803d;
+}
+.sales-order-add .so-line-cancel {
+  color: #c2410c;
+}
+.sales-order-add .so-line-delete {
+  color: #b91c1c;
+}
+.sales-order-add .so-inline-edit-row input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.sales-order-add .so-inline-edit-row .cm-field {
+  min-width: 0;
+}
+.sales-order-add .so-inline-edit-row .cm-field > label {
+  display: none;
+}
+.sales-order-add .so-inline-line-fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.sales-order-add .so-inline-line-fields label {
+  min-width: 0;
+  font: inherit;
+}
+.sales-order-add .so-inline-line-fields input {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+
+.sales-order-add .so-inline-edit-details > td {
+  background: #f0f7f4;
+  padding: 16px;
+  border-bottom: 2px solid #cce3d5;
+}
+.sales-order-add .so-inline-line-fields {
+  gap: 16px;
+}
+.sales-order-add .so-inline-line-fields > label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sales-order-add .so-inline-error {
+  display: block;
+}
+.sales-order-add .so-inline-edit-row input[type="checkbox"] {
+  width: auto;
+}
+.sales-order-add .so-item-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #f0f7f4;
+  border: 1px solid #cce3d5;
+}
+.sales-order-add .so-item-action-bar > div {
+  display: flex;
+  gap: 8px;
+}
+.sales-order-add .so-item-action-bar button,
+.sales-order-add .so-line-delete,
+.sales-order-add .so-inline-edit-row button,
+.sales-order-add .so-inline-line-fields button,
+.so-item-switch-dialog button {
+  font: inherit;
+}
+.sales-order-add .so-item-remove {
+  color: #b91c1c;
+  border-color: #dc8c8c;
+}
+.sales-order-add .so-item-save {
+  color: white;
+  background: #15803d;
+}
+.sales-order-add .so-item-save:hover {
+  background: #166534;
+}
+.so-item-switch-dialog {
+  font-size: var(--global-font-size, 14px);
+}
+@media (max-width: 600px) {
+  .sales-order-add .so-item-action-bar {
+    flex-wrap: wrap;
+  }
+}
+
+.sales-order-add .so-item-table-group {
+  position: relative;
+}
+.sales-order-add .so-item-action-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--so-item-actions-top, 0px);
+  z-index: 1;
+}
+.sales-order-add .so-item-actions-space > td {
+  height: var(--so-item-actions-height, 70px);
+  padding: 0;
+  border: 0;
+}
+.sales-order-add [hidden],
+.so-field[hidden] {
+  display: none !important;
+}
+.sales-order-add [data-co-uom-mismatch="true"],
+[role="dialog"] [data-co-uom-mismatch="true"],
+.sales-order-add [data-co-uom-mismatch="true"] input,
+[role="dialog"] [data-co-uom-mismatch="true"] input {
+  color: red !important;
+}
+
+/* Order Detail only: the shared colgroup keeps headers and body cells aligned.
+   Product Description remains the filler; user resizing overrides these defaults. */
+.sales-order-add .so-order-detail-table :is(th, td):nth-child(3) {
+  width: 120px;
+  min-width: 80px;
+}
+.sales-order-add .so-order-detail-table .so-line-product-actions {
+  min-width: 0;
+  width: 100%;
+}
+.sales-order-add .so-order-detail-table .so-line-product {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
