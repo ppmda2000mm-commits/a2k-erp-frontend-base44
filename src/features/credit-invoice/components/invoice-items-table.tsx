@@ -58,8 +58,8 @@ function formatCell(item: InvoiceLineItem, column: InvoiceItemColumn): string {
 
 export function InvoiceItemsTable({ items = [] }: { items?: InvoiceLineItem[] }) {
   return (
-    <div className="border-border bg-card border">
-      <div className="border-border border-b px-3 py-2">
+    <div className="bg-card">
+      <div className="border-border border-b px-4 py-2.5">
         <Button type="button" size="sm">
           <Plus />
           Add (F3)

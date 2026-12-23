@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CreditInvoiceSectionHeading } from "@/features/credit-invoice/components/credit-invoice-section-heading";
 import type { InvoiceSearchBy } from "@/features/credit-invoice/types/credit-invoice.types";
 
 const customers = [
@@ -32,12 +33,10 @@ export function CreditInvoiceFilters() {
       aria-label="Credit invoice filters"
     >
       <div className="border-border border-b px-4 py-2.5">
-        <h2 className="text-foreground text-xs font-semibold tracking-wide uppercase">
-          Search criteria
-        </h2>
+        <CreditInvoiceSectionHeading>Search criteria</CreditInvoiceSectionHeading>
       </div>
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12 xl:grid-cols-[repeat(14,minmax(0,1fr))]">
-        <div className="lg:col-span-2 xl:col-span-1">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12 xl:grid-cols-[minmax(80px,0.8fr)_minmax(150px,1.5fr)_minmax(170px,2fr)_minmax(230px,2.2fr)_minmax(135px,1.4fr)_minmax(135px,1.4fr)_auto]">
+        <div className="lg:col-span-2">
           <FieldLabel htmlFor="invoice-type">Type</FieldLabel>
           <Select value={type} onValueChange={setType}>
             <SelectTrigger id="invoice-type">
@@ -49,7 +48,7 @@ export function CreditInvoiceFilters() {
             </SelectContent>
           </Select>
         </div>
-        <div className="lg:col-span-4 xl:col-span-2">
+        <div className="lg:col-span-4">
           <FieldLabel htmlFor="customer">Customer</FieldLabel>
           <Select value={customer} onValueChange={setCustomer}>
             <SelectTrigger id="customer">
@@ -64,14 +63,14 @@ export function CreditInvoiceFilters() {
             </SelectContent>
           </Select>
         </div>
-        <div className="lg:col-span-6 xl:col-span-3">
+        <div className="lg:col-span-6">
           <FieldLabel htmlFor="invoice-search">Search</FieldLabel>
           <div className="relative">
             <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
             <Input id="invoice-search" className="pl-9" placeholder="Enter search text" />
           </div>
         </div>
-        <div className="min-w-0 lg:col-span-4 xl:col-span-3">
+        <div className="min-w-0 lg:col-span-4">
           <FieldLabel>Search by</FieldLabel>
           <RadioGroup
             className="h-9 flex-nowrap gap-x-4 gap-y-0"
@@ -90,16 +89,16 @@ export function CreditInvoiceFilters() {
             ))}
           </RadioGroup>
         </div>
-        <div className="lg:col-span-3 xl:col-span-2">
+        <div className="lg:col-span-3">
           <FieldLabel htmlFor="from-date">From date</FieldLabel>
           <Input id="from-date" type="date" defaultValue="2026-08-01" />
         </div>
-        <div className="lg:col-span-3 xl:col-span-2">
+        <div className="lg:col-span-3">
           <FieldLabel htmlFor="to-date">To date</FieldLabel>
           <Input id="to-date" type="date" defaultValue="2026-09-02" />
         </div>
-        <div className="flex items-end justify-end sm:col-start-2 lg:col-span-2 lg:col-start-auto xl:col-span-1">
-          <Button variant="outline" size="sm" className="h-9">
+        <div className="flex items-end justify-end sm:col-start-2 lg:col-span-2 lg:col-start-auto">
+          <Button variant="outline" size="sm" className="h-9 shrink-0">
             <Filter />
             Filter
           </Button>

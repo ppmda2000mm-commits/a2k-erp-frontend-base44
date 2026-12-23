@@ -3,6 +3,7 @@ import { Controller, useFormContext, type FieldPath } from "react-hook-form";
 
 import { FieldLabel } from "@/components/common/field-label";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/components/ui/utils";
 import {
   Select,
   SelectContent,
@@ -105,5 +106,27 @@ export function InvoiceSelectField({
         </p>
       ) : null}
     </div>
+  );
+}
+
+type InvoiceCheckboxFieldProps = {
+  name: FieldPath<CreditInvoiceFormValues>;
+  label: string;
+  className?: string;
+};
+
+export function InvoiceCheckboxField({ name, label, className }: InvoiceCheckboxFieldProps) {
+  const { register } = useFormContext<CreditInvoiceFormValues>();
+
+  return (
+    <label
+      className={cn(
+        "text-foreground flex h-9 cursor-pointer items-center gap-2 text-xs leading-none font-semibold",
+        className,
+      )}
+    >
+      <input type="checkbox" className="accent-primary size-4 shrink-0" {...register(name)} />
+      <span>{label}</span>
+    </label>
   );
 }

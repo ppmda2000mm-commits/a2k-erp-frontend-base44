@@ -9,6 +9,7 @@ import {
   InvoiceInputField,
   InvoiceSelectField,
 } from "@/features/credit-invoice/components/credit-invoice-form-controls";
+import { CreditInvoiceSectionHeading } from "@/features/credit-invoice/components/credit-invoice-section-heading";
 import type {
   CreditInvoiceFormValues,
   InvoiceTotals,
@@ -45,14 +46,11 @@ export function InvoiceFooterDetails() {
   const totals = useWatch({ control, name: "totals" });
 
   return (
-    <div className="border-border bg-card grid gap-4 border-x border-b p-3 lg:grid-cols-3">
+    <div className="border-border bg-card grid gap-4 border-t px-4 py-3 lg:grid-cols-3">
       <section aria-labelledby="delivery-heading">
-        <h3
-          id="delivery-heading"
-          className="text-foreground mb-3 text-xs font-semibold tracking-wide uppercase"
-        >
+        <CreditInvoiceSectionHeading id="delivery-heading" as="h3" className="mb-3">
           Delivery
-        </h3>
+        </CreditInvoiceSectionHeading>
         <div className="space-y-3">
           <InvoiceSelectField
             name="delivery.deliveryTo"
@@ -84,12 +82,9 @@ export function InvoiceFooterDetails() {
       </section>
 
       <section aria-labelledby="terms-heading">
-        <h3
-          id="terms-heading"
-          className="text-foreground mb-3 text-xs font-semibold tracking-wide uppercase"
-        >
+        <CreditInvoiceSectionHeading id="terms-heading" as="h3" className="mb-3">
           Terms
-        </h3>
+        </CreditInvoiceSectionHeading>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <InvoiceSelectField
             name="terms.deliveryMode"
@@ -120,12 +115,9 @@ export function InvoiceFooterDetails() {
       </section>
 
       <section aria-labelledby="totals-heading">
-        <h3
-          id="totals-heading"
-          className="text-foreground mb-3 text-xs font-semibold tracking-wide uppercase"
-        >
+        <CreditInvoiceSectionHeading id="totals-heading" as="h3" className="mb-3">
           Totals
-        </h3>
+        </CreditInvoiceSectionHeading>
         <div className="space-y-3">
           {coreTotals.map((total) => {
             const id = `totals-${total.name}`;

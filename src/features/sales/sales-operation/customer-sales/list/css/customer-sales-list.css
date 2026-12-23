@@ -58,10 +58,11 @@
   min-height: 42px;
 
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 
-  gap: 12px;
+  gap: 8px 12px;
 
   padding: 5px 12px;
 
@@ -105,10 +106,10 @@
   display: grid;
 
   grid-template-columns:
-    minmax(500px, 620px)
-    minmax(360px, 1fr);
+    minmax(0, 620px)
+    minmax(0, 1fr);
 
-  gap: 70px;
+  gap: 32px;
 
   align-items: start;
 }
@@ -118,7 +119,8 @@
 ========================================================= */
 
 .customer-orders .erp-main-fields {
-  width: 707px !important;
+  width: 100%;
+  max-width: 707px;
 
   display: flex;
   flex-direction: column;
@@ -211,11 +213,14 @@
 ========================================================= */
 
 .customer-orders .erp-status-area {
-  display: flex;
-  gap: 50px;
-  margin-left: 100px;
+  display: grid;
+
+  grid-template-columns:
+    100px
+    minmax(0, 1fr);
+
+  gap: 10px;
   align-items: center;
-  padding-top: 6px;
 }
 
 .customer-orders .erp-status-area > label {
@@ -224,7 +229,7 @@
   color: #253444;
 
   font-size: calc(var(--global-font-size, 14px));
-  font-weight: 600;
+  font-weight: 500;
 
   white-space: nowrap;
 }
@@ -323,11 +328,13 @@
 
 .customer-orders .erp-range-area {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 10px;
+  gap: 10px 12px;
   align-items: center;
   margin-top: 8px;
-  width: 707px !important;
+  width: 100%;
+  max-width: 707px;
 }
 
 /* =========================================================
@@ -351,9 +358,10 @@
   min-height: 34px;
 
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
 
-  gap: 22px;
+  gap: 8px 22px;
 }
 
 /* =========================================================
@@ -361,6 +369,7 @@
 ========================================================= */
 
 .customer-orders .erp-range-control {
+  flex: 1 1 320px;
   min-width: 0;
 
   display: grid;
@@ -644,7 +653,7 @@
 }
 
 .customer-orders .order-record-count {
-  margin-left: 45px;
+  margin-left: 0;
 }
 
 .customer-orders .order-pagination {
@@ -716,23 +725,14 @@
 @media (max-width: 1200px) {
   .customer-orders .erp-filter-top {
     grid-template-columns:
-      minmax(460px, 560px)
-      minmax(320px, 1fr);
+      minmax(0, 560px)
+      minmax(0, 1fr);
 
-    gap: 35px;
-  }
-
-  .customer-orders .erp-range-area {
-    grid-template-columns:
-      100px
-      250px
-      minmax(420px, 1fr);
-
-    max-width: 940px;
+    gap: 24px;
   }
 
   .customer-orders .erp-range-options {
-    gap: 15px;
+    gap: 8px 15px;
   }
 }
 
@@ -744,29 +744,16 @@
   .customer-orders .erp-filter-top {
     grid-template-columns: 1fr;
 
-    gap: 10px;
+    gap: 12px;
   }
 
-  .customer-orders .erp-main-fields {
+  .customer-orders .erp-main-fields,
+  .customer-orders .erp-status-area,
+  .customer-orders .erp-range-area {
     max-width: 620px;
   }
 
-  .customer-orders .erp-status-area {
-    display: flex;
-    gap: 50px;
-    margin-left: 100px;
-    align-items: center;
-    padding-top: 6px;
-  }
-
   .customer-orders .erp-range-area {
-    grid-template-columns:
-      100px
-      250px
-      minmax(0, 1fr);
-
-    max-width: none;
-
     gap: 10px;
   }
 }
@@ -783,7 +770,9 @@
     padding: 7px;
   }
 
-  .customer-orders .erp-main-fields {
+  .customer-orders .erp-main-fields,
+  .customer-orders .erp-status-area,
+  .customer-orders .erp-range-area {
     max-width: none;
   }
 
@@ -800,29 +789,14 @@
   }
 
   .customer-orders .erp-range-area {
-    grid-template-columns:
-      85px
-      minmax(0, 1fr);
-
     gap: 7px 10px;
   }
 
-  .customer-orders .erp-range-label {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .customer-orders .erp-range-options {
-    grid-column: 2;
-    grid-row: 1;
-
     padding-left: 0;
   }
 
   .customer-orders .erp-range-control {
-    grid-column: 2;
-    grid-row: 2;
-
     margin-left: 0;
   }
 
@@ -839,7 +813,7 @@
   }
 
   .customer-orders .order-record-count {
-    margin-left: 10px;
+    margin-left: 0;
   }
 }
 

@@ -5,9 +5,11 @@ import { FieldLabel } from "@/components/common/field-label";
 import { Button } from "@/components/ui/button";
 import type { CreditInvoiceFormValues } from "@/features/credit-invoice/types/credit-invoice-create.types";
 import {
+  InvoiceCheckboxField,
   InvoiceInputField,
   InvoiceSelectField,
 } from "@/features/credit-invoice/components/credit-invoice-form-controls";
+import { CreditInvoiceSectionHeading } from "@/features/credit-invoice/components/credit-invoice-section-heading";
 
 const typeOptions = [
   { label: "CR", value: "CR" },
@@ -44,14 +46,11 @@ export function CreditInvoiceMainFields() {
       aria-labelledby="invoice-information-title"
     >
       <div className="border-border border-b px-4 py-2.5">
-        <h2
-          id="invoice-information-title"
-          className="text-foreground text-xs font-semibold tracking-wide uppercase"
-        >
+        <CreditInvoiceSectionHeading id="invoice-information-title">
           Invoice information
-        </h2>
+        </CreditInvoiceSectionHeading>
       </div>
-      <div className="grid gap-5 px-4 py-3 lg:grid-cols-3">
+      <div className="grid gap-4 px-4 py-3 lg:grid-cols-3">
         <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <InvoiceSelectField
             name="header.type"
@@ -120,25 +119,14 @@ export function CreditInvoiceMainFields() {
 
         <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <InvoiceInputField name="header.date" label="Date" type="date" />
-          <div className="flex min-h-14 flex-col justify-end gap-2">
-            <label className="text-foreground flex h-9 cursor-pointer items-center gap-2 text-xs font-semibold">
-              <input
-                type="checkbox"
-                className="accent-primary size-4"
-                {...register("header.taxInclusive")}
-              />
-              Tax Inclusive
-            </label>
+          <div className="flex min-h-14 items-end">
+            <InvoiceCheckboxField name="header.taxInclusive" label="Tax Inclusive" />
           </div>
           <div className="sm:col-span-2 lg:col-span-1 xl:col-span-2">
-            <label className="text-foreground flex h-9 cursor-pointer items-center gap-2 text-xs font-semibold">
-              <input
-                type="checkbox"
-                className="accent-primary size-4"
-                {...register("header.consolidatedEInvoice")}
-              />
-              Consolidated E-Invoice
-            </label>
+            <InvoiceCheckboxField
+              name="header.consolidatedEInvoice"
+              label="Consolidated E-Invoice"
+            />
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1 xl:col-span-2">
             <Button type="button" size="sm">

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export function CreditInvoiceActions({ onExit }: { onExit: () => void }) {
   return (
     <section
-      className="border-border bg-card shadow-panel flex flex-col gap-3 border p-3"
+      className="border-border bg-card shadow-panel flex flex-col gap-3 border px-4 py-3"
       aria-label="Credit invoice actions"
     >
       <div>

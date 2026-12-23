@@ -17,7 +17,7 @@ import { toggleMvcSidebar } from "@/utils/mvc-bridge";
 export function CreditInvoiceCreateHeader() {
   return (
     <header className="border-border bg-card shadow-panel mb-3 border">
-      <div className="border-border flex flex-col gap-3 border-b px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-border flex flex-col gap-3 border-b px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -47,7 +47,7 @@ export function CreditInvoiceCreateHeader() {
           </Button>
         </div>
       </div>
-      <div className="flex flex-wrap items-end gap-2 px-3 py-2.5">
+      <div className="flex flex-wrap items-end gap-2 px-4 py-2.5">
         <Button size="sm" type="button">
           <Plus />
           Add
