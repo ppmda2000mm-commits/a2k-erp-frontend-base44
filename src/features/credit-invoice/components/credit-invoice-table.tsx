@@ -140,9 +140,9 @@ export function CreditInvoiceTable() {
   const [pageSize, setPageSize] = useState(10);
 
   return (
-    <div className="border-border bg-card shadow-panel overflow-hidden border">
+    <div className="border-border bg-card shadow-panel overflow-hidden rounded-b-[6px] border border-t-0">
       <div className="overflow-x-auto">
-        <Table className="min-w-[1180px]">
+        <Table className="min-w-[1120px] [&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4">
           <TableHeader>
             <TableRow className="hover:bg-table-header">
               <TableHead>Type</TableHead>
@@ -157,30 +157,44 @@ export function CreditInvoiceTable() {
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody className="divide-border/70">
             {invoices.map((invoice) => (
-              <TableRow key={invoice.id}>
-                <TableCell>
-                  <span className="border-primary/20 bg-primary/8 text-primary inline-flex rounded-[3px] border px-1.5 py-0.5 text-[11px] font-semibold">
+              <TableRow
+                key={invoice.id}
+                className="hover:bg-table-row-hover hover:shadow-[inset_2px_0_0_0_var(--primary)]"
+              >
+                <TableCell className="h-12">
+                  <span className="border-primary/20 bg-primary/10 text-primary inline-flex items-center rounded-[3px] border px-2 py-0.5 text-[11px] font-semibold tracking-wide">
                     {invoice.type}
                   </span>
                 </TableCell>
-                <TableCell className="text-primary font-medium">
+                <TableCell className="text-primary font-semibold tabular-nums">
                   {invoice.transactionNumber}
                 </TableCell>
-                <TableCell>{invoice.referenceNumber}</TableCell>
-                <TableCell>{invoice.customerPO}</TableCell>
-                <TableCell>{invoice.transactionDate}</TableCell>
-                <TableCell className="text-muted-foreground text-xs font-medium">
-                  {invoice.currency}
+                <TableCell className="text-foreground/80 font-medium tabular-nums">
+                  {invoice.referenceNumber}
                 </TableCell>
-                <TableCell className="max-w-60 overflow-hidden text-ellipsis">
+                <TableCell className="text-foreground/80 font-medium tabular-nums">
+                  {invoice.customerPO}
+                </TableCell>
+                <TableCell className="text-foreground/80 tabular-nums">
+                  {invoice.transactionDate}
+                </TableCell>
+                <TableCell>
+                  <span className="border-border/80 bg-muted/70 text-muted-foreground inline-flex rounded-[3px] border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide">
+                    {invoice.currency}
+                  </span>
+                </TableCell>
+                <TableCell
+                  className="max-w-60 overflow-hidden text-ellipsis font-medium"
+                  title={invoice.customer}
+                >
                   {invoice.customer}
                 </TableCell>
-                <TableCell className="text-foreground text-right font-medium tabular-nums">
+                <TableCell className="text-right font-semibold tabular-nums">
                   {invoice.amount.toLocaleString("en-SG", { minimumFractionDigits: 2 })}
                 </TableCell>
-                <TableCell>{invoice.salesPerson}</TableCell>
+                <TableCell className="text-foreground/80">{invoice.salesPerson}</TableCell>
                 <TableCell>
                   <CreditInvoiceRowActions />
                 </TableCell>

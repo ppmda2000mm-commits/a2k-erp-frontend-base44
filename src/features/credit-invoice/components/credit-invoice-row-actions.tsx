@@ -12,14 +12,14 @@ const actions = [
 export function CreditInvoiceRowActions() {
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex items-center justify-end gap-0.5">
         {actions.map(({ label, icon: Icon }) => (
           <Tooltip key={label}>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-muted-foreground hover:text-primary size-7"
+                className="text-muted-foreground hover:border-border hover:bg-card hover:text-primary size-7 rounded-[4px] border border-transparent"
                 aria-label={label}
               >
                 <Icon className="size-3.5" />

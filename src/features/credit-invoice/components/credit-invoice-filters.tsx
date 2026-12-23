@@ -1,10 +1,9 @@
-import { Filter, Search } from "lucide-react";
+import { Filter, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import { FieldLabel } from "@/components/common/field-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
   SelectContent,
@@ -13,7 +12,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CreditInvoiceSectionHeading } from "@/features/credit-invoice/components/credit-invoice-section-heading";
-import type { InvoiceSearchBy } from "@/features/credit-invoice/types/credit-invoice.types";
 
 const customers = [
   "All Customers",
@@ -22,21 +20,39 @@ const customers = [
   "Crown Pacific Services",
 ];
 
+const defaultFilters = {
+  type: "CR",
+  customer: "",
+  fromDate: "2026-08-01",
+  toDate: "2026-09-02",
+};
+
 export function CreditInvoiceFilters() {
-  const [type, setType] = useState("CR");
-  const [customer, setCustomer] = useState("");
-  const [searchBy, setSearchBy] = useState<InvoiceSearchBy>("number");
+  const [type, setType] = useState(defaultFilters.type);
+  const [customer, setCustomer] = useState(defaultFilters.customer);
+  const [fromDate, setFromDate] = useState(defaultFilters.fromDate);
+  const [toDate, setToDate] = useState(defaultFilters.toDate);
+
+  const resetFilters = () => {
+    setType(defaultFilters.type);
+    setCustomer(defaultFilters.customer);
+    setFromDate(defaultFilters.fromDate);
+    setToDate(defaultFilters.toDate);
+  };
 
   return (
     <section
-      className="border-border bg-card shadow-panel mb-3 border"
+      className="border-border bg-card shadow-panel mb-3 rounded-[6px] border"
       aria-label="Credit invoice filters"
     >
-      <div className="border-border border-b px-4 py-2.5">
-        <CreditInvoiceSectionHeading>Search criteria</CreditInvoiceSectionHeading>
+      <div className="border-border flex items-center gap-3 border-b px-4 py-2.5">
+        <CreditInvoiceSectionHeading className="text-[11px] tracking-[0.08em]">
+          Search criteria
+        </CreditInvoiceSectionHeading>
+        <span className="bg-border h-px flex-1" aria-hidden="true" />
       </div>
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-12 xl:grid-cols-[minmax(80px,0.8fr)_minmax(150px,1.5fr)_minmax(170px,2fr)_minmax(230px,2.2fr)_minmax(135px,1.4fr)_minmax(135px,1.4fr)_auto]">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-x-3 gap-y-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-[minmax(110px,0.6fr)_minmax(200px,1.4fr)_minmax(150px,0.9fr)_minmax(150px,0.9fr)_auto] lg:items-end">
+        <div>
           <FieldLabel htmlFor="invoice-type">Type</FieldLabel>
           <Select value={type} onValueChange={setType}>
             <SelectTrigger id="invoice-type">
@@ -48,7 +64,7 @@ export function CreditInvoiceFilters() {
             </SelectContent>
           </Select>
         </div>
-        <div className="lg:col-span-4">
+        <div>
           <FieldLabel htmlFor="customer">Customer</FieldLabel>
           <Select value={customer} onValueChange={setCustomer}>
             <SelectTrigger id="customer">
@@ -63,42 +79,36 @@ export function CreditInvoiceFilters() {
             </SelectContent>
           </Select>
         </div>
-        <div className="lg:col-span-6">
-          <FieldLabel htmlFor="invoice-search">Search</FieldLabel>
-          <div className="relative">
-            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-            <Input id="invoice-search" className="pl-9" placeholder="Enter search text" />
-          </div>
-        </div>
-        <div className="min-w-0 lg:col-span-4">
-          <FieldLabel>Search by</FieldLabel>
-          <RadioGroup
-            className="h-9 flex-nowrap gap-x-4 gap-y-0"
-            value={searchBy}
-            onValueChange={(value) => setSearchBy(value as InvoiceSearchBy)}
-            aria-label="Search by"
-          >
-            {(["number", "reference", "date"] as const).map((option) => (
-              <label
-                key={option}
-                className="text-foreground flex cursor-pointer items-center gap-1.5 text-xs whitespace-nowrap"
-              >
-                <RadioGroupItem value={option} />
-                <span className="capitalize">{option}</span>
-              </label>
-            ))}
-          </RadioGroup>
-        </div>
-        <div className="lg:col-span-3">
+        <div>
           <FieldLabel htmlFor="from-date">From date</FieldLabel>
-          <Input id="from-date" type="date" defaultValue="2026-08-01" />
+          <Input
+            id="from-date"
+            type="date"
+            value={fromDate}
+            onChange={(event) => setFromDate(event.target.value)}
+          />
         </div>
-        <div className="lg:col-span-3">
+        <div>
           <FieldLabel htmlFor="to-date">To date</FieldLabel>
-          <Input id="to-date" type="date" defaultValue="2026-09-02" />
+          <Input
+            id="to-date"
+            type="date"
+            value={toDate}
+            onChange={(event) => setToDate(event.target.value)}
+          />
         </div>
-        <div className="flex items-end justify-end sm:col-start-2 lg:col-span-2 lg:col-start-auto">
-          <Button variant="outline" size="sm" className="h-9 shrink-0">
+        <div className="flex items-center justify-end gap-2 sm:col-span-2 lg:col-span-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="h-9 px-3"
+            onClick={resetFilters}
+          >
+            <RotateCcw />
+            Reset
+          </Button>
+          <Button type="button" size="sm" className="h-9 px-4">
             <Filter />
             Filter
           </Button>
