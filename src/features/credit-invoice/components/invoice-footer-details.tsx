@@ -5,6 +5,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { FieldLabel } from "@/components/common/field-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/components/ui/utils";
 import {
   InvoiceInputField,
   InvoiceSelectField,
@@ -46,10 +47,15 @@ export function InvoiceFooterDetails() {
   const totals = useWatch({ control, name: "totals" });
 
   return (
-    <div className="border-border bg-card grid gap-4 border-t px-4 py-3 lg:grid-cols-3">
+    <div className="border-border bg-card grid gap-5 border-t px-4 py-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.05fr)_minmax(0,0.9fr)]">
       <section aria-labelledby="delivery-heading">
-        <CreditInvoiceSectionHeading id="delivery-heading" as="h3" className="mb-3">
+        <CreditInvoiceSectionHeading
+          id="delivery-heading"
+          as="h3"
+          className="mb-3 flex items-center gap-2 text-[11px] tracking-[0.08em]"
+        >
           Delivery
+          <span className="bg-border h-px flex-1" aria-hidden="true" />
         </CreditInvoiceSectionHeading>
         <div className="space-y-3">
           <InvoiceSelectField
@@ -61,6 +67,7 @@ export function InvoiceFooterDetails() {
           <Button
             type="button"
             variant="secondary"
+            size="sm"
             className="w-full justify-between"
             aria-expanded={showAddress}
             onClick={() => setShowAddress((visible) => !visible)}
@@ -82,10 +89,15 @@ export function InvoiceFooterDetails() {
       </section>
 
       <section aria-labelledby="terms-heading">
-        <CreditInvoiceSectionHeading id="terms-heading" as="h3" className="mb-3">
+        <CreditInvoiceSectionHeading
+          id="terms-heading"
+          as="h3"
+          className="mb-3 flex items-center gap-2 text-[11px] tracking-[0.08em]"
+        >
           Terms
+          <span className="bg-border h-px flex-1" aria-hidden="true" />
         </CreditInvoiceSectionHeading>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <InvoiceSelectField
             name="terms.deliveryMode"
             label="M.O.D / Delivery Mode"
@@ -115,27 +127,51 @@ export function InvoiceFooterDetails() {
       </section>
 
       <section aria-labelledby="totals-heading">
-        <CreditInvoiceSectionHeading id="totals-heading" as="h3" className="mb-3">
+        <CreditInvoiceSectionHeading
+          id="totals-heading"
+          as="h3"
+          className="mb-3 flex items-center gap-2 text-[11px] tracking-[0.08em]"
+        >
           Totals
+          <span className="bg-border h-px flex-1" aria-hidden="true" />
         </CreditInvoiceSectionHeading>
-        <div className="space-y-3">
+        <div className="border-border divide-border divide-y overflow-hidden rounded-[5px] border">
           {coreTotals.map((total) => {
             const id = `totals-${total.name}`;
             const value = totals?.[total.name] ?? 0;
+            const isBillAmount = total.name === "billAmount";
             return (
-              <div key={total.name}>
-                <FieldLabel htmlFor={id}>{total.label}</FieldLabel>
+              <div
+                key={total.name}
+                className={cn(
+                  "flex items-center justify-between gap-2 px-3 py-1.5",
+                  isBillAmount && "bg-primary/5 py-2",
+                )}
+              >
+                <FieldLabel
+                  htmlFor={id}
+                  className={cn(
+                    "mb-0 text-[11px] leading-tight",
+                    isBillAmount && "text-foreground text-xs font-bold",
+                  )}
+                >
+                  {total.label}
+                </FieldLabel>
                 <Input
                   id={id}
                   value={value.toFixed(2)}
                   readOnly
-                  className="bg-muted text-right tabular-nums"
+                  className={cn(
+                    "h-8 w-28 shrink-0 border-transparent bg-transparent px-0 text-right text-[13px] font-semibold shadow-none tabular-nums",
+                    "focus-visible:ring-0 focus-visible:ring-offset-0",
+                    isBillAmount ? "text-primary text-sm font-bold" : "text-foreground",
+                  )}
                 />
               </div>
             );
           })}
-          {/* TODO(API/config): expose Discount, Taxable, Withholding Tax and SC/PWD Discount when supported. */}
         </div>
+        {/* TODO(API/config): expose Discount, Taxable, Withholding Tax and SC/PWD Discount when supported. */}
       </section>
     </div>
   );

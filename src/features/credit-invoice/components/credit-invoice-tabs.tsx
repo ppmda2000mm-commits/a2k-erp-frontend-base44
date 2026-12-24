@@ -24,7 +24,10 @@ const visibleTabs = invoiceTabs.filter((tab) => tab.enabled);
 
 export function CreditInvoiceTabs() {
   return (
-    <Tabs defaultValue="invoice-detail" className="border-border bg-card shadow-panel mb-3 border">
+    <Tabs
+      defaultValue="invoice-detail"
+      className="border-border bg-card shadow-panel mb-3 overflow-hidden rounded-[6px] border"
+    >
       <div className="max-w-full overflow-x-auto">
         <TabsList>
           {visibleTabs.map((tab) => (

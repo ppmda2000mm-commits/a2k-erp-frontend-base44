@@ -18,6 +18,8 @@ type Option = { label: string; value: string };
 type InvoiceInputFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "name"> & {
   name: FieldPath<CreditInvoiceFormValues>;
   label: string;
+  /** Marks the field as mandatory in the UI; validation itself stays with the zod schema. */
+  required?: boolean;
 };
 
 export function InvoiceInputField({
@@ -25,6 +27,7 @@ export function InvoiceInputField({
   label,
   id = name,
   className,
+  required,
   ...props
 }: InvoiceInputFieldProps) {
   const { register, getFieldState, formState } = useFormContext<CreditInvoiceFormValues>();
@@ -33,10 +36,18 @@ export function InvoiceInputField({
 
   return (
     <div className="min-w-0">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>
+        {label}
+        {required ? (
+          <span className="text-red-600" aria-hidden="true">
+            {" *"}
+          </span>
+        ) : null}
+      </FieldLabel>
       <Input
         id={id}
         className={className}
+        required={required}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         {...register(name)}
@@ -57,6 +68,8 @@ type InvoiceSelectFieldProps = {
   options: Option[];
   placeholder: string;
   disabled?: boolean;
+  /** Marks the field as mandatory in the UI; validation itself stays with the zod schema. */
+  required?: boolean;
 };
 
 export function InvoiceSelectField({
@@ -65,6 +78,7 @@ export function InvoiceSelectField({
   options,
   placeholder,
   disabled,
+  required,
 }: InvoiceSelectFieldProps) {
   const { control, getFieldState, formState } = useFormContext<CreditInvoiceFormValues>();
   const { error } = getFieldState(name, formState);
@@ -73,7 +87,14 @@ export function InvoiceSelectField({
 
   return (
     <div className="min-w-0">
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>
+        {label}
+        {required ? (
+          <span className="text-red-600" aria-hidden="true">
+            {" *"}
+          </span>
+        ) : null}
+      </FieldLabel>
       <Controller
         control={control}
         name={name}
@@ -86,6 +107,7 @@ export function InvoiceSelectField({
             <SelectTrigger
               id={id}
               aria-invalid={Boolean(error)}
+              aria-required={required || undefined}
               aria-describedby={error ? errorId : undefined}
             >
               <SelectValue placeholder={placeholder} />

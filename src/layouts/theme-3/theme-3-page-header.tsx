@@ -1,44 +1,85 @@
 import { ChevronRight, List, Settings, Star } from "lucide-react";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { toggleMvcSidebar } from "@/utils/mvc-bridge";
 
-export function Theme3PageHeader({ title }: { title: string }) {
+export type Theme3BreadcrumbItem = { label: string; to?: string };
+
+const defaultBreadcrumb: Theme3BreadcrumbItem[] = [
+  { label: "Sales" },
+  { label: "Credit Invoices" },
+];
+
+type Theme3PageHeaderProps = {
+  title: string;
+  breadcrumb?: Theme3BreadcrumbItem[];
+  /** Optional secondary strip rendered inside the same card, below the title row. */
+  toolbar?: ReactNode;
+};
+
+export function Theme3PageHeader({
+  title,
+  breadcrumb = defaultBreadcrumb,
+  toolbar,
+}: Theme3PageHeaderProps) {
   return (
-    <header className="border-border bg-card shadow-panel mb-3 flex flex-col gap-3 rounded-[6px] border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex min-w-0 items-center gap-3">
-        <button
-          type="button"
-          className="theme-3-focus border-primary/15 bg-primary/8 text-primary hover:border-primary/30 hover:bg-primary/12 grid size-9 shrink-0 place-items-center rounded-[5px] border transition-colors"
-          aria-label="Toggle navigation menu"
-          onClick={toggleMvcSidebar}
-        >
-          <List className="size-[18px]" aria-hidden="true" />
-        </button>
-        <div className="min-w-0">
-          <nav
-            className="text-muted-foreground mb-0.5 flex items-center gap-1 text-[11px] font-medium"
-            aria-label="Breadcrumb"
+    <header className="border-border bg-card shadow-panel mb-3 rounded-[6px] border">
+      <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            className="theme-3-focus border-primary/15 bg-primary/8 text-primary hover:border-primary/30 hover:bg-primary/12 grid size-9 shrink-0 place-items-center rounded-[5px] border transition-colors"
+            aria-label="Toggle navigation menu"
+            onClick={toggleMvcSidebar}
           >
-            <span>Sales</span>
-            <ChevronRight className="size-3 opacity-70" aria-hidden="true" />
-            <span>Credit Invoices</span>
-          </nav>
-          <h1 className="text-foreground truncate text-[22px] leading-tight font-semibold tracking-tight">
-            {title}
-          </h1>
+            <List className="size-[18px]" aria-hidden="true" />
+          </button>
+          <div className="min-w-0">
+            <nav
+              className="text-muted-foreground mb-0.5 flex flex-wrap items-center gap-1 text-[11px] font-medium"
+              aria-label="Breadcrumb"
+            >
+              {breadcrumb.map((item, index) => (
+                <span key={item.label} className="flex items-center gap-1">
+                  {index > 0 ? (
+                    <ChevronRight className="size-3 opacity-70" aria-hidden="true" />
+                  ) : null}
+                  {item.to ? (
+                    <Link
+                      className="theme-3-focus hover:text-primary rounded-sm transition-colors"
+                      to={item.to}
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <span>{item.label}</span>
+                  )}
+                </span>
+              ))}
+            </nav>
+            <h1 className="text-foreground truncate text-[22px] leading-tight font-semibold tracking-tight">
+              {title}
+            </h1>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
+          <Button variant="outline" size="sm">
+            <Star />
+            Add To Shortcut
+          </Button>
+          <Button variant="outline" size="sm">
+            <Settings />
+            Settings
+          </Button>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
-        <Button variant="outline" size="sm">
-          <Star />
-          Add To Shortcut
-        </Button>
-        <Button variant="outline" size="sm">
-          <Settings />
-          Settings
-        </Button>
-      </div>
+      {toolbar ? (
+        <div className="border-border bg-muted/40 flex flex-wrap items-center gap-2 border-t px-4 py-2.5">
+          {toolbar}
+        </div>
+      ) : null}
     </header>
   );
 }
