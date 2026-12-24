@@ -1,4 +1,5 @@
 import { FileSpreadsheet, Plus, SlidersHorizontal } from "lucide-react";
+import type { ReactNode } from "react";
 import { useFormContext } from "react-hook-form";
 
 import { FieldLabel } from "@/components/common/field-label";
@@ -9,7 +10,19 @@ import {
   InvoiceInputField,
   InvoiceSelectField,
 } from "@/features/credit-invoice/components/credit-invoice-form-controls";
-import { CreditInvoiceSectionHeading } from "@/features/credit-invoice/components/credit-invoice-section-heading";
+import {
+  CreditInvoiceGroupHeading,
+  CreditInvoiceSectionHeading,
+} from "@/features/credit-invoice/components/credit-invoice-section-heading";
+
+function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <CreditInvoiceGroupHeading>{title}</CreditInvoiceGroupHeading>
+      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+    </div>
+  );
+}
 
 const typeOptions = [
   { label: "CR", value: "CR" },
@@ -70,113 +83,86 @@ export function CreditInvoiceMainFields() {
       </div>
 
       <div className="grid gap-x-6 gap-y-5 px-4 py-4 xl:grid-cols-3">
-        <div className="min-w-0">
-          <CreditInvoiceSectionHeading
-            as="h3"
-            className="mb-3 flex items-center gap-2 text-[11px] tracking-[0.08em]"
-          >
-            Document
-            <span className="bg-border h-px flex-1" aria-hidden="true" />
-          </CreditInvoiceSectionHeading>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <InvoiceSelectField
-              name="header.type"
-              label="Type"
-              options={typeOptions}
-              placeholder="Select type"
-              required
-            />
-            <InvoiceInputField name="header.docNo" label="Doc No." />
-            <InvoiceInputField name="header.date" label="Date" type="date" required />
-            <InvoiceSelectField
-              name="header.docStatus"
-              label="Doc Status"
-              options={statusOptions}
-              placeholder="Select status"
-            />
-            <InvoiceInputField name="header.customerPO" label="Customer PO" />
-            <InvoiceSelectField
-              name="header.selfCollect"
-              label="Self-Collect"
-              options={selfCollectOptions}
-              placeholder="Select option"
-            />
-          </div>
-        </div>
+        <FieldGroup title="Document">
+          <InvoiceSelectField
+            name="header.type"
+            label="Type"
+            options={typeOptions}
+            placeholder="Select type"
+            required
+          />
+          <InvoiceInputField name="header.docNo" label="Doc No." />
+          <InvoiceInputField name="header.date" label="Date" type="date" required />
+          <InvoiceSelectField
+            name="header.docStatus"
+            label="Doc Status"
+            options={statusOptions}
+            placeholder="Select status"
+          />
+          <InvoiceInputField name="header.customerPO" label="Customer PO" />
+          <InvoiceSelectField
+            name="header.selfCollect"
+            label="Self-Collect"
+            options={selfCollectOptions}
+            placeholder="Select option"
+          />
+        </FieldGroup>
 
-        <div className="min-w-0">
-          <CreditInvoiceSectionHeading
-            as="h3"
-            className="mb-3 flex items-center gap-2 text-[11px] tracking-[0.08em]"
-          >
-            Customer
-            <span className="bg-border h-px flex-1" aria-hidden="true" />
-          </CreditInvoiceSectionHeading>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <InvoiceSelectField
-              name="header.customer"
-              label="Customer"
-              options={customerOptions}
-              placeholder="Select customer"
-              required
-            />
-            <InvoiceInputField
-              name="header.customerName"
-              label="Customer Name"
-              readOnly
-              className="bg-muted"
-            />
-            <InvoiceSelectField
-              name="header.salesPerson"
-              label="Sales Person"
-              options={salesPersonOptions}
-              placeholder="Select sales person"
-            />
-            <InvoiceInputField
-              name="header.product"
-              label="Product lookup"
-              readOnly
-              className="bg-muted"
-            />
-          </div>
-        </div>
+        <FieldGroup title="Customer">
+          <InvoiceSelectField
+            name="header.customer"
+            label="Customer"
+            options={customerOptions}
+            placeholder="Select customer"
+            required
+          />
+          <InvoiceInputField
+            name="header.customerName"
+            label="Customer Name"
+            readOnly
+            className="bg-muted"
+          />
+          <InvoiceSelectField
+            name="header.salesPerson"
+            label="Sales Person"
+            options={salesPersonOptions}
+            placeholder="Select sales person"
+          />
+          <InvoiceInputField
+            name="header.product"
+            label="Product lookup"
+            readOnly
+            className="bg-muted"
+          />
+        </FieldGroup>
 
-        <div className="min-w-0">
-          <CreditInvoiceSectionHeading
-            as="h3"
-            className="mb-3 flex items-center gap-2 text-[11px] tracking-[0.08em]"
-          >
-            Currency &amp; options
-            <span className="bg-border h-px flex-1" aria-hidden="true" />
-          </CreditInvoiceSectionHeading>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <InvoiceSelectField
-              name="header.currency"
-              label="Currency"
-              options={currencyOptions}
-              placeholder="Select currency"
-              required
+        <FieldGroup title="Currency & options">
+          <InvoiceSelectField
+            name="header.currency"
+            label="Currency"
+            options={currencyOptions}
+            placeholder="Select currency"
+            required
+          />
+          <InvoiceInputField
+            name="header.exchangeRate"
+            label="Exchange Rate"
+            inputMode="decimal"
+          />
+          <InvoiceInputField name="header.refRate" label="Ref Rate" inputMode="decimal" />
+          <div className="border-border bg-muted/40 flex flex-col justify-center gap-0.5 rounded-[5px] border px-3 py-1.5 sm:col-span-2">
+            <InvoiceCheckboxField
+              name="header.taxInclusive"
+              label="Tax Inclusive"
+              className="h-7"
             />
-            <InvoiceInputField
-              name="header.exchangeRate"
-              label="Exchange Rate"
-              inputMode="decimal"
+            <InvoiceCheckboxField
+              name="header.consolidatedEInvoice"
+              label="Consolidated E-Invoice"
+              className="h-7"
             />
-            <InvoiceInputField name="header.refRate" label="Ref Rate" inputMode="decimal" />
-            <div className="border-border bg-muted/40 flex flex-col justify-center gap-0.5 rounded-[5px] border px-3 py-1.5 sm:col-span-2">
-              <InvoiceCheckboxField
-                name="header.taxInclusive"
-                label="Tax Inclusive"
-                className="h-7"
-              />
-              <InvoiceCheckboxField
-                name="header.consolidatedEInvoice"
-                label="Consolidated E-Invoice"
-                className="h-7"
-              />
-            </div>
           </div>
-        </div>
+        </FieldGroup>
       </div>
 
       <div className="border-border border-t px-4 py-4">

@@ -1,8 +1,21 @@
 import { ChevronLeft, ChevronRight, Package, Plus, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { FieldLabel } from "@/components/common/field-label";
 import { Button } from "@/components/ui/button";
 import { Theme3PageHeader } from "@/layouts/theme-3/theme-3-page-header";
+
+function TransactionNavButton({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      className="theme-3-focus text-muted-foreground hover:bg-accent hover:text-foreground grid h-8 w-8 place-items-center transition-colors"
+      aria-label={label}
+    >
+      {children}
+    </button>
+  );
+}
 
 export function CreditInvoiceCreateHeader() {
   return (
@@ -20,13 +33,9 @@ export function CreditInvoiceCreateHeader() {
             Add
           </Button>
           <div className="border-border bg-card inline-flex items-center overflow-hidden rounded-[4px] border shadow-sm">
-            <button
-              type="button"
-              className="theme-3-focus text-muted-foreground hover:bg-accent hover:text-foreground grid h-8 w-8 place-items-center transition-colors"
-              aria-label="Previous transaction"
-            >
+            <TransactionNavButton label="Previous transaction">
               <ChevronLeft className="size-4" aria-hidden="true" />
-            </button>
+            </TransactionNavButton>
             <FieldLabel htmlFor="transaction-number" className="sr-only">
               Transaction number
             </FieldLabel>
@@ -36,13 +45,9 @@ export function CreditInvoiceCreateHeader() {
               readOnly
               className="border-border text-foreground h-8 w-20 border-x bg-transparent text-center text-xs font-semibold tabular-nums outline-none"
             />
-            <button
-              type="button"
-              className="theme-3-focus text-muted-foreground hover:bg-accent hover:text-foreground grid h-8 w-8 place-items-center transition-colors"
-              aria-label="Next transaction"
-            >
+            <TransactionNavButton label="Next transaction">
               <ChevronRight className="size-4" aria-hidden="true" />
-            </button>
+            </TransactionNavButton>
           </div>
           <span className="bg-border hidden h-5 w-px sm:block" aria-hidden="true" />
           <Button variant="outline" size="sm" type="button">

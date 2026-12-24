@@ -76,7 +76,11 @@ function formatCell(item: InvoiceLineItem, column: InvoiceItemColumn): string {
   return String(value ?? "");
 }
 
-export function InvoiceItemsTable({ items = [] }: { items?: InvoiceLineItem[] }) {
+type InvoiceItemsTableProps = {
+  items?: InvoiceLineItem[];
+};
+
+export function InvoiceItemsTable({ items = [] }: InvoiceItemsTableProps) {
   return (
     <div className="bg-card">
       <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5">

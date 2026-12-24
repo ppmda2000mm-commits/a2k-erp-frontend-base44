@@ -14,9 +14,40 @@ import {
 import type { CreditInvoiceFormValues } from "@/features/credit-invoice/types/credit-invoice-create.types";
 
 type Option = { label: string; value: string };
+type InvoiceFieldName = FieldPath<CreditInvoiceFormValues>;
+
+/** Dotted field paths are not convenient DOM ids, so mirror the select trigger convention. */
+function toFieldId(name: InvoiceFieldName) {
+  return name.replaceAll(".", "-");
+}
+
+function FieldLabelContent({ label, required }: { label: string; required?: boolean }) {
+  return (
+    <>
+      {label}
+      {required ? (
+        <span className="text-red-600" aria-hidden="true">
+          {" *"}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) {
+    return null;
+  }
+
+  return (
+    <p id={id} className="mt-1 text-[11px] font-medium text-red-600">
+      {message}
+    </p>
+  );
+}
 
 type InvoiceInputFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "name"> & {
-  name: FieldPath<CreditInvoiceFormValues>;
+  name: InvoiceFieldName;
   label: string;
   /** Marks the field as mandatory in the UI; validation itself stays with the zod schema. */
   required?: boolean;
@@ -25,7 +56,7 @@ type InvoiceInputFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "name"
 export function InvoiceInputField({
   name,
   label,
-  id = name,
+  id = toFieldId(name),
   className,
   required,
   ...props
@@ -37,12 +68,7 @@ export function InvoiceInputField({
   return (
     <div className="min-w-0">
       <FieldLabel htmlFor={id}>
-        {label}
-        {required ? (
-          <span className="text-red-600" aria-hidden="true">
-            {" *"}
-          </span>
-        ) : null}
+        <FieldLabelContent label={label} required={required} />
       </FieldLabel>
       <Input
         id={id}
@@ -53,17 +79,13 @@ export function InvoiceInputField({
         {...register(name)}
         {...props}
       />
-      {error ? (
-        <p id={errorId} className="mt-1 text-[11px] font-medium text-red-600">
-          {error.message}
-        </p>
-      ) : null}
+      <FieldError id={errorId} message={error?.message} />
     </div>
   );
 }
 
 type InvoiceSelectFieldProps = {
-  name: FieldPath<CreditInvoiceFormValues>;
+  name: InvoiceFieldName;
   label: string;
   options: Option[];
   placeholder: string;
@@ -82,18 +104,13 @@ export function InvoiceSelectField({
 }: InvoiceSelectFieldProps) {
   const { control, getFieldState, formState } = useFormContext<CreditInvoiceFormValues>();
   const { error } = getFieldState(name, formState);
-  const id = name.replaceAll(".", "-");
+  const id = toFieldId(name);
   const errorId = `${id}-error`;
 
   return (
     <div className="min-w-0">
       <FieldLabel htmlFor={id}>
-        {label}
-        {required ? (
-          <span className="text-red-600" aria-hidden="true">
-            {" *"}
-          </span>
-        ) : null}
+        <FieldLabelContent label={label} required={required} />
       </FieldLabel>
       <Controller
         control={control}
@@ -122,17 +139,13 @@ export function InvoiceSelectField({
           </Select>
         )}
       />
-      {error ? (
-        <p id={errorId} className="mt-1 text-[11px] font-medium text-red-600">
-          {error.message}
-        </p>
-      ) : null}
+      <FieldError id={errorId} message={error?.message} />
     </div>
   );
 }
 
 type InvoiceCheckboxFieldProps = {
-  name: FieldPath<CreditInvoiceFormValues>;
+  name: InvoiceFieldName;
   label: string;
   className?: string;
 };
