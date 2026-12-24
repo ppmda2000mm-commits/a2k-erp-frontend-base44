@@ -1,85 +1,65 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  List,
-  Package,
-  Plus,
-  Settings,
-  Star,
-  UserRound,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Package, Plus, UserRound } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { FieldLabel } from "@/components/common/field-label";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { toggleMvcSidebar } from "@/utils/mvc-bridge";
+import { Theme3PageHeader } from "@/layouts/theme-3/theme-3-page-header";
+
+function TransactionNavButton({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      className="theme-3-focus text-muted-foreground hover:bg-accent hover:text-foreground grid h-8 w-8 place-items-center transition-colors"
+      aria-label={label}
+    >
+      {children}
+    </button>
+  );
+}
 
 export function CreditInvoiceCreateHeader() {
   return (
-    <header className="border-border bg-card shadow-panel mb-3 border">
-      <div className="border-border flex flex-col gap-3 border-b px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <button
-            type="button"
-            className="theme-3-focus border-border bg-card text-primary grid size-9 shrink-0 place-items-center rounded-[5px] border shadow-sm"
-            aria-label="Toggle navigation menu"
-            onClick={toggleMvcSidebar}
-          >
-            <List className="size-5" aria-hidden="true" />
-          </button>
-          <div>
-            <p className="text-muted-foreground text-[11px] font-semibold tracking-[0.12em] uppercase">
-              Sales
-            </p>
-            <h1 className="text-foreground truncate text-xl font-semibold tracking-tight">
-              Credit Invoice
-            </h1>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
-          <Button variant="outline" size="sm" type="button">
-            <Star />
-            Add To Shortcut
+    <Theme3PageHeader
+      title="Credit Invoice"
+      breadcrumb={[
+        { label: "Sales" },
+        { label: "Credit Invoices", to: "/feature/credit-invoice" },
+        { label: "Add" },
+      ]}
+      toolbar={
+        <>
+          <Button size="sm" type="button">
+            <Plus />
+            Add
           </Button>
-          <Button variant="outline" size="sm" type="button">
-            <Settings />
-            Settings
-          </Button>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-end gap-2 px-4 py-2.5">
-        <Button size="sm" type="button">
-          <Plus />
-          Add
-        </Button>
-        <div className="flex items-end">
-          <Button variant="secondary" size="icon" type="button" aria-label="Previous transaction">
-            <ChevronLeft />
-          </Button>
-          <div className="w-24">
+          <div className="border-border bg-card inline-flex items-center overflow-hidden rounded-[4px] border shadow-sm">
+            <TransactionNavButton label="Previous transaction">
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </TransactionNavButton>
             <FieldLabel htmlFor="transaction-number" className="sr-only">
               Transaction number
             </FieldLabel>
-            <Input
+            <input
               id="transaction-number"
               value="0"
               readOnly
-              className="rounded-none border-x-0 text-center shadow-none"
+              className="border-border text-foreground h-8 w-20 border-x bg-transparent text-center text-xs font-semibold tabular-nums outline-none"
             />
+            <TransactionNavButton label="Next transaction">
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </TransactionNavButton>
           </div>
-          <Button variant="secondary" size="icon" type="button" aria-label="Next transaction">
-            <ChevronRight />
+          <span className="bg-border hidden h-5 w-px sm:block" aria-hidden="true" />
+          <Button variant="outline" size="sm" type="button">
+            <UserRound />
+            Customer
           </Button>
-        </div>
-        <Button variant="outline" size="sm" type="button">
-          <UserRound />
-          Customer
-        </Button>
-        <Button variant="outline" size="sm" type="button">
-          <Package />
-          Product
-        </Button>
-      </div>
-    </header>
+          <Button variant="outline" size="sm" type="button">
+            <Package />
+            Product
+          </Button>
+        </>
+      }
+    />
   );
 }
