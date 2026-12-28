@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { FieldLabel } from "@/components/common/field-label";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn } from "@/components/ui/utils";
 import { CodeNameSelect } from "@/purchase/supplier-maintenance/components/code-name-select";
 import { SupplierBankInformationTab } from "@/purchase/supplier-maintenance/components/supplier-bank-information-tab";
 import { SupplierDepartmentTab } from "@/purchase/supplier-maintenance/components/supplier-department-tab";
 import { SupplierDiscountGroupTab } from "@/purchase/supplier-maintenance/components/supplier-discount-group-tab";
 import { SupplierPriceLocationTab } from "@/purchase/supplier-maintenance/components/supplier-price-location-tab";
 import { SupplierRemarksTab } from "@/purchase/supplier-maintenance/components/supplier-remarks-tab";
+import { SupplierTaxInfoTab } from "@/purchase/supplier-maintenance/components/supplier-tax-info-tab";
 import {
   ACCOUNT_GROUP_OPTIONS,
   BUYER_OPTIONS,
@@ -33,17 +33,18 @@ import { useSupplierDepartments } from "@/purchase/supplier-maintenance/hooks/us
 import { useSupplierDiscountGroup } from "@/purchase/supplier-maintenance/hooks/use-supplier-discount-group";
 import { useSupplierPriceLocation } from "@/purchase/supplier-maintenance/hooks/use-supplier-price-location";
 import { useSupplierRemarks } from "@/purchase/supplier-maintenance/hooks/use-supplier-remarks";
+import { useSupplierTaxInfo } from "@/purchase/supplier-maintenance/hooks/use-supplier-tax-info";
 import type { SupplierPriceLocation } from "@/purchase/supplier-maintenance/types/price-location.types";
 import type { Supplier } from "@/purchase/supplier-maintenance/types/supplier-maintenance.types";
+import type { SupplierTaxInfo } from "@/purchase/supplier-maintenance/types/tax-info.types";
 
 export type SupplierFormValues = Omit<Supplier, "id" | "status">;
-
-const PLACEHOLDER_TABS = [{ value: "tax-info", label: "Tax Info" }] as const;
 
 type SupplierDetailFormProps = {
   values: SupplierFormValues;
   isEdit: boolean;
   initialPriceLocation: SupplierPriceLocation;
+  initialTaxInfo: SupplierTaxInfo;
   onChange: <Key extends keyof SupplierFormValues>(
     key: Key,
     value: SupplierFormValues[Key],
@@ -117,9 +118,11 @@ export function SupplierDetailForm({
   values,
   isEdit,
   initialPriceLocation,
+  initialTaxInfo,
   onChange,
 }: SupplierDetailFormProps) {
   const priceLocation = useSupplierPriceLocation(initialPriceLocation);
+  const taxInfo = useSupplierTaxInfo(initialTaxInfo);
   const discountGroup = useSupplierDiscountGroup();
   const departments = useSupplierDepartments();
   const remarks = useSupplierRemarks();
@@ -135,11 +138,7 @@ export function SupplierDetailForm({
           <TabsTrigger value="department">Department</TabsTrigger>
           <TabsTrigger value="remarks">Remarks</TabsTrigger>
           <TabsTrigger value="bank-information">Bank Information</TabsTrigger>
-          {PLACEHOLDER_TABS.map((tab) => (
-            <TabsTrigger key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTrigger>
-          ))}
+          <TabsTrigger value="tax-info">Tax Info</TabsTrigger>
         </TabsList>
       </div>
 
@@ -551,22 +550,9 @@ export function SupplierDetailForm({
         <SupplierBankInformationTab state={bankInformation} />
       </TabsContent>
 
-      {PLACEHOLDER_TABS.map((tab) => (
-        <TabsContent key={tab.value} value={tab.value} className="mt-3">
-          <section
-            className={cn(
-              "border-border bg-card shadow-panel rounded-[6px] border px-4 py-12 text-center",
-            )}
-            aria-label={tab.label}
-          >
-            <p className="text-foreground text-sm font-semibold">{tab.label}</p>
-            <p className="text-muted-foreground mx-auto mt-1 max-w-md text-xs leading-relaxed">
-              This tab is preserved from the existing Supplier Maintenance workflow and will be
-              redesigned separately.
-            </p>
-          </section>
-        </TabsContent>
-      ))}
+      <TabsContent value="tax-info" className="mt-3">
+        <SupplierTaxInfoTab state={taxInfo} />
+      </TabsContent>
     </Tabs>
   );
 }

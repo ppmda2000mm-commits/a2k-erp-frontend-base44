@@ -17,6 +17,10 @@ import {
 } from "@/purchase/supplier-maintenance/data/price-location-mock-data";
 import { SUPPLIER_RECORDS } from "@/purchase/supplier-maintenance/data/supplier-mock-data";
 import {
+  createDefaultTaxInfo,
+  getSupplierTaxInfo,
+} from "@/purchase/supplier-maintenance/data/tax-info-mock-data";
+import {
   COUNTRY_OPTIONS,
   CREDIT_PERIOD_UNIT_OPTIONS,
   CURRENCY_OPTIONS,
@@ -94,6 +98,9 @@ function SupplierDetailView({
   );
   const [initialPriceLocation] = useState(() =>
     supplier ? getSupplierPriceLocation(supplier) : createEmptyPriceLocation(),
+  );
+  const [initialTaxInfo] = useState(() =>
+    supplier ? getSupplierTaxInfo(supplier) : createDefaultTaxInfo(),
   );
   const isEdit = supplier !== null;
   const previousSupplier = supplierIndex > 0 ? SUPPLIER_RECORDS[supplierIndex - 1] : undefined;
@@ -187,6 +194,7 @@ function SupplierDetailView({
           values={values}
           isEdit={isEdit}
           initialPriceLocation={initialPriceLocation}
+          initialTaxInfo={initialTaxInfo}
           onChange={changeField}
         />
       </div>
