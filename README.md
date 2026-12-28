@@ -62,4 +62,5 @@ Environment values live in `.env.development` and `.env.production` (`VITE_MVC_O
 - Host-dependent actions (Change Audit Trail, Export Excel, Add To Shortcut) show an unavailable-in-preview notice until wired to the ERP host.
 - The Add/Edit Supplier page shares one Detail form: `Add` opens empty defaults and clicking a listing row opens that supplier's mock record. Save and Delete only show preview notices; nothing is persisted.
 - Detail form selection fields use frontend-only mock options in `src/purchase/supplier-maintenance/data/supplier-form-options.ts` and display code + name together.
-- The listing defaults to 10 rows per page; only the Detail tab is redesigned, the remaining tabs keep placeholders.
+- The listing defaults to 10 rows per page; the Detail and Price & Location tabs are redesigned, the remaining tabs keep placeholders.
+- Price & Location uses frontend-only mock locations, products, groups and pricing in `src/purchase/supplier-maintenance/data/price-location-options.ts` and `price-location-mock-data.ts`. Locations support multiple entries with one default; product search matches code, subcode, alias code and name; Excel buttons show preview-only notices; Price & Location state is preserved when switching tabs. New suppliers start with empty Price & Location data and existing suppliers load mock records.

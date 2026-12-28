@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/components/ui/utils";
 import { CodeNameSelect } from "@/purchase/supplier-maintenance/components/code-name-select";
+import { SupplierPriceLocationTab } from "@/purchase/supplier-maintenance/components/supplier-price-location-tab";
 import {
   ACCOUNT_GROUP_OPTIONS,
   BUYER_OPTIONS,
@@ -23,12 +24,13 @@ import {
   TERRITORY_OPTIONS,
   TYPE_OPTIONS,
 } from "@/purchase/supplier-maintenance/data/supplier-form-options";
+import { useSupplierPriceLocation } from "@/purchase/supplier-maintenance/hooks/use-supplier-price-location";
+import type { SupplierPriceLocation } from "@/purchase/supplier-maintenance/types/price-location.types";
 import type { Supplier } from "@/purchase/supplier-maintenance/types/supplier-maintenance.types";
 
 export type SupplierFormValues = Omit<Supplier, "id" | "status">;
 
-const OTHER_TABS = [
-  { value: "price-location", label: "Price & Location" },
+const PLACEHOLDER_TABS = [
   { value: "discount-group", label: "Discount Group" },
   { value: "department", label: "Department" },
   { value: "remarks", label: "Remarks" },
@@ -39,6 +41,7 @@ const OTHER_TABS = [
 type SupplierDetailFormProps = {
   values: SupplierFormValues;
   isEdit: boolean;
+  initialPriceLocation: SupplierPriceLocation;
   onChange: <Key extends keyof SupplierFormValues>(
     key: Key,
     value: SupplierFormValues[Key],
@@ -108,13 +111,21 @@ function CheckboxField({
   );
 }
 
-export function SupplierDetailForm({ values, isEdit, onChange }: SupplierDetailFormProps) {
+export function SupplierDetailForm({
+  values,
+  isEdit,
+  initialPriceLocation,
+  onChange,
+}: SupplierDetailFormProps) {
+  const priceLocation = useSupplierPriceLocation(initialPriceLocation);
+
   return (
     <Tabs defaultValue="detail">
       <div className="overflow-x-auto">
         <TabsList className="rounded-t-[6px] border border-b-0 px-1">
           <TabsTrigger value="detail">Detail</TabsTrigger>
-          {OTHER_TABS.map((tab) => (
+          <TabsTrigger value="price-location">Price & Location</TabsTrigger>
+          {PLACEHOLDER_TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}
             </TabsTrigger>
@@ -510,7 +521,11 @@ export function SupplierDetailForm({ values, isEdit, onChange }: SupplierDetailF
         </FormSection>
       </TabsContent>
 
-      {OTHER_TABS.map((tab) => (
+      <TabsContent value="price-location" className="mt-3">
+        <SupplierPriceLocationTab state={priceLocation} />
+      </TabsContent>
+
+      {PLACEHOLDER_TABS.map((tab) => (
         <TabsContent key={tab.value} value={tab.value} className="mt-3">
           <section
             className={cn(

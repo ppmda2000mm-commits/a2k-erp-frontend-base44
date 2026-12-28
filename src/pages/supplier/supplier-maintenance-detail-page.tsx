@@ -11,6 +11,10 @@ import {
   SupplierDetailForm,
   type SupplierFormValues,
 } from "@/purchase/supplier-maintenance/components/supplier-detail-form";
+import {
+  createEmptyPriceLocation,
+  getSupplierPriceLocation,
+} from "@/purchase/supplier-maintenance/data/price-location-mock-data";
 import { SUPPLIER_RECORDS } from "@/purchase/supplier-maintenance/data/supplier-mock-data";
 import {
   COUNTRY_OPTIONS,
@@ -87,6 +91,9 @@ function SupplierDetailView({
   const message = useAppMessage();
   const [values, setValues] = useState<SupplierFormValues>(() =>
     supplier ? toFormValues(supplier) : createEmptyFormValues(),
+  );
+  const [initialPriceLocation] = useState(() =>
+    supplier ? getSupplierPriceLocation(supplier) : createEmptyPriceLocation(),
   );
   const isEdit = supplier !== null;
   const previousSupplier = supplierIndex > 0 ? SUPPLIER_RECORDS[supplierIndex - 1] : undefined;
@@ -176,7 +183,12 @@ function SupplierDetailView({
         }
       />
       <div className="mt-3">
-        <SupplierDetailForm values={values} isEdit={isEdit} onChange={changeField} />
+        <SupplierDetailForm
+          values={values}
+          isEdit={isEdit}
+          initialPriceLocation={initialPriceLocation}
+          onChange={changeField}
+        />
       </div>
     </Theme3Page>
   );
