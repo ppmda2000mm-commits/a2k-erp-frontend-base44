@@ -19,9 +19,7 @@ React + TypeScript + Vite frontend micro-frontend for **A2000 ERP** (A2000 Solut
 
 ### Module boundaries
 
-Credit Invoice is an independent A2000 ERP module assigned to another developer. It is **not** part of Supplier Management and is not a dependency of it. Do not modify or redesign Credit Invoice as part of Supplier Management work. Its earlier visual direction is used only as a design reference.
-
-Shared UI primitives, Theme 3 layout components, host services and utilities are retained because Supplier Maintenance uses them. Credit Invoice routes remain available in the existing app shell for that module, while the project root opens Supplier Maintenance.
+This branch is dedicated to Supplier Management and its related purchasing functionality. Sales and Credit Invoice modules are not part of this branch. Shared UI primitives, Theme 3 layout components, host services and utilities are retained because Supplier Maintenance uses them.
 
 ## Routes
 
@@ -34,7 +32,7 @@ Routing uses `createHashRouter` for compatibility with the MVC host.
 | `/feature/supplier-maintenance/create` | Add Supplier (route preserved; form pending separate task) |
 | `*` (unknown routes) | Redirects to `/feature/supplier-maintenance` |
 
-Supplier route paths and shared breadcrumb labels live in `src/features/supplier-maintenance/routes.ts`.
+Supplier route paths and shared breadcrumb labels live in `src/purchase/supplier-maintenance/routes.ts`. Supplier Management feature code lives under `src/purchase/`.
 
 ## Host integration
 

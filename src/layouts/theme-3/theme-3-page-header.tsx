@@ -7,10 +7,7 @@ import { toggleMvcSidebar } from "@/utils/mvc-bridge";
 
 export type Theme3BreadcrumbItem = { label: string; to?: string };
 
-const defaultBreadcrumb: Theme3BreadcrumbItem[] = [
-  { label: "Sales" },
-  { label: "Credit Invoices" },
-];
+const defaultBreadcrumb: Theme3BreadcrumbItem[] = [{ label: "Supplier Management" }];
 
 type Theme3PageHeaderProps = {
   title: string;

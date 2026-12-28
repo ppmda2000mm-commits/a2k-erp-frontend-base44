@@ -1,8 +1,8 @@
-import { SupplierMaintenanceFilters } from "@/features/supplier-maintenance/components/supplier-maintenance-filters";
-import { SupplierMaintenanceHeader } from "@/features/supplier-maintenance/components/supplier-maintenance-header";
-import { SupplierMaintenanceTable } from "@/features/supplier-maintenance/components/supplier-maintenance-table";
-import { SupplierMaintenanceToolbar } from "@/features/supplier-maintenance/components/supplier-maintenance-toolbar";
-import { useSupplierListing } from "@/features/supplier-maintenance/hooks/use-supplier-listing";
+import { SupplierMaintenanceFilters } from "@/purchase/supplier-maintenance/components/supplier-maintenance-filters";
+import { SupplierMaintenanceHeader } from "@/purchase/supplier-maintenance/components/supplier-maintenance-header";
+import { SupplierMaintenanceTable } from "@/purchase/supplier-maintenance/components/supplier-maintenance-table";
+import { SupplierMaintenanceToolbar } from "@/purchase/supplier-maintenance/components/supplier-maintenance-toolbar";
+import { useSupplierListing } from "@/purchase/supplier-maintenance/hooks/use-supplier-listing";
 import { Theme3Page } from "@/layouts/theme-3/theme-3-page";
 
 export function SupplierMaintenancePage() {

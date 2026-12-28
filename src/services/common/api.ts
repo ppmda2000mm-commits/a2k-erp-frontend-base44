@@ -25,11 +25,9 @@ export type CommonSelect = {
  *
  * Example:
  *
- * features/
- *   sales/
- *     sales-operation/
- *       customer-sales-create/
- *         customer-sales-create-api.ts
+ * purchase/
+ *   supplier-maintenance/
+ *     supplier-maintenance-api.ts
  */
 
 export const commonApi = api.injectEndpoints({

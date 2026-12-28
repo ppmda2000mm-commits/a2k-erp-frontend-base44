@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import {
   SUPPLIER_MANAGEMENT_BREADCRUMB,
   SUPPLIER_ROUTES,
-} from "@/features/supplier-maintenance/routes";
+} from "@/purchase/supplier-maintenance/routes";
 import { Theme3Page } from "@/layouts/theme-3/theme-3-page";
 import { Theme3PageHeader } from "@/layouts/theme-3/theme-3-page-header";
 
