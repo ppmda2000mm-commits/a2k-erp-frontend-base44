@@ -1,0 +1,250 @@
+diff --git a/A2000ERP/A2000ERP/Areas/Sales/Views/A21OPOrderNew/Index.cshtml b/A2000ERP/A2000ERP/Areas/Sales/Views/A21OPOrderNew/Index.cshtml
+index d5cf2b9..097ba3b 100644
+--- a/A2000ERP/A2000ERP/Areas/Sales/Views/A21OPOrderNew/Index.cshtml
++++ b/A2000ERP/A2000ERP/Areas/Sales/Views/A21OPOrderNew/Index.cshtml
+@@ -297,6 +297,9 @@
+ 
+         // Existing MVC session and API token handoff.
+         (function () {
++            var bridgeStarted = performance.now();
++            var diagnostic = window.a2000SessionDiagnostic || function () {};
++            diagnostic('bridge-starting', '', bridgeStarted);
+             var frame = document.getElementById('customer-sales-order-new');
+             var reactOrigin = new URL(frame.src, window.location.href).origin;
+ 
+@@ -305,16 +308,32 @@
+             var logoutUrl = @Html.Raw(System.Web.Helpers.Json.Encode(Url.Action("Logout", "Login", new { area = "" })));
+             var probe = @Html.Raw(System.Web.Helpers.Json.Encode(A2000ERP.Utils.MvcSessionProbe.Register(new System.Web.HttpSessionStateWrapper(System.Web.HttpContext.Current.Session))));
+ 
++            var probeInstance = @Html.Raw(System.Web.Helpers.Json.Encode(A2000ERP.Utils.MvcSessionProbe.DiagnosticsInstance));
++            diagnostic('bridge-config', '', bridgeStarted, {
++                expectedReactOrigin: reactOrigin,
++                statusEndpoint: statusEndpoint,
++                probeInstance: probeInstance
++            });
++            var sessionDiagnosticStarts = Object.create(null);
+             var pendingToken = false;
+             var statusRequest = null;
+             var sessionExpired = false;
+             var navigating = false;
+ 
+             function send(reply) {
++                var begin = sessionDiagnosticStarts[reply.requestId];
++                if (reply.type === 'A2000_MVC_SESSION_RESULT')
++                    diagnostic('response-send-attempt', reply.requestId, begin, { targetOrigin: reactOrigin, status: reply.status });
+                 frame.contentWindow.postMessage(reply, reactOrigin);
++                if (reply.type === 'A2000_MVC_SESSION_RESULT') {
++                    diagnostic('response-sent', reply.requestId, begin, { targetOrigin: reactOrigin, status: reply.status });
++                    delete sessionDiagnosticStarts[reply.requestId];
++                }
+             }
+ 
+-            function checkSession() {
++            function checkSession(requestId) {
++                var begin = performance.now();
++                diagnostic('probe-check', requestId, begin, { sharedRequest: !!statusRequest, sessionExpired: sessionExpired });
+                 if (sessionExpired) {
+                     return Promise.resolve({
+                         status: 401,
+@@ -325,9 +344,11 @@
+                 if (statusRequest) return statusRequest;
+ 
+                 statusRequest = (async function () {
++                    diagnostic('probe-start', requestId, begin, { statusEndpoint: statusEndpoint });
+                     var abort = new AbortController();
+ 
+                     var timer = window.setTimeout(function () {
++                        diagnostic('probe-abort', requestId, begin);
+                         abort.abort();
+                     }, 10000);
+ 
+@@ -335,7 +356,10 @@
+                         var body = new URLSearchParams();
+                         body.set('probe', probe);
+ 
+-                        // Periodic checks must not extend the session idle timeout.
++                        var headers = { Accept: 'application/json' };
++                        if (window.a2000SessionDiagnosticsEnabled && window.a2000SessionDiagnosticsEnabled())
++                            headers['X-A2000-Session-Diagnostics'] = '1';
++                        // Do not extend the session idle timeout.
+                         var response = await fetch(statusEndpoint, {
+                             method: 'POST',
+                             credentials: 'omit',
+@@ -344,11 +368,21 @@
+                             signal: abort.signal,
+                             body: body,
+                             headers: {
+-                                Accept: 'application/json'
++                                ...headers
+                             }
+                         });
+ 
++                        diagnostic('probe-http-response', requestId, begin, {
++                            status: response.status, redirected: response.redirected,
++                            responsePath: new URL(response.url, location.href).pathname,
++                            contentType: response.headers.get('content-type'),
++                            probeInstance: response.headers.get('X-A2000-Probe-Instance')
++                        });
+                         var result = await response.json();
++                        diagnostic('probe-body-parsed', requestId, begin, {
++                            authenticated: result.authenticated === true,
++                            expired: result.code === 'MVC_SESSION_EXPIRED'
++                        });
+ 
+                         if (response.status === 401 &&
+                             result.code === 'MVC_SESSION_EXPIRED') {
+@@ -369,7 +403,8 @@
+                         }
+ 
+                         return { status: 502 };
+-                    } catch (_) {
++                    } catch (error) {
++                        diagnostic('probe-failed', requestId, begin, { aborted: abort.signal.aborted, errorType: error instanceof SyntaxError ? 'invalid-json' : 'fetch-or-runtime' });
+                         return { status: 502 };
+                     } finally {
+                         window.clearTimeout(timer);
+@@ -382,11 +417,19 @@
+             }
+ 
+             window.addEventListener('message', async function (event) {
+-                if (event.origin !== reactOrigin ||
+-                    event.source !== frame.contentWindow ||
+-                    !event.data) return;
++                    var begin = performance.now();
++                    var rejection = event.origin !== reactOrigin ? 'origin' :
++                        event.source !== frame.contentWindow ? 'source' : !event.data ? 'missing-data' : null;
++                    if (rejection) {
++                        diagnostic('message-rejected', event.data && event.data.requestId, begin, {
++                            reason: rejection, receivedOrigin: event.origin,
++                            sourceMatches: event.source === frame.contentWindow,
++                            typeMatches: !!event.data && event.data.type === 'A2000_MVC_SESSION_REQUEST'
++                        });
++                        return;
++                    }
+ 
+-                if (event.data.type === 'A2000_MVC_LOGOUT') {
++                    if (event.data.type === 'A2000_MVC_LOGOUT') {
+                     if (sessionExpired && !navigating) {
+                         navigating = true;
+                         window.location.replace(logoutUrl);
+@@ -396,10 +439,21 @@
+                 }
+ 
+                 if (typeof event.data.requestId !== 'string' ||
+-                    event.data.requestId.length > 100) return;
++                        event.data.requestId.length > 100) {
++                        diagnostic('message-rejected', event.data.requestId, begin, { reason: 'requestId', receivedOrigin: event.origin });
++                        return;
++                    }
+ 
+-                if (event.data.type === 'A2000_MVC_SESSION_REQUEST') {
+-                    var status = await checkSession();
++                    if (event.data.type === 'A2000_MVC_SESSION_REQUEST') {
++                        sessionDiagnosticStarts[event.data.requestId] = begin;
++                        diagnostic('request-accepted', event.data.requestId, begin, { receivedOrigin: event.origin });
++                        var status;
++                        try { status = await checkSession(event.data.requestId); }
++                        catch (error) {
++                            diagnostic('handler-exception', event.data.requestId, begin);
++                            delete sessionDiagnosticStarts[event.data.requestId];
++                            throw error;
++                        }
+ 
+                     send(Object.assign({
+                         type: 'A2000_MVC_SESSION_RESULT',
+@@ -411,7 +465,10 @@
+ 
+                 if (event.data.type !== 'A2000_API_TOKEN_REQUEST' ||
+                     pendingToken ||
+-                    sessionExpired) return;
++                    sessionExpired) {
++                        diagnostic('message-ignored', event.data.requestId, begin, { reason: event.data.type !== 'A2000_API_TOKEN_REQUEST' ? 'type' : pendingToken ? 'token-pending' : 'session-expired' });
++                        return;
++                    }
+ 
+                 pendingToken = true;
+ 
+@@ -487,6 +544,7 @@
+                     });
+                 }
+             });
++            diagnostic('bridge-listener-registered', '', bridgeStarted);
+         })();
+     </script>
+ 
+diff --git a/A2000ERP/A2000ERP/Controllers/SessionProbeController.cs b/A2000ERP/A2000ERP/Controllers/SessionProbeController.cs
+index 0cd784d..ac45877 100644
+--- a/A2000ERP/A2000ERP/Controllers/SessionProbeController.cs
++++ b/A2000ERP/A2000ERP/Controllers/SessionProbeController.cs
+@@ -12,6 +12,9 @@ namespace A2000ERP.Controllers
+         [HttpPost]
+         public ActionResult Status(string probe)
+         {
++            // Opt-in, non-secret worker identity; no session/probe values are exposed.
++            if (Request.Headers["X-A2000-Session-Diagnostics"] == "1")
++                Response.AddHeader("X-A2000-Probe-Instance", MvcSessionProbe.DiagnosticsInstance);
+             Response.Cache.SetCacheability(HttpCacheability.NoCache);
+             Response.Cache.SetNoStore();
+             Response.SuppressFormsAuthenticationRedirect = true;
+diff --git a/A2000ERP/A2000ERP/Utils/MvcSessionProbe.cs b/A2000ERP/A2000ERP/Utils/MvcSessionProbe.cs
+index 15d43d6..b601c03 100644
+--- a/A2000ERP/A2000ERP/Utils/MvcSessionProbe.cs
++++ b/A2000ERP/A2000ERP/Utils/MvcSessionProbe.cs
+@@ -9,6 +9,8 @@ namespace A2000ERP.Utils
+     // InProc Session_End is the authority for timeout/abandonment, not a browser clock.
+     public static class MvcSessionProbe
+     {
++        // Non-secret identity for diagnosing InProc requests landing in different workers.
++        public static readonly string DiagnosticsInstance = Guid.NewGuid().ToString("N");
+         private static readonly object Gate = new object();
+         private static readonly Dictionary<string, string> BySession = new Dictionary<string, string>();
+         private static readonly HashSet<string> Active = new HashSet<string>();
+diff --git a/A2000ERP/A2000ERP/Views/Shared/_Layout_new.cshtml b/A2000ERP/A2000ERP/Views/Shared/_Layout_new.cshtml
+index 5e0405b..afb058d 100644
+--- a/A2000ERP/A2000ERP/Views/Shared/_Layout_new.cshtml
++++ b/A2000ERP/A2000ERP/Views/Shared/_Layout_new.cshtml
+@@ -9,6 +9,44 @@
+ <!--<![endif]-->
+ <!-- BEGIN HEAD -->
+ <head>
++    <script>
++        // Temporary diagnostics: localStorage['a2000.sessionDiagnostics'] = '1'.
++        (function () {
++            var started = performance.now();
++            window.a2000SessionDiagnosticsEnabled = function () {
++                try { return localStorage.getItem('a2000.sessionDiagnostics') === '1'; }
++                catch (_) { return false; }
++            };
++            window.a2000SessionDiagnostic = function (stage, requestId, begin, fields) {
++                if (!window.a2000SessionDiagnosticsEnabled()) return;
++                console.info('[A2000 session MVC]', Object.assign({
++                    stage: stage,
++                    requestId: /^[\da-f-]{36}$/i.test(requestId || '') ? requestId : 'invalid-or-missing',
++                    origin: window.location.origin,
++                    elapsedMs: Math.round(performance.now() - (begin == null ? started : begin))
++                }, fields || {}));
++            };
++            // Installed in the head, before the view scripts. Never log error text or payloads.
++            window.addEventListener('error', function (event) {
++                var file = '';
++                try { var url = new URL(event.filename, location.href); file = url.origin + url.pathname; } catch (_) {}
++                window.a2000SessionDiagnostic('javascript-error', '', started, {
++                    file: file, line: event.lineno, column: event.colno
++                });
++            });
++            window.addEventListener('unhandledrejection', function () {
++                window.a2000SessionDiagnostic('unhandled-rejection', '', started);
++            });
++            window.addEventListener('message', function (event) {
++                if (!event.data || event.data.type !== 'A2000_MVC_SESSION_REQUEST') return;
++                var frame = document.getElementById('customer-sales-order-new');
++                window.a2000SessionDiagnostic('request-observed-in-head', event.data.requestId, started, {
++                    receivedOrigin: event.origin, sourceMatches: !!frame && event.source === frame.contentWindow
++                });
++            });
++            window.a2000SessionDiagnostic('head-listener-registered', '', started, { diagnosticsVersion: 'session-v1' });
++        })();
++    </script>
+     <meta charset="utf-8" />
+     @{
+         var page = ViewBag.Title ?? "";

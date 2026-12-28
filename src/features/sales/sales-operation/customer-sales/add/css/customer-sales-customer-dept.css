@@ -1,0 +1,157 @@
+/* ==========================================
+   Customer Sales Order - Customer Dept Tab
+   ========================================== */
+
+.sales-order-add .so-customer-dept {
+  width: 100%;
+  min-width: 0;
+  min-height: 320px;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.sales-order-add .so-customer-dept * {
+  box-sizing: border-box;
+}
+
+/* Main two-column layout */
+
+.sales-order-add .so-customer-dept-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Left and right sections */
+
+.sales-order-add .so-customer-dept-left,
+.sales-order-add .so-customer-dept-right {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Field layout */
+
+.sales-order-add .so-customer-dept-field {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sales-order-add .so-customer-dept-field > label {
+  font-size: var(--global-font-size, 14px);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+
+/* Inputs and dropdowns */
+
+.sales-order-add .so-customer-dept input,
+.sales-order-add .so-customer-dept select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  min-height: 29px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--global-font-size, 14px);
+  line-height: 1.3;
+}
+
+/* Dropdown arrow */
+
+.sales-order-add .so-customer-dept select {
+  cursor: pointer;
+  padding-right: 26px;
+}
+
+/* Read-only field appearance */
+
+.sales-order-add .so-customer-dept input[readonly] {
+  background: #eeeeee;
+  border-color: #d1d1d1;
+  color: #555555;
+  cursor: default;
+}
+
+/* Four address lines */
+
+.sales-order-add .so-customer-dept-address-field {
+  align-items: start;
+}
+
+.sales-order-add .so-customer-dept-address-field > label {
+  padding-top: 6px;
+}
+
+.sales-order-add .so-customer-dept-address {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Focus styling */
+
+.sales-order-add .so-customer-dept select:focus-visible {
+  border-color: var(--primary);
+  outline: 2px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  outline-offset: 0;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .sales-order-add .so-customer-dept-grid {
+    gap: 16px;
+  }
+
+  .sales-order-add .so-customer-dept-field {
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .sales-order-add .so-customer-dept {
+    min-height: 0;
+    padding: 10px;
+  }
+
+  .sales-order-add .so-customer-dept-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .sales-order-add .so-customer-dept-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .sales-order-add .so-customer-dept-address-field > label {
+    padding-top: 0;
+  }
+}

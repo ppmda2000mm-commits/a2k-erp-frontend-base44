@@ -1,0 +1,217 @@
+/* =========================================
+   Customer Sales Order - Additional Detail
+   ========================================= */
+
+.sales-order-add .so-additional {
+  width: 100%;
+  min-width: 0;
+  min-height: 405px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 3px;
+}
+
+.sales-order-add .so-additional * {
+  box-sizing: border-box;
+}
+
+/* Main 3-column layout */
+
+.sales-order-add .so-additional-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+}
+
+.sales-order-add .so-additional-left,
+.sales-order-add .so-additional-middle,
+.sales-order-add .so-additional-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+
+/* Standard fields */
+
+.sales-order-add .so-additional-field {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sales-order-add .so-additional-field > label {
+  padding-top: 8px;
+  font-size: var(--global-font-size, 14px);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Inputs, selects and textareas */
+
+.sales-order-add .so-additional input,
+.sales-order-add .so-additional select,
+.sales-order-add .so-additional textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--input);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: var(--global-font-size, 14px);
+  line-height: 1.4;
+}
+
+.sales-order-add .so-additional input,
+.sales-order-add .so-additional select {
+  height: 32px;
+  min-height: 32px;
+}
+
+.sales-order-add .so-additional select {
+  cursor: pointer;
+  padding-right: 24px;
+}
+
+.sales-order-add .so-additional textarea {
+  resize: vertical;
+}
+
+/* Closed Order Remarks */
+
+.sales-order-add #so-closed-remarks {
+  min-height: 58px;
+  height: 58px;
+}
+
+/* Billing Address */
+
+.sales-order-add .so-additional-address {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Middle and right column heading */
+
+.sales-order-add .so-additional-heading-field {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sales-order-add .so-additional-heading-field label {
+  font-size: var(--global-font-size, 14px);
+  font-weight: 500;
+}
+
+/* Warranty and Selling Description */
+
+.sales-order-add .so-additional-description {
+  width: 100%;
+  height: 178px;
+  min-height: 178px;
+  resize: vertical;
+}
+
+.sales-order-add .so-additional-description::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.8;
+}
+
+/* Special Instructions */
+
+.sales-order-add .so-additional-special {
+  margin-top: 0;
+}
+
+.sales-order-add .so-additional-special textarea {
+  height: 178px;
+  min-height: 178px;
+}
+
+/* Focus styling */
+
+.sales-order-add .so-additional input:focus,
+.sales-order-add .so-additional select:focus,
+.sales-order-add .so-additional textarea:focus {
+  border-color: var(--primary);
+  outline: 2px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  outline-offset: 0;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .sales-order-add .so-additional-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .sales-order-add .so-additional-right {
+    grid-column: 1 / -1;
+  }
+
+  .sales-order-add .so-additional-field,
+  .sales-order-add .so-additional-heading-field {
+    grid-template-columns: 125px minmax(0, 1fr);
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+  .sales-order-add .so-additional {
+    padding: 10px;
+    min-height: 0;
+  }
+
+  .sales-order-add .so-additional-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .sales-order-add .so-additional-right {
+    grid-column: auto;
+  }
+
+  .sales-order-add .so-additional-field,
+  .sales-order-add .so-additional-heading-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .sales-order-add .so-additional-field > label {
+    padding-top: 0;
+  }
+
+  .sales-order-add .so-additional-description,
+  .sales-order-add .so-additional-special textarea {
+    height: 130px;
+    min-height: 130px;
+  }
+}
+.sales-order-add fieldset.so-additional-grid {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sales-order-add .so-additional-lookup {
+  min-width: 0;
+}

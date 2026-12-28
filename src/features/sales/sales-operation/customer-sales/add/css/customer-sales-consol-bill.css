@@ -1,0 +1,216 @@
+/* Customer Sales Order - Consol Bill */
+
+.sales-order-add .so-consol-bill {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid #c9c9c9;
+  border-radius: 3px;
+  font-size: var(--global-font-size, 14px);
+}
+
+.sales-order-add .so-consol-bill * {
+  box-sizing: border-box;
+}
+
+/* Top Controls */
+
+.sales-order-add .so-consol-header {
+  display: grid;
+  grid-template-columns:
+    160px minmax(160px, 1fr)
+    140px minmax(140px, 1fr)
+    auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sales-order-add .so-consol-header label {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sales-order-add .so-consol-header input,
+.sales-order-add .so-consol-header select {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 5px 9px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: inherit;
+}
+
+/* Tables Layout */
+
+.sales-order-add .so-consol-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  min-width: 0;
+}
+
+.sales-order-add .so-consol-section {
+  min-width: 0;
+}
+
+.sales-order-add .so-consol-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  margin-bottom: 4px;
+}
+
+.sales-order-add .so-consol-toolbar-spacer {
+  visibility: hidden;
+}
+
+/* Buttons */
+
+.sales-order-add .so-consol-green-btn,
+.sales-order-add .so-consol-dark-btn,
+.sales-order-add .so-consol-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 70px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  color: white;
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+.sales-order-add .so-consol-green-btn {
+  background: #2b8463;
+}
+
+.sales-order-add .so-consol-dark-btn {
+  background: #494449;
+}
+
+.sales-order-add .so-consol-remove-btn {
+  background: #b42318;
+}
+
+.sales-order-add .so-consol-bill button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Table Scrolling */
+
+.sales-order-add .so-consol-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-height: 150px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid #d0d7df;
+  overscroll-behavior-x: contain;
+}
+
+/* Tables */
+
+.sales-order-add .so-consol-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: inherit;
+}
+
+.sales-order-add .so-consol-table th {
+  height: 38px;
+  padding: 8px;
+  background: #d2dce6;
+  border: 1px solid #d8e0e8;
+  color: #253444;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.sales-order-add .so-consol-table td {
+  height: 30px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  background: var(--card);
+  white-space: nowrap;
+}
+
+.sales-order-add .so-consol-table td.so-consol-empty {
+  height: 32px;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+.sales-order-add .so-consol-table .so-consol-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-order-add .so-consol-table input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #2b8463;
+}
+
+/* Total Rows */
+
+.sales-order-add .so-consol-table tfoot td {
+  height: 44px;
+  padding: 10px;
+  background: #d2dce6;
+  border: 1px solid #d8e0e8;
+  color: #253444;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Responsive */
+
+@media (max-width: 1200px) {
+  .sales-order-add .so-consol-header {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+
+  .sales-order-add .so-consol-header > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .sales-order-add .so-consol-grid {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 800px) {
+  .sales-order-add .so-consol-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sales-order-add .so-consol-toolbar-spacer {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .sales-order-add .so-consol-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .sales-order-add .so-consol-header > button {
+    grid-column: auto;
+  }
+}

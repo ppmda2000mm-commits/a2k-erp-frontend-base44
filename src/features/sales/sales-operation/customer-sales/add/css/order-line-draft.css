@@ -1,0 +1,270 @@
+﻿/* Shared presentation for Add Order Item and every supporting line dialog. */
+.erp-page-modal.co-line-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 900px);
+  max-height: 90dvh;
+  padding: 0;
+  background: #fff;
+  color: #25312c;
+  border-color: #e2e6e4;
+  font-size: var(--global-font-size, 14px);
+}
+.co-line-dialog-header {
+  flex: none;
+  gap: 4px;
+  padding: 16px 48px 14px 20px;
+  background: #fff;
+  border-bottom: 1px solid #e2e6e4;
+  text-align: left;
+}
+.co-line-dialog .co-line-dialog-title {
+  color: #25312c;
+  font-weight: 600;
+}
+.co-line-dialog .co-line-dialog-subtitle {
+  margin: 0;
+  color: #6b746f;
+  line-height: 1.5;
+}
+.co-line-dialog-body {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 20px;
+  background: #fff;
+}
+.co-line-dialog-footer {
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid #e2e6e4;
+  background: #f8f9fa;
+}
+.co-line-dialog-section {
+  width: 100%;
+  margin: 12px 0 10px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  border-left: 3px solid #2b8463;
+  background: #f3f4f5;
+  color: #36423c;
+  font-weight: 600;
+  text-align: left;
+}
+.co-line-dialog-section:first-child {
+  margin-top: 0;
+}
+.co-line-information-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-bottom: 12px;
+  align-items: start;
+}
+.co-line-dialog-field,
+.co-line-dialog .cm-product-combobox {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.co-line-dialog :is(.co-line-dialog-field, .cm-product-combobox) > label {
+  display: block;
+  min-height: 1.5em;
+  margin: 0;
+  color: #46534c;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.co-line-dialog :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: #25312c;
+  background: #fff;
+  border-color: #d6ddd9;
+}
+.co-line-dialog :is(input, select) {
+  height: 36px;
+}
+.co-line-dialog :is(select, textarea) {
+  border: 1px solid #d6ddd9;
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+.co-line-dialog textarea {
+  resize: vertical;
+}
+.co-line-dialog [readonly],
+.co-line-dialog select:disabled {
+  background: #f5f6f7;
+  color: #65716a;
+}
+.co-line-dialog button {
+  --primary: #2b8463;
+  --primary-hover: #246f53;
+  --primary-foreground: #fff;
+  --ring: #2b8463;
+  --card: #fff;
+  --card-foreground: #25312c;
+  --secondary: #f3f4f5;
+  --secondary-foreground: #36423c;
+  --accent: #edf5f1;
+  --accent-foreground: #25312c;
+  --border: #d6ddd9;
+}
+.co-line-dialog :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid #2b8463;
+  outline-offset: 2px;
+}
+.co-line-dialog input:focus {
+  border-color: #2b8463;
+}
+/* The shared PageModal close icon defaults to white for colored headers. */
+.erp-page-modal.co-line-dialog > button {
+  color: #65716a;
+}
+.erp-page-modal.co-line-dialog > button:hover {
+  background: #edf5f1;
+  color: #2b8463;
+}
+.co-line-draft-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.co-line-description-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+.co-line-description-entry input {
+  flex: 1;
+}
+.co-line-dialog table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.co-line-dialog :is(th, td) {
+  border-bottom: 1px solid #e2e6e4;
+  padding: 8px;
+  text-align: left;
+}
+.co-line-dialog th {
+  background: #f3f4f5;
+  color: #36423c;
+}
+.co-line-dialog p {
+  margin: 10px 0 0;
+}
+.co-add-item fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.co-line-product {
+  grid-column: span 2;
+}
+.co-line-unavailable {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e2e6e4;
+  border-radius: 4px;
+}
+.co-line-unavailable summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.co-line-unavailable section {
+  margin-top: 12px;
+}
+.co-line-unavailable ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: disc inside;
+}
+@media (max-width: 700px) {
+  .co-line-information-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .co-line-dialog-header,
+  .co-line-dialog-body,
+  .co-line-dialog-footer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .co-line-dialog-header {
+    padding-right: 44px;
+  }
+}
+@media (max-width: 420px) {
+  .co-line-information-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .co-line-product {
+    grid-column: auto;
+  }
+}
+/* Required and invalid states stay legible at the live global font size. */
+.co-required-mark {
+  color: #b42318;
+  font-weight: 700;
+}
+.co-line-dialog .co-required-note {
+  margin: 0 0 10px;
+  color: #65716a;
+}
+.co-line-dialog .co-field-error {
+  margin: 2px 0 0;
+  color: #b42318;
+  font-size: inherit;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.co-line-dialog :is(input, select, textarea)[aria-invalid="true"],
+.co-line-dialog .erp-search-select-control > input[aria-invalid="true"] {
+  border: 1px solid #c43227;
+  background: #fff;
+}
+.co-line-dialog :is(input, select, textarea)[aria-invalid="true"]:focus-visible {
+  outline-color: #c43227;
+}
+.co-line-dialog [data-validation-key] {
+  scroll-margin-block: 16px;
+}
+.co-line-description-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+.co-line-description-entry > label {
+  grid-column: 1 / -1;
+}
+.co-line-description-entry > input {
+  grid-column: 1;
+  grid-row: 2;
+}
+.co-line-description-entry > button {
+  grid-column: 2;
+  grid-row: 2;
+}
+.co-line-description-entry > .co-field-error {
+  grid-column: 1 / -1;
+}
+@media (max-width: 420px) {
+  .co-line-description-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .co-line-description-entry > button {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}

@@ -1,0 +1,174 @@
+.ahi-dialog {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  translate: none;
+  transform: translate(-50%, -50%);
+  animation: none;
+  transition: none;
+  overflow: hidden;
+  border-radius: 0;
+  background: #fff;
+  color: #333;
+  font-size: var(--global-font-size, 14px);
+  container-type: inline-size;
+}
+.ahi-dialog :is(h2, p, button, input, textarea, label),
+.ahi-select-menu * {
+  font-size: inherit;
+}
+.ahi-select-menu {
+  font-size: var(--global-font-size, 14px);
+}
+.ahi-header {
+  flex: none;
+  padding: 12px 40px 12px 10px;
+  background: #2b8463;
+  color: white;
+}
+.ahi-header h2 {
+  color: inherit;
+  font-weight: 500;
+}
+.ahi-dialog > button {
+  top: 6px;
+  right: 6px;
+  color: white;
+}
+.ahi-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px 14px 20px;
+}
+.ahi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 28px;
+}
+.ahi-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+.ahi-field label,
+.ahi-label {
+  font-weight: 600;
+}
+.ahi-field :is(input, textarea),
+.ahi-dialog button[role="combobox"] {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 34px;
+  border: 1px solid #c6cbd5;
+  border-radius: 8px;
+  background: white;
+  color: #444;
+  padding: 5px 7px;
+  box-shadow: none;
+}
+.ahi-unavailable {
+  color: #666;
+  margin-top: 8px;
+}
+.ahi-section {
+  border-top: 1px solid #eee;
+  margin-top: 20px;
+  padding-top: 26px;
+}
+.ahi-narrations {
+  display: grid;
+  gap: 14px;
+}
+.ahi-field textarea {
+  resize: vertical;
+}
+.ahi-field textarea:focus-visible {
+  outline: 2px solid #2b8463;
+  outline-offset: 1px;
+}
+.ahi-footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #ddd;
+  padding: 14px;
+}
+.ahi-footer button {
+  background: #2b8463;
+  border-color: #2b8463;
+  color: white;
+}
+.ahi-retry {
+  color: #a12626;
+  text-decoration: underline;
+}
+.ahi-combobox {
+  position: relative;
+  min-width: 0;
+}
+.ahi-combobox-menu {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #c6cbd5;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px #0002;
+  padding: 4px;
+}
+.ahi-combobox-option,
+.ahi-combobox-menu p {
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+}
+.ahi-combobox-option {
+  cursor: pointer;
+  border-radius: 4px;
+}
+.ahi-combobox-option.active {
+  background: #e6f2ed;
+  color: #246c51;
+}
+@container (max-width: 720px) {
+  .ahi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@container (max-width: 420px) {
+  .ahi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* These portalled fields use the shared .so-field wrapper, not .ahi-field. */
+.ahi-dialog :is(#ahi-narration, #ahi-tranNarration) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 80px;
+  padding: 8px;
+  border: 1px solid #c6cbd5;
+  border-radius: 4px;
+  background: #fff;
+  color: #444;
+  resize: vertical;
+}
+.ahi-dialog :is(#ahi-narration, #ahi-tranNarration):focus-visible {
+  outline: 2px solid #2b8463;
+  outline-offset: 2px;
+}

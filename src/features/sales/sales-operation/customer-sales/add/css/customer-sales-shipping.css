@@ -1,0 +1,210 @@
+/* ==========================================
+   Customer Sales Order - Shipping Tab
+   Old MVC 3-Column Layout
+   ========================================== */
+
+.sales-order-add .so-shipping {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+/* Main 3-column layout */
+.sales-order-add .so-shipping-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.65fr)
+    minmax(0, 0.8fr)
+    minmax(0, 0.8fr);
+  gap: 22px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Left column */
+.sales-order-add .so-shipping-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Left labels and inputs */
+.sales-order-add .so-shipping-field {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sales-order-add .so-shipping-field > span {
+  display: block;
+  padding-top: 7px;
+  font-size: var(--global-font-size, 14px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* Input styling */
+.sales-order-add .so-shipping input,
+.sales-order-add .so-shipping textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--input);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: var(--global-font-size, 14px);
+  box-sizing: border-box;
+}
+
+.sales-order-add .so-shipping input {
+  height: 32px;
+  min-height: 32px;
+  padding: 5px 8px;
+}
+
+.sales-order-add .so-shipping textarea {
+  padding: 6px 8px;
+  min-height: 42px;
+  resize: vertical;
+}
+
+.sales-order-add .so-shipping-field textarea[rows="4"] {
+  min-height: 90px;
+}
+
+/* Consignee and Notifying Party */
+.sales-order-add .so-shipping-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sales-order-add .so-shipping-contact h3 {
+  margin: 0;
+  font-size: var(--global-font-size, 14px);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: underline;
+}
+
+.sales-order-add .so-shipping-contact > textarea {
+  min-height: 135px;
+}
+
+/* Attention, Tel, Fax */
+.sales-order-add .so-shipping-contact-field {
+  display: grid;
+  grid-template-columns: 75px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sales-order-add .so-shipping-contact-field > span {
+  font-size: var(--global-font-size, 14px);
+  font-weight: 400;
+}
+
+/* Focus */
+.sales-order-add .so-shipping input:focus,
+.sales-order-add .so-shipping textarea:focus {
+  border-color: var(--primary);
+  outline: 2px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  outline-offset: 0;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .sales-order-add .so-shipping-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .sales-order-add .so-shipping-main {
+    grid-column: 1 / -1;
+  }
+
+  .sales-order-add .so-shipping-field {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .sales-order-add .so-shipping-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .sales-order-add .so-shipping-main {
+    grid-column: auto;
+  }
+
+  .sales-order-add .so-shipping-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .sales-order-add .so-shipping-field > span {
+    padding-top: 0;
+  }
+
+  .sales-order-add .so-shipping-contact > textarea {
+    min-height: 90px;
+  }
+}
+
+/* Shipping uses half the width for main fields and equal party columns. */
+.sales-order-add .so-shipping-grid {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.sales-order-add .so-shipping-main {
+  gap: 8px;
+}
+.sales-order-add .so-shipping-control {
+  min-width: 0;
+}
+.sales-order-add .so-shipping input,
+.sales-order-add .so-shipping textarea,
+.sales-order-add .so-shipping button {
+  font-family: inherit;
+  font-size: var(--global-font-size, 14px);
+}
+.sales-order-add .so-shipping-dates {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.sales-order-add .so-shipping-dates .so-shipping-field {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .sales-order-add .so-shipping-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sales-order-add .so-shipping-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .sales-order-add .so-shipping-grid,
+  .sales-order-add .so-shipping-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

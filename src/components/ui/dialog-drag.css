@@ -1,0 +1,13 @@
+[data-dialog-drag-handle] {
+  cursor: grab;
+  touch-action: none;
+}
+[data-dialog-dragging] [data-dialog-drag-handle] {
+  cursor: grabbing;
+  user-select: none;
+}
+[data-dialog-drag-handle]
+  :is(button, input, textarea, select, a, [role="button"], [contenteditable="true"]) {
+  cursor: auto;
+  touch-action: auto;
+}

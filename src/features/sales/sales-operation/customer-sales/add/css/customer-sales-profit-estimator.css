@@ -1,0 +1,133 @@
+/* =========================================
+   Customer Sales - Profit Estimator
+   ========================================= */
+
+.sales-order-add .so-profit-estimator {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid #c9c9c9;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.sales-order-add .so-profit-estimator * {
+  box-sizing: border-box;
+}
+
+/* Horizontal scrolling */
+
+.sales-order-add .so-profit-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid #d4dce4;
+  overscroll-behavior-x: contain;
+}
+
+/* Table */
+
+.sales-order-add .so-profit-table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--global-font-size, 14px);
+}
+
+.sales-order-add .so-profit-col-product {
+  width: 15%;
+}
+
+.sales-order-add .so-profit-col-description {
+  width: 25%;
+}
+
+.sales-order-add .so-profit-col-qty {
+  width: 10%;
+}
+
+.sales-order-add .so-profit-col-number {
+  width: 10%;
+}
+
+.sales-order-add .so-profit-col-margin {
+  width: 10%;
+}
+
+/* Header */
+
+.sales-order-add .so-profit-table thead th {
+  height: 38px;
+  padding: 8px 10px;
+  background: #d2dce6;
+  border: 1px solid #d8e0e8;
+  color: #263442;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Body */
+
+.sales-order-add .so-profit-table tbody td {
+  height: 34px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #e1e5e9;
+  color: var(--foreground);
+  background: var(--card);
+  white-space: nowrap;
+}
+
+.sales-order-add .so-profit-table tbody tr:hover td {
+  background: var(--secondary);
+}
+
+/* Empty data */
+
+.sales-order-add .so-profit-table td.so-profit-empty {
+  height: 28px;
+  padding: 5px 10px;
+  text-align: center;
+  color: var(--muted-foreground);
+  background: var(--card);
+}
+
+/* Numeric fields */
+
+.sales-order-add .so-profit-table .so-profit-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Total row */
+
+.sales-order-add .so-profit-table tfoot td {
+  height: 42px;
+  padding: 9px 10px;
+  background: #d2dce6;
+  border: 1px solid #d8e0e8;
+  color: #263442;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sales-order-add .so-profit-table tfoot .so-profit-total-label {
+  text-align: right;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .sales-order-add .so-profit-estimator {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 700px) {
+  .sales-order-add .so-profit-table {
+    min-width: 1050px;
+  }
+}

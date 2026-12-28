@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.codex-build/
+.migration/
+.session-migration/
+tests/
+package-lock.json

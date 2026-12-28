@@ -1,0 +1,52 @@
+using System;
+using System.Data;
+using System.Data.Common;
+using System.Linq;
+using System.Threading.Tasks;
+class HeaderSaveException : Exception { public int StatusCode; public HeaderSaveException(string message,int code):base(message){StatusCode=code;} }
+class MenuHarness {
+ readonly DataTable rows;
+ public MenuHarness(params string?[] modes) { rows=new DataTable();rows.Columns.Add("ItemNumber",typeof(int));rows.Columns.Add("Mode",typeof(string));for(int i=0;i<modes.Length;i++)rows.Rows.Add(100+i,(object?)modes[i]??DBNull.Value); }
+ public Task Check(string type,bool creating)=>EnsureSalesOrderHeaderMenuModeAsync("nn",type,creating);
+ DbCommand SaveCommand(string sql,params (string Name,object? Value)[] parameters) {
+  foreach(var clause in new[]{"SELECT TOP (2)","dbo.U21Menus","dbo.U21MenuCategory","m.ControllersName = @controllerName","REPLACE(mc.area, ' ', '') = @area","dbo.MSTCompany WHERE Code = @company"})if(!sql.Contains(clause))throw new Exception("Missing SQL safeguard: "+clause);
+  if(!parameters.Contains(("@controllerName","A21OPOrderNew"))||!parameters.Contains(("@area","Sales"))||!parameters.Contains(("@company","nn")))throw new Exception("Wrong parameter binding");
+  return new MockCommand(rows);
+ }
+// ACTUAL_METHOD
+}
+class MockCommand(DataTable rows):DbCommand {
+ public override string CommandText{get;set;}="";
+ public override int CommandTimeout{get;set;}
+ public override CommandType CommandType{get;set;}
+ public override bool DesignTimeVisible{get;set;}
+ public override UpdateRowSource UpdatedRowSource{get;set;}
+ protected override DbConnection? DbConnection{get;set;}
+ protected override DbTransaction? DbTransaction{get;set;}
+ protected override DbParameterCollection DbParameterCollection=>throw new NotSupportedException();
+ public override void Cancel()=>throw new NotSupportedException();
+ public override int ExecuteNonQuery()=>throw new Exception("No writes allowed");
+ public override object ExecuteScalar()=>throw new NotSupportedException();
+ public override void Prepare()=>throw new NotSupportedException();
+ protected override DbParameter CreateDbParameter()=>throw new NotSupportedException();
+ protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior)=>rows.CreateDataReader();
+}
+class Program {
+ static async Task Expect(MenuHarness harness,string type,bool create,int status,string? message=null) {
+  try { await harness.Check(type,create);if(status!=200)throw new Exception("Expected denial "+status); }
+  catch(HeaderSaveException error){if(error.StatusCode!=status||(message!=null&&!error.Message.Contains(message)))throw;}
+ }
+ static async Task Main(){
+  foreach(var type in new[]{"CO","CW"})foreach(var mode in new[]{"A","B","U","E","M","V","P","","X"}) {
+   await Expect(new MenuHarness(mode),type,true,new[]{"A","B","U"}.Contains(mode)?200:403);
+   await Expect(new MenuHarness(mode),type,false,new[]{"B","E","M","U"}.Contains(mode)?200:403);
+  }
+  await Expect(new MenuHarness((string?)null),"CO",true,200); // existing ISNULL(Mode,'U') contract
+  await Expect(new MenuHarness(" B "),"CO",true,200);
+  await Expect(new MenuHarness(),"CO",true,503,"not configured");
+  await Expect(new MenuHarness("U","A"),"CO",true,503,"ambiguous");
+  await Expect(new MenuHarness("V","U"),"CO",true,503,"ambiguous"); // no most-permissive selection
+  await Expect(new MenuHarness("U"),"PO",true,400);
+  Console.WriteLine("PASS: actual service method with mock SQL rows; unique mapping; CO/CW; unchanged create/edit modes; missing/ambiguous fail closed; parameterized company/controller/area; no writes.");
+ }
+}
