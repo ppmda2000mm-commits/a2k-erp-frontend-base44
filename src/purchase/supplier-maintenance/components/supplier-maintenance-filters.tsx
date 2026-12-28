@@ -45,11 +45,12 @@ export function SupplierMaintenanceFilters({
 }: SupplierMaintenanceFiltersProps) {
   return (
     <section
-      className="border-border bg-card shadow-panel mb-3 rounded-[6px] border"
+      className="border-border shadow-panel mb-3 overflow-hidden rounded-[6px] border"
       aria-label="Supplier filters"
     >
-      <div className="border-border flex items-center gap-3 border-b px-4 py-2.5">
-        <h2 className="text-foreground text-[11px] font-semibold tracking-[0.08em] uppercase">
+      <div className="border-border bg-section-header flex items-center gap-2 border-b px-4 py-2.5">
+        <span className="bg-primary h-4 w-[3px] shrink-0 rounded-full" aria-hidden="true" />
+        <h2 className="text-foreground text-[13px] leading-snug font-semibold tracking-[0.01em]">
           Search criteria
         </h2>
         <span className="bg-border h-px flex-1" aria-hidden="true" />
@@ -66,7 +67,7 @@ export function SupplierMaintenanceFilters({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-x-3 gap-y-3 px-4 py-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="bg-section-surface grid grid-cols-1 gap-x-3 gap-y-3 px-4 py-3 sm:grid-cols-2 xl:grid-cols-4">
         <div>
           <FieldLabel htmlFor="supplier-code">Code</FieldLabel>
           <Input
@@ -153,7 +154,7 @@ export function SupplierMaintenanceFilters({
         </div>
       </div>
 
-      <div className="border-border bg-muted/30 flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-2.5">
+      <div className="border-border bg-primary/[0.04] flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-2.5">
         <div className="flex items-center gap-3">
           <span className="text-muted-foreground text-[11px] font-semibold tracking-[0.08em] uppercase">
             Status

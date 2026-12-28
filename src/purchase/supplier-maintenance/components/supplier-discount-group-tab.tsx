@@ -14,8 +14,10 @@ export function SupplierDiscountGroupTab({ state }: SupplierDiscountGroupTabProp
       <label
         htmlFor="supplier-discount-group-enabled"
         className={cn(
-          "border-border flex cursor-pointer items-center gap-2.5 rounded-[6px] border px-3 py-2.5 text-sm transition-colors select-none",
-          state.enabled ? "bg-muted/60" : "bg-muted/30 hover:bg-muted/50",
+          "flex cursor-pointer items-center gap-2.5 rounded-[6px] border px-3 py-2.5 text-sm transition-colors select-none",
+          state.enabled
+            ? "border-primary/30 bg-active-tab"
+            : "border-border bg-section-surface hover:bg-section-header",
         )}
       >
         <input

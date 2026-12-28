@@ -195,7 +195,7 @@ export function SupplierLocationsSection({
         </div>
       ) : null}
 
-      <div className="border-border bg-muted/20 rounded-[6px] border p-4">
+      <div className="border-border bg-section-surface rounded-[6px] border p-4">
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div>
             <h3 className="text-foreground text-sm font-semibold">

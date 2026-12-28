@@ -8,7 +8,7 @@ import { cn } from "@/components/ui/utils";
 import type { SupplierDepartmentsState } from "@/purchase/supplier-maintenance/hooks/use-supplier-departments";
 
 const TABLE_HEAD_CLASS =
-  "text-muted-foreground bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
+  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
 
 const DELETE_BUTTON_CLASS =
   "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
@@ -289,7 +289,7 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
               </tr>
             ) : null}
           </tbody>
-          <tfoot className="border-border bg-muted/20 border-t">
+          <tfoot className="border-border bg-section-header/60 border-t">
             <tr>
               {TEXT_FIELDS.map((field) => (
                 <td key={field.key} className={cn("px-3 py-2 align-middle", field.className)}>

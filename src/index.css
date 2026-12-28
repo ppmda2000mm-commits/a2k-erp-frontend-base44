@@ -2,15 +2,21 @@
 
 /* A2000 ERP Theme 3: centralized application color system. */
 :root {
-  --theme-3-page-background: #f3f5f7;
+  --theme-3-page-background: #f1f4f8;
   --theme-3-panel-background: #ffffff;
   --theme-3-primary: #486782;
   --theme-3-primary-hover: #39546d;
-  --theme-3-border: #d8dfe6;
-  --theme-3-text: #263544;
-  --theme-3-muted-text: #6b7885;
-  --theme-3-table-header: #edf1f4;
-  --theme-3-row-hover: #f7f9fa;
+  --theme-3-border: #d5dde6;
+  --theme-3-text: #223140;
+  --theme-3-muted-text: #5f6f7e;
+  --theme-3-label-text: #34475a;
+  --theme-3-table-header: #e6edf4;
+  --theme-3-table-header-text: #3b4f63;
+  --theme-3-row-hover: #edf3f9;
+  --theme-3-section-header: #e9f1f8;
+  --theme-3-section-surface: #f7fafc;
+  --theme-3-header-surface: #edf3f9;
+  --theme-3-active-tab: #e3edf7;
 
   /* shadcn semantic color mapping */
   --background: var(--theme-3-page-background);
@@ -56,7 +62,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-table-header: var(--table-header);
+  --color-table-header-text: var(--theme-3-table-header-text);
   --color-table-row-hover: var(--table-row-hover);
+  --color-label: var(--theme-3-label-text);
+  --color-section-header: var(--theme-3-section-header);
+  --color-section-surface: var(--theme-3-section-surface);
+  --color-header-surface: var(--theme-3-header-surface);
+  --color-active-tab: var(--theme-3-active-tab);
   --shadow-panel: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.04);
 }
 

@@ -53,9 +53,10 @@ type SupplierDetailFormProps = {
 
 function FormSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-border bg-card shadow-panel rounded-[6px] border">
-      <div className="border-border flex items-center gap-3 border-b px-4 py-2.5">
-        <h2 className="text-foreground text-[11px] font-semibold tracking-[0.08em] uppercase">
+    <section className="border-border bg-card shadow-panel overflow-hidden rounded-[6px] border">
+      <div className="border-border bg-section-header flex items-center gap-2 border-b px-4 py-2.5">
+        <span className="bg-primary h-4 w-[3px] shrink-0 rounded-full" aria-hidden="true" />
+        <h2 className="text-foreground text-[13px] leading-snug font-semibold tracking-[0.01em]">
           {title}
         </h2>
         <span className="bg-border h-px flex-1" aria-hidden="true" />

@@ -16,7 +16,7 @@ import type { CodeNameOption } from "@/purchase/supplier-maintenance/data/suppli
 import type { SupplierDiscountGroupState } from "@/purchase/supplier-maintenance/hooks/use-supplier-discount-group";
 
 const TABLE_HEAD_CLASS =
-  "text-muted-foreground bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
+  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
 
 type SortDirection = "asc" | "desc";
 
@@ -188,7 +188,7 @@ export function SupplierDiscountGroupTable({ state }: SupplierDiscountGroupTable
             </tr>
           ) : null}
         </tbody>
-        <tfoot className="border-border bg-muted/20 border-t">
+        <tfoot className="border-border bg-section-header/60 border-t">
           <tr className={cn(!state.enabled && "opacity-70")}>
             <td className="px-3 py-2 align-middle">
               <CodeNameSelect

@@ -25,8 +25,8 @@ export function Theme3PageHeader({
   actions,
 }: Theme3PageHeaderProps) {
   return (
-    <header className="border-border bg-card shadow-panel mb-3 rounded-[6px] border">
-      <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+    <header className="border-border shadow-panel mb-3 overflow-hidden rounded-[6px] border">
+      <div className="bg-header-surface flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -59,9 +59,12 @@ export function Theme3PageHeader({
                 </span>
               ))}
             </nav>
-            <h1 className="text-foreground truncate text-[22px] leading-tight font-semibold tracking-tight">
-              {title}
-            </h1>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="bg-primary h-6 w-[3px] shrink-0 rounded-full" aria-hidden="true" />
+              <h1 className="text-foreground truncate text-[24px] leading-tight font-bold tracking-tight">
+                {title}
+              </h1>
+            </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">

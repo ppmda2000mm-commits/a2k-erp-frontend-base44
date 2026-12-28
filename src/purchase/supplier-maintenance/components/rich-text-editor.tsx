@@ -81,7 +81,7 @@ export function RichTextEditor({ id, label, value, onChange }: RichTextEditorPro
         role="toolbar"
         aria-label={`${label} formatting`}
         aria-controls={id}
-        className="border-border bg-muted/40 flex flex-wrap items-center gap-0.5 border-b px-2 py-1.5"
+        className="border-border bg-section-header/70 flex flex-wrap items-center gap-0.5 border-b px-2 py-1.5"
       >
         {TOOLBAR_ITEMS.map((item, index) => {
           const Icon = item.icon;
@@ -97,7 +97,7 @@ export function RichTextEditor({ id, label, value, onChange }: RichTextEditorPro
                 size="icon"
                 className={cn(
                   "size-7",
-                  active && "bg-accent text-foreground",
+                  active && "bg-primary/15 text-primary",
                 )}
                 aria-label={item.label}
                 aria-pressed={active}

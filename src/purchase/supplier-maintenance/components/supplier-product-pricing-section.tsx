@@ -37,7 +37,7 @@ const PRICE_COLUMNS: { key: ProductPriceField; label: string }[] = [
 ];
 
 const TABLE_HEAD_CLASS =
-  "text-muted-foreground bg-table-header border-border border-b px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
+  "text-table-header-text bg-table-header border-border border-b px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
 
 type SupplierProductPricingSectionProps = {
   products: SupplierProductPrice[];
@@ -172,7 +172,7 @@ export function SupplierProductPricingSection({
       </div>
 
       {normalizedSearch ? (
-        <div className="border-border bg-muted/30 mb-3 rounded-[6px] border p-2">
+        <div className="border-border bg-section-surface mb-3 rounded-[6px] border p-2">
           <div className="mb-1 flex items-center justify-between px-1">
             <p className="text-muted-foreground text-[11px] font-semibold tracking-[0.08em] uppercase">
               Mock Product Catalog
