@@ -5,9 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/components/ui/utils";
 import { CodeNameSelect } from "@/purchase/supplier-maintenance/components/code-name-select";
+import { SupplierBankInformationTab } from "@/purchase/supplier-maintenance/components/supplier-bank-information-tab";
 import { SupplierDepartmentTab } from "@/purchase/supplier-maintenance/components/supplier-department-tab";
 import { SupplierDiscountGroupTab } from "@/purchase/supplier-maintenance/components/supplier-discount-group-tab";
 import { SupplierPriceLocationTab } from "@/purchase/supplier-maintenance/components/supplier-price-location-tab";
+import { SupplierRemarksTab } from "@/purchase/supplier-maintenance/components/supplier-remarks-tab";
 import {
   ACCOUNT_GROUP_OPTIONS,
   BUYER_OPTIONS,
@@ -26,19 +28,17 @@ import {
   TERRITORY_OPTIONS,
   TYPE_OPTIONS,
 } from "@/purchase/supplier-maintenance/data/supplier-form-options";
+import { useSupplierBankInformation } from "@/purchase/supplier-maintenance/hooks/use-supplier-bank-information";
 import { useSupplierDepartments } from "@/purchase/supplier-maintenance/hooks/use-supplier-departments";
 import { useSupplierDiscountGroup } from "@/purchase/supplier-maintenance/hooks/use-supplier-discount-group";
 import { useSupplierPriceLocation } from "@/purchase/supplier-maintenance/hooks/use-supplier-price-location";
+import { useSupplierRemarks } from "@/purchase/supplier-maintenance/hooks/use-supplier-remarks";
 import type { SupplierPriceLocation } from "@/purchase/supplier-maintenance/types/price-location.types";
 import type { Supplier } from "@/purchase/supplier-maintenance/types/supplier-maintenance.types";
 
 export type SupplierFormValues = Omit<Supplier, "id" | "status">;
 
-const PLACEHOLDER_TABS = [
-  { value: "remarks", label: "Remarks" },
-  { value: "bank-information", label: "Bank Information" },
-  { value: "tax-info", label: "Tax Info" },
-] as const;
+const PLACEHOLDER_TABS = [{ value: "tax-info", label: "Tax Info" }] as const;
 
 type SupplierDetailFormProps = {
   values: SupplierFormValues;
@@ -122,6 +122,8 @@ export function SupplierDetailForm({
   const priceLocation = useSupplierPriceLocation(initialPriceLocation);
   const discountGroup = useSupplierDiscountGroup();
   const departments = useSupplierDepartments();
+  const remarks = useSupplierRemarks();
+  const bankInformation = useSupplierBankInformation();
 
   return (
     <Tabs defaultValue="detail">
@@ -131,6 +133,8 @@ export function SupplierDetailForm({
           <TabsTrigger value="price-location">Price & Location</TabsTrigger>
           <TabsTrigger value="discount-group">Discount Group</TabsTrigger>
           <TabsTrigger value="department">Department</TabsTrigger>
+          <TabsTrigger value="remarks">Remarks</TabsTrigger>
+          <TabsTrigger value="bank-information">Bank Information</TabsTrigger>
           {PLACEHOLDER_TABS.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value}>
               {tab.label}
@@ -537,6 +541,14 @@ export function SupplierDetailForm({
 
       <TabsContent value="department" className="mt-3">
         <SupplierDepartmentTab state={departments} />
+      </TabsContent>
+
+      <TabsContent value="remarks" className="mt-3">
+        <SupplierRemarksTab state={remarks} />
+      </TabsContent>
+
+      <TabsContent value="bank-information" className="mt-3">
+        <SupplierBankInformationTab state={bankInformation} />
       </TabsContent>
 
       {PLACEHOLDER_TABS.map((tab) => (
