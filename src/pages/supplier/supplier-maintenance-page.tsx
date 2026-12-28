@@ -1,12 +1,16 @@
+import { useNavigate } from "react-router-dom";
+
 import { SupplierMaintenanceFilters } from "@/purchase/supplier-maintenance/components/supplier-maintenance-filters";
 import { SupplierMaintenanceHeader } from "@/purchase/supplier-maintenance/components/supplier-maintenance-header";
 import { SupplierMaintenanceTable } from "@/purchase/supplier-maintenance/components/supplier-maintenance-table";
 import { SupplierMaintenanceToolbar } from "@/purchase/supplier-maintenance/components/supplier-maintenance-toolbar";
 import { useSupplierListing } from "@/purchase/supplier-maintenance/hooks/use-supplier-listing";
+import { supplierDetailPath } from "@/purchase/supplier-maintenance/routes";
 import { Theme3Page } from "@/layouts/theme-3/theme-3-page";
 
 export function SupplierMaintenancePage() {
   const listing = useSupplierListing();
+  const navigate = useNavigate();
 
   return (
     <Theme3Page>
@@ -29,7 +33,7 @@ export function SupplierMaintenancePage() {
         isLoading={listing.isLoading}
         isFiltered={listing.isFiltered}
         selectedId={listing.selectedSupplier?.id ?? null}
-        onSelect={listing.toggleSupplierSelection}
+        onSelect={(supplier) => navigate(supplierDetailPath(supplier.id))}
         onPageChange={listing.setPage}
         onPageSizeChange={listing.changePageSize}
         onResetFilters={listing.resetFilters}

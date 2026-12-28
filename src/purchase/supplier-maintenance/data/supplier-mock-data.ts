@@ -1,30 +1,37 @@
-import type { Supplier, SupplierStatus } from "../types/supplier-maintenance.types";
+import type {
+  Supplier,
+  SupplierBase,
+  SupplierDetail,
+  SupplierStatus,
+} from "../types/supplier-maintenance.types";
+import {
+  ACCOUNT_GROUP_OPTIONS,
+  BUYER_OPTIONS,
+  CATEGORY_OPTIONS,
+  CITY_BY_COUNTRY,
+  COUNTRY_OPTIONS,
+  CREDIT_PERIOD_UNIT_OPTIONS,
+  CURRENCY_OPTIONS,
+  DELIVERY_MODE_OPTIONS,
+  DELIVERY_TERM_OPTIONS,
+  DISCOUNT_GROUP_OPTIONS,
+  PAYMENT_MODE_OPTIONS,
+  PAYMENT_TERM_OPTIONS,
+  PDSU_OPTIONS,
+  PRICE_TYPE_OPTIONS,
+  SUPPLIER_GROUPS,
+  TERRITORY_OPTIONS,
+  TYPE_OPTIONS,
+  type CodeNameOption,
+} from "./supplier-form-options";
 
-export const SUPPLIER_GROUPS = [
-  "Africa",
-  "Indonesia",
-  "Malaysia",
-  "Singapore",
-  "SUPPLIER Code",
-  "Thailand",
-  "United States of America",
-] as const;
-
-export const SUPPLIER_GROUP_CODES: Record<(typeof SUPPLIER_GROUPS)[number], string> = {
-  Africa: "AF",
-  Indonesia: "Ind",
-  Malaysia: "ML",
-  Singapore: "SG",
-  "SUPPLIER Code": "SUP-",
-  Thailand: "THL",
-  "United States of America": "USA",
-};
+export { SUPPLIER_GROUPS, SUPPLIER_GROUP_CODES } from "./supplier-form-options";
 
 /**
  * Frontend prototype data only: the listing is populated locally so the redesign
  * can be reviewed without the A2000 ERP host or the NewAPI supplier endpoint.
  */
-const REFERENCE_SUPPLIERS: Array<Omit<Supplier, "id" | "status">> = [
+const REFERENCE_SUPPLIERS: SupplierBase[] = [
   {
     code: "SUP000001",
     name: "SUP-SUPPLIER NAME",
@@ -195,9 +202,11 @@ const NAME_CORES = [
 
 const NAME_SUFFIXES = ["Pte Ltd", "Pte. Ltd.", "(S) Pte Ltd", "P/L", "Sdn Bhd", "Enterprise", "& Sons"];
 
-const BUYERS = ["Feddy Ding", "Herry Hong", "Aye Chan", "Kyaw Zin", "Nilar Win", "Sokha Lim"];
+const BUYERS = BUYER_OPTIONS.map((option) => option.name);
 
-/** Reference totals from the current listing: 25 rows a page over 9,113 active suppliers. */
+const STREET_NAMES = ["Market Street", "Harbour Road", "Industrial Avenue", "Orchard Lane", "Riverside Drive"];
+
+/** Reference totals from the current listing: 10 rows a page over 9,113 active suppliers. */
 const ACTIVE_SUPPLIER_TOTAL = 9113;
 const INACTIVE_SUPPLIER_TOTAL = 47;
 
@@ -219,6 +228,65 @@ function supplierName(index: number) {
   return `${prefix} ${core}${branch ? ` ${branch + 1}` : ""} ${suffix}`;
 }
 
+function pad(value: number) {
+  return String(value).padStart(2, "0");
+}
+
+function pickOption(options: readonly CodeNameOption[], random: () => number) {
+  return options[Math.floor(random() * options.length)];
+}
+
+function createDetailFields(
+  index: number,
+  status: SupplierStatus,
+  random: () => number,
+): SupplierDetail {
+  const country = pickOption(COUNTRY_OPTIONS, random);
+  const createdYear = 2018 + (index % 8);
+  const createdMonth = 1 + (index % 12);
+  const createdDay = 1 + (index % 28);
+  const expiryYear = 2027 + (index % 3);
+
+  return {
+    type: pickOption(TYPE_OPTIONS, random).name,
+    inactive: status === "Inactive",
+    nonPo: random() < 0.15,
+    address: `${100 + (index % 800)} ${STREET_NAMES[index % STREET_NAMES.length]}, #${pad(1 + (index % 30))}-${pad(10 + (index % 80))}`,
+    postalCode: String(100000 + ((index * 37) % 899999)),
+    city: CITY_BY_COUNTRY[country.name] ?? country.name,
+    country: country.name,
+    territory: pickOption(TERRITORY_OPTIONS, random).name,
+    telephoneOffice: `+65 ${6000 + (index % 3000)} ${1000 + (index % 9000)}`,
+    telephoneResidence: index % 3 === 0 ? `+65 ${6000 + (index % 3000)} ${2000 + (index % 9000)}` : "",
+    mobile: `+65 9${100 + (index % 900)} ${1000 + (index % 9000)}`,
+    fax: index % 4 === 0 ? `+65 ${6000 + (index % 3000)} ${3000 + (index % 9000)}` : "",
+    email: `supplier${index + 1}@example.test`,
+    contact: pickOption(BUYER_OPTIONS, random).name,
+    whatsAppReceiptNumber: index % 2 === 0 ? `+65 8${100 + (index % 900)} ${1000 + (index % 9000)}` : "",
+    expiryDate: `${expiryYear}-12-31`,
+    category: pickOption(CATEGORY_OPTIONS, random).name,
+    deliveryTerm: pickOption(DELIVERY_TERM_OPTIONS, random).name,
+    deliveryMode: pickOption(DELIVERY_MODE_OPTIONS, random).name,
+    defaultPdsu: pickOption(PDSU_OPTIONS, random).name,
+    remarks: index % 3 === 0 ? "Preferred supplier for standard orders." : "",
+    createdDate: `${createdYear}-${pad(createdMonth)}-${pad(createdDay)}`,
+    commercialPercentage: String(5 + (index % 20)),
+    password: "supplier-demo",
+    defaultCurrency: pickOption(CURRENCY_OPTIONS, random).name,
+    paymentMode: pickOption(PAYMENT_MODE_OPTIONS, random).name,
+    paymentTerm: pickOption(PAYMENT_TERM_OPTIONS, random).name,
+    priceType: pickOption(PRICE_TYPE_OPTIONS, random).name,
+    discountGroup: pickOption(DISCOUNT_GROUP_OPTIONS, random).name,
+    defaultLineDiscount: String(index % 6),
+    defaultRebate: String(index % 3),
+    creditPeriod: String(15 + (index % 4) * 15),
+    creditPeriodUnit: pickOption(CREDIT_PERIOD_UNIT_OPTIONS, random).code as SupplierDetail["creditPeriodUnit"],
+    checkCreditLimit: random() < 0.5,
+    creditUsedInv: String((index * 137) % 50000),
+    creditUsedGrn: String((index * 89) % 30000),
+  };
+}
+
 function createSupplierRecord(
   index: number,
   status: SupplierStatus,
@@ -229,16 +297,18 @@ function createSupplierRecord(
     code: `SUP${200000 + index}`,
     name: supplierName(index),
     group: random() < 0.35 ? "" : SUPPLIER_GROUPS[Math.floor(random() * SUPPLIER_GROUPS.length)],
-    accountGroup: random() < 0.18 ? "Other Creditors" : "Trade Creditor",
+    accountGroup: random() < 0.18 ? ACCOUNT_GROUP_OPTIONS[1].name : ACCOUNT_GROUP_OPTIONS[0].name,
     buyer: random() < 0.3 ? "" : BUYERS[Math.floor(random() * BUYERS.length)],
     shortName: random() < 0.15 ? `${supplierName(index).slice(0, 6).trim().toLowerCase()}${index % 90}` : "",
     status,
+    ...createDetailFields(index, status, random),
   };
 }
 
 function buildSuppliers(): Supplier[] {
   const suppliers: Supplier[] = REFERENCE_SUPPLIERS.map((supplier, index) => ({
     ...supplier,
+    ...createDetailFields(index, "Active", createRandom(7000 + index)),
     id: index + 1,
     status: "Active",
   }));

@@ -29,7 +29,8 @@ Routing uses `createHashRouter` for compatibility with the MVC host.
 | --- | --- |
 | `/` | Redirects to `/purchase/supplier-maintenance` |
 | `/purchase/supplier-maintenance` | Supplier Maintenance listing |
-| `/purchase/supplier-maintenance/create` | Add Supplier (route preserved; form pending separate task) |
+| `/purchase/supplier-maintenance/create` | Add Supplier Detail form |
+| `/purchase/supplier-maintenance/:id` | Edit Supplier Detail form |
 | `*` (unknown routes) | Redirects to `/purchase/supplier-maintenance` |
 
 Supplier route paths and shared breadcrumb labels live in `src/purchase/supplier-maintenance/routes.ts`. Supplier Management feature code lives under `src/purchase/`.
@@ -59,3 +60,6 @@ Environment values live in `.env.development` and `.env.production` (`VITE_MVC_O
 
 - The listing uses local mock supplier data with frontend-only filtering and pagination; no backend API contract is changed.
 - Host-dependent actions (Change Audit Trail, Export Excel, Add To Shortcut) show an unavailable-in-preview notice until wired to the ERP host.
+- The Add/Edit Supplier page shares one Detail form: `Add` opens empty defaults and clicking a listing row opens that supplier's mock record. Save and Delete only show preview notices; nothing is persisted.
+- Detail form selection fields use frontend-only mock options in `src/purchase/supplier-maintenance/data/supplier-form-options.ts` and display code + name together.
+- The listing defaults to 10 rows per page; only the Detail tab is redesigned, the remaining tabs keep placeholders.
