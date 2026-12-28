@@ -17,6 +17,9 @@
   --theme-3-section-surface: #f7fafc;
   --theme-3-header-surface: #edf3f9;
   --theme-3-active-tab: #e3edf7;
+  --theme-3-sidebar: #486782;
+  --theme-3-sidebar-hover: rgb(255 255 255 / 0.1);
+  --theme-3-sidebar-active: rgb(31 58 82 / 0.55);
 
   /* shadcn semantic color mapping */
   --background: var(--theme-3-page-background);
@@ -69,6 +72,9 @@
   --color-section-surface: var(--theme-3-section-surface);
   --color-header-surface: var(--theme-3-header-surface);
   --color-active-tab: var(--theme-3-active-tab);
+  --color-sidebar: var(--theme-3-sidebar);
+  --color-sidebar-hover: var(--theme-3-sidebar-hover);
+  --color-sidebar-active: var(--theme-3-sidebar-active);
   --shadow-panel: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.04);
 }
 

@@ -1,0 +1,42 @@
+import { SUPPLIER_ROUTES } from "@/purchase/supplier-maintenance/routes";
+
+export type AppNavigationItem = {
+  id: string;
+  label: string;
+  /** Only set when the destination route is implemented. */
+  to?: string;
+};
+
+export type AppNavigationSection = {
+  id: string;
+  label: string;
+  defaultExpanded: boolean;
+  items: AppNavigationItem[];
+};
+
+export const APP_NAVIGATION_SECTIONS: AppNavigationSection[] = [
+  {
+    id: "master-setting",
+    label: "MASTER SETTING",
+    defaultExpanded: true,
+    items: [
+      { id: "supplier-maintenance", label: "Supplier Maintenance", to: SUPPLIER_ROUTES.listing },
+      { id: "supplier-account-group", label: "Supplier Account Group" },
+      { id: "supplier-product-account-group", label: "Supplier/Product Account Group" },
+      { id: "supplier-type-group", label: "Supplier Type Group" },
+      { id: "purchase-control-account", label: "Purchase Control Account" },
+      { id: "unit-of-measure", label: "Unit Of Measure" },
+      { id: "item-account-group", label: "Item Account Group" },
+      { id: "delivery-mode", label: "Delivery Mode" },
+      { id: "product-group", label: "Product Group" },
+      { id: "supplier-category", label: "Supplier Category" },
+      { id: "supplier-data-import", label: "Supplier Data Import" },
+    ],
+  },
+  {
+    id: "price-settings",
+    label: "PRICE SETTINGS",
+    defaultExpanded: false,
+    items: [],
+  },
+];

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import { useTheme3Sidebar } from "@/layouts/theme-3/theme-3-sidebar-context";
 import { toggleMvcSidebar } from "@/utils/mvc-bridge";
 
 export type Theme3BreadcrumbItem = { label: string; to?: string };
@@ -24,6 +25,9 @@ export function Theme3PageHeader({
   toolbar,
   actions,
 }: Theme3PageHeaderProps) {
+  const sidebar = useTheme3Sidebar();
+  const handleMenuClick = sidebar ? sidebar.toggle : toggleMvcSidebar;
+
   return (
     <header className="border-border shadow-panel mb-3 overflow-hidden rounded-[6px] border">
       <div className="bg-header-surface flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -32,7 +36,9 @@ export function Theme3PageHeader({
             type="button"
             className="theme-3-focus border-primary/15 bg-primary/8 text-primary hover:border-primary/30 hover:bg-primary/12 grid size-9 shrink-0 place-items-center rounded-[5px] border transition-colors"
             aria-label="Toggle navigation menu"
-            onClick={toggleMvcSidebar}
+            aria-expanded={sidebar?.isOpen}
+            aria-controls={sidebar ? "app-navigation-sidebar" : undefined}
+            onClick={handleMenuClick}
           >
             <List className="size-[18px]" aria-hidden="true" />
           </button>
