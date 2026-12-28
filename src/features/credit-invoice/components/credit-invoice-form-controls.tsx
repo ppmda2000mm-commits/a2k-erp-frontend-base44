@@ -14,51 +14,17 @@ import {
 import type { CreditInvoiceFormValues } from "@/features/credit-invoice/types/credit-invoice-create.types";
 
 type Option = { label: string; value: string };
-type InvoiceFieldName = FieldPath<CreditInvoiceFormValues>;
-
-/** Dotted field paths are not convenient DOM ids, so mirror the select trigger convention. */
-function toFieldId(name: InvoiceFieldName) {
-  return name.replaceAll(".", "-");
-}
-
-function FieldLabelContent({ label, required }: { label: string; required?: boolean }) {
-  return (
-    <>
-      {label}
-      {required ? (
-        <span className="text-red-600" aria-hidden="true">
-          {" *"}
-        </span>
-      ) : null}
-    </>
-  );
-}
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) {
-    return null;
-  }
-
-  return (
-    <p id={id} className="mt-1 text-[11px] font-medium text-red-600">
-      {message}
-    </p>
-  );
-}
 
 type InvoiceInputFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "name"> & {
-  name: InvoiceFieldName;
+  name: FieldPath<CreditInvoiceFormValues>;
   label: string;
-  /** Marks the field as mandatory in the UI; validation itself stays with the zod schema. */
-  required?: boolean;
 };
 
 export function InvoiceInputField({
   name,
   label,
-  id = toFieldId(name),
+  id = name,
   className,
-  required,
   ...props
 }: InvoiceInputFieldProps) {
   const { register, getFieldState, formState } = useFormContext<CreditInvoiceFormValues>();
@@ -67,31 +33,30 @@ export function InvoiceInputField({
 
   return (
     <div className="min-w-0">
-      <FieldLabel htmlFor={id}>
-        <FieldLabelContent label={label} required={required} />
-      </FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         id={id}
         className={className}
-        required={required}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         {...register(name)}
         {...props}
       />
-      <FieldError id={errorId} message={error?.message} />
+      {error ? (
+        <p id={errorId} className="mt-1 text-[11px] font-medium text-red-600">
+          {error.message}
+        </p>
+      ) : null}
     </div>
   );
 }
 
 type InvoiceSelectFieldProps = {
-  name: InvoiceFieldName;
+  name: FieldPath<CreditInvoiceFormValues>;
   label: string;
   options: Option[];
   placeholder: string;
   disabled?: boolean;
-  /** Marks the field as mandatory in the UI; validation itself stays with the zod schema. */
-  required?: boolean;
 };
 
 export function InvoiceSelectField({
@@ -100,18 +65,15 @@ export function InvoiceSelectField({
   options,
   placeholder,
   disabled,
-  required,
 }: InvoiceSelectFieldProps) {
   const { control, getFieldState, formState } = useFormContext<CreditInvoiceFormValues>();
   const { error } = getFieldState(name, formState);
-  const id = toFieldId(name);
+  const id = name.replaceAll(".", "-");
   const errorId = `${id}-error`;
 
   return (
     <div className="min-w-0">
-      <FieldLabel htmlFor={id}>
-        <FieldLabelContent label={label} required={required} />
-      </FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Controller
         control={control}
         name={name}
@@ -124,7 +86,6 @@ export function InvoiceSelectField({
             <SelectTrigger
               id={id}
               aria-invalid={Boolean(error)}
-              aria-required={required || undefined}
               aria-describedby={error ? errorId : undefined}
             >
               <SelectValue placeholder={placeholder} />
@@ -139,13 +100,17 @@ export function InvoiceSelectField({
           </Select>
         )}
       />
-      <FieldError id={errorId} message={error?.message} />
+      {error ? (
+        <p id={errorId} className="mt-1 text-[11px] font-medium text-red-600">
+          {error.message}
+        </p>
+      ) : null}
     </div>
   );
 }
 
 type InvoiceCheckboxFieldProps = {
-  name: InvoiceFieldName;
+  name: FieldPath<CreditInvoiceFormValues>;
   label: string;
   className?: string;
 };

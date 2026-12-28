@@ -5,12 +5,11 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { FieldLabel } from "@/components/common/field-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/components/ui/utils";
 import {
   InvoiceInputField,
   InvoiceSelectField,
 } from "@/features/credit-invoice/components/credit-invoice-form-controls";
-import { CreditInvoiceGroupHeading } from "@/features/credit-invoice/components/credit-invoice-section-heading";
+import { CreditInvoiceSectionHeading } from "@/features/credit-invoice/components/credit-invoice-section-heading";
 import type {
   CreditInvoiceFormValues,
   InvoiceTotals,
@@ -47,9 +46,11 @@ export function InvoiceFooterDetails() {
   const totals = useWatch({ control, name: "totals" });
 
   return (
-    <div className="border-border bg-card grid gap-5 border-t px-4 py-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1.05fr)_minmax(0,0.9fr)]">
+    <div className="border-border bg-card grid gap-4 border-t px-4 py-3 lg:grid-cols-3">
       <section aria-labelledby="delivery-heading">
-        <CreditInvoiceGroupHeading id="delivery-heading">Delivery</CreditInvoiceGroupHeading>
+        <CreditInvoiceSectionHeading id="delivery-heading" as="h3" className="mb-3">
+          Delivery
+        </CreditInvoiceSectionHeading>
         <div className="space-y-3">
           <InvoiceSelectField
             name="delivery.deliveryTo"
@@ -60,7 +61,6 @@ export function InvoiceFooterDetails() {
           <Button
             type="button"
             variant="secondary"
-            size="sm"
             className="w-full justify-between"
             aria-expanded={showAddress}
             onClick={() => setShowAddress((visible) => !visible)}
@@ -82,8 +82,10 @@ export function InvoiceFooterDetails() {
       </section>
 
       <section aria-labelledby="terms-heading">
-        <CreditInvoiceGroupHeading id="terms-heading">Terms</CreditInvoiceGroupHeading>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <CreditInvoiceSectionHeading id="terms-heading" as="h3" className="mb-3">
+          Terms
+        </CreditInvoiceSectionHeading>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           <InvoiceSelectField
             name="terms.deliveryMode"
             label="M.O.D / Delivery Mode"
@@ -113,44 +115,27 @@ export function InvoiceFooterDetails() {
       </section>
 
       <section aria-labelledby="totals-heading">
-        <CreditInvoiceGroupHeading id="totals-heading">Totals</CreditInvoiceGroupHeading>
-        <div className="border-border divide-border divide-y overflow-hidden rounded-[5px] border">
+        <CreditInvoiceSectionHeading id="totals-heading" as="h3" className="mb-3">
+          Totals
+        </CreditInvoiceSectionHeading>
+        <div className="space-y-3">
           {coreTotals.map((total) => {
             const id = `totals-${total.name}`;
             const value = totals?.[total.name] ?? 0;
-            const isBillAmount = total.name === "billAmount";
             return (
-              <div
-                key={total.name}
-                className={cn(
-                  "flex items-center justify-between gap-2 px-3 py-1.5",
-                  isBillAmount && "bg-primary/5 py-2",
-                )}
-              >
-                <FieldLabel
-                  htmlFor={id}
-                  className={cn(
-                    "mb-0 text-[11px] leading-tight",
-                    isBillAmount && "text-foreground text-xs font-bold",
-                  )}
-                >
-                  {total.label}
-                </FieldLabel>
+              <div key={total.name}>
+                <FieldLabel htmlFor={id}>{total.label}</FieldLabel>
                 <Input
                   id={id}
                   value={value.toFixed(2)}
                   readOnly
-                  className={cn(
-                    "h-8 w-28 shrink-0 border-transparent bg-transparent px-0 text-right text-[13px] font-semibold shadow-none tabular-nums",
-                    "focus-visible:ring-0 focus-visible:ring-offset-0",
-                    isBillAmount ? "text-primary text-sm font-bold" : "text-foreground",
-                  )}
+                  className="bg-muted text-right tabular-nums"
                 />
               </div>
             );
           })}
+          {/* TODO(API/config): expose Discount, Taxable, Withholding Tax and SC/PWD Discount when supported. */}
         </div>
-        {/* TODO(API/config): expose Discount, Taxable, Withholding Tax and SC/PWD Discount when supported. */}
       </section>
     </div>
   );
