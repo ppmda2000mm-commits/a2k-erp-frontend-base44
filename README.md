@@ -1,73 +1,60 @@
-# React + TypeScript + Vite
+# A2000 ERP — Supplier Management Redesign
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite frontend micro-frontend for **A2000 ERP** (A2000 Solutions Myanmar), embedded inside the existing ASP.NET MVC application. This project is dedicated to the **Supplier Management** redesign.
 
-Currently, two official plugins are available:
+## Project identity
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Repository: `ppmda2000mm-commits/a2k-erp-frontend-base44`
+- Stable branch: `main`
+- Supplier Maintenance working branch: `supplier-maintenance-redesign`
+- Each future Supplier Management section is handled separately, with its own working branch and Base44 task.
 
-## React Compiler
+## Scope
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Supplier Management
+  - Supplier Maintenance
+    - Supplier listing page
+    - Add Supplier page
+  - Future Supplier Management sections
 
-## Expanding the ESLint configuration
+### Module boundaries
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Credit Invoice is an independent A2000 ERP module assigned to another developer. It is **not** part of Supplier Management and is not a dependency of it. Do not modify or redesign Credit Invoice as part of Supplier Management work. Its earlier visual direction is used only as a design reference.
 
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
+Shared UI primitives, Theme 3 layout components, host services and utilities are retained because Supplier Maintenance uses them. Credit Invoice routes remain available in the existing app shell for that module, while the project root opens Supplier Maintenance.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Routes
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+Routing uses `createHashRouter` for compatibility with the MVC host.
+
+| Route | Page |
+| --- | --- |
+| `/` | Redirects to `/feature/supplier-maintenance` |
+| `/feature/supplier-maintenance` | Supplier Maintenance listing |
+| `/feature/supplier-maintenance/create` | Add Supplier (route preserved; form pending separate task) |
+
+## Host integration
+
+The frontend stays compatible with the existing A2000 ERP host:
+
+- Embedded iframe and `postMessage` session bridge (`src/services/common`, `src/utils/mvc-bridge.ts`)
+- MVC session monitoring (`monitorMvcSession` in `src/main.tsx`)
+- `/new-api` proxy target configured through Vite environment variables
+- Production base path `/A2000Frontend/` and IIS `public/web.config`
+- Redux Toolkit / RTK Query infrastructure under `src/app` and `src/services`
+
+## Development
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Environment values live in `.env.development` and `.env.production` (`VITE_MVC_ORIGIN`, `VITE_NEW_API_BASE_URL`, `VITE_NEW_API_PROXY_TARGET`).
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+## Supplier Maintenance prototype notes
 
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+- The listing uses local mock supplier data with frontend-only filtering and pagination; no backend API contract is changed.
+- Host-dependent actions (Change Audit Trail, Export Excel, Add To Shortcut) show an unavailable-in-preview notice until wired to the ERP host.

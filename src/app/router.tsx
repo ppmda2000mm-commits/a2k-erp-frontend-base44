@@ -8,7 +8,7 @@ import { SupplierMaintenancePage } from "@/pages/supplier/supplier-maintenance-p
 import { SupplierMaintenanceCreatePage } from "@/pages/supplier/supplier-maintenance-create-page";
 
 export const router = createHashRouter([
-  { path: "/", element: <Navigate to="/sales/credit-invoices" replace /> },
+  { path: "/", element: <Navigate to="/feature/supplier-maintenance" replace /> },
   { path: "/sales/credit-invoices", element: <CreditInvoicePage /> },
   { path: "/feature/credit-invoice", element: <CreditInvoicePage /> },
   { path: "/feature/credit-invoice/create", element: <CreditInvoiceCreatePage /> },
