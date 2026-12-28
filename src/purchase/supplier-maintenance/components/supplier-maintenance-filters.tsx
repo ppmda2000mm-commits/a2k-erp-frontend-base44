@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import { FieldLabel } from "@/components/common/field-label";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/components/ui/utils";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -11,7 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SUPPLIER_GROUPS } from "@/purchase/supplier-maintenance/data/supplier-mock-data";
+import {
+  SUPPLIER_GROUP_CODES,
+  SUPPLIER_GROUPS,
+} from "@/purchase/supplier-maintenance/data/supplier-mock-data";
 import type {
   SupplierFilters,
   SupplierStatusFilter,
@@ -19,6 +23,9 @@ import type {
 
 const ALL_GROUPS = "All groups";
 const STATUS_OPTIONS: SupplierStatusFilter[] = ["Active", "Inactive", "All"];
+const GROUP_CODE_BADGE_CLASS =
+  "border-border/80 bg-muted/70 text-muted-foreground inline-flex justify-center rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap";
+const GROUP_COLUMNS_CLASS = "grid grid-cols-[64px_1fr] items-center gap-2";
 
 type SupplierMaintenanceFiltersProps = {
   filters: SupplierFilters;
@@ -100,15 +107,47 @@ export function SupplierMaintenanceFilters({
             onValueChange={(value) => onFilterChange("group", value === ALL_GROUPS ? "" : value)}
           >
             <SelectTrigger id="supplier-group">
-              <SelectValue placeholder="Select group" />
+              <SelectValue placeholder="Select group">
+                {filters.group ? (
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className={GROUP_CODE_BADGE_CLASS}>
+                      {SUPPLIER_GROUP_CODES[filters.group as keyof typeof SUPPLIER_GROUP_CODES]}
+                    </span>
+                    <span className="truncate">{filters.group}</span>
+                  </span>
+                ) : (
+                  ALL_GROUPS
+                )}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
+              <div
+                className={cn(
+                  GROUP_COLUMNS_CLASS,
+                  "bg-popover text-muted-foreground sticky -top-1 z-10 -mx-1 -mt-1 mb-1 border-b px-3 pr-9 py-1.5 text-[10px] font-semibold tracking-[0.08em] uppercase",
+                )}
+                aria-hidden="true"
+              >
+                <span>Code</span>
+                <span>Name</span>
+              </div>
               <SelectItem value={ALL_GROUPS}>{ALL_GROUPS}</SelectItem>
-              {SUPPLIER_GROUPS.map((group) => (
-                <SelectItem key={group} value={group}>
-                  {group}
-                </SelectItem>
-              ))}
+              {SUPPLIER_GROUPS.map((group) => {
+                const code = SUPPLIER_GROUP_CODES[group];
+                return (
+                  <SelectItem
+                    key={group}
+                    value={group}
+                    optionText={`${code} ${group}`}
+                    className="[&>span:first-child]:min-w-0 [&>span:first-child]:flex-1"
+                  >
+                    <span className={cn(GROUP_COLUMNS_CLASS, "w-full")}>
+                      <span className={GROUP_CODE_BADGE_CLASS}>{code}</span>
+                      <span className="truncate">{group}</span>
+                    </span>
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         </div>

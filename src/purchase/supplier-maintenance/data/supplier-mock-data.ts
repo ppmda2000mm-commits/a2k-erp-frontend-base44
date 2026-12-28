@@ -2,16 +2,23 @@ import type { Supplier, SupplierStatus } from "../types/supplier-maintenance.typ
 
 export const SUPPLIER_GROUPS = [
   "Africa",
-  "Singapore",
-  "Malaysia",
-  "Myanmar",
-  "Thailand",
-  "Vietnam",
   "Indonesia",
-  "India",
-  "China",
-  "Others",
+  "Malaysia",
+  "Singapore",
+  "SUPPLIER Code",
+  "Thailand",
+  "United States of America",
 ] as const;
+
+export const SUPPLIER_GROUP_CODES: Record<(typeof SUPPLIER_GROUPS)[number], string> = {
+  Africa: "AF",
+  Indonesia: "Ind",
+  Malaysia: "ML",
+  Singapore: "SG",
+  "SUPPLIER Code": "SUP-",
+  Thailand: "THL",
+  "United States of America": "USA",
+};
 
 /**
  * Frontend prototype data only: the listing is populated locally so the redesign
