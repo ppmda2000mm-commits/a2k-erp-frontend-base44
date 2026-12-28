@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { useAppMessage } from "@/app/use-app-message";
 import { Button } from "@/components/ui/button";
 import { hostOnlyNotice } from "@/features/supplier-maintenance/host-actions";
+import { SUPPLIER_MANAGEMENT_BREADCRUMB } from "@/features/supplier-maintenance/routes";
 import { Theme3PageHeader } from "@/layouts/theme-3/theme-3-page-header";
 
 export function SupplierMaintenanceHeader() {
@@ -11,7 +12,7 @@ export function SupplierMaintenanceHeader() {
   return (
     <Theme3PageHeader
       title="Supplier Maintenance"
-      breadcrumb={[{ label: "Supplier Management" }, { label: "Supplier Maintenance" }]}
+      breadcrumb={[SUPPLIER_MANAGEMENT_BREADCRUMB, { label: "Supplier Maintenance" }]}
       actions={
         <Button
           type="button"

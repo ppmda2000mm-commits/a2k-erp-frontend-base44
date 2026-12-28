@@ -2,6 +2,10 @@ import { ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import {
+  SUPPLIER_MANAGEMENT_BREADCRUMB,
+  SUPPLIER_ROUTES,
+} from "@/features/supplier-maintenance/routes";
 import { Theme3Page } from "@/layouts/theme-3/theme-3-page";
 import { Theme3PageHeader } from "@/layouts/theme-3/theme-3-page-header";
 
@@ -17,8 +21,8 @@ export function SupplierMaintenanceCreatePage() {
       <Theme3PageHeader
         title="Add Supplier"
         breadcrumb={[
-          { label: "Supplier Management" },
-          { label: "Supplier Maintenance", to: "/feature/supplier-maintenance" },
+          SUPPLIER_MANAGEMENT_BREADCRUMB,
+          { label: "Supplier Maintenance", to: SUPPLIER_ROUTES.listing },
           { label: "Add Supplier" },
         ]}
         actions={
@@ -26,7 +30,7 @@ export function SupplierMaintenanceCreatePage() {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => navigate("/feature/supplier-maintenance")}
+            onClick={() => navigate(SUPPLIER_ROUTES.listing)}
           >
             <ArrowLeft />
             Back to listing

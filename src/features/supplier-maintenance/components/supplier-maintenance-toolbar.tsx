@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAppMessage } from "@/app/use-app-message";
 import { Button } from "@/components/ui/button";
 import { hostOnlyNotice } from "@/features/supplier-maintenance/host-actions";
+import { SUPPLIER_ROUTES } from "@/features/supplier-maintenance/routes";
 import type { Supplier } from "@/features/supplier-maintenance/types/supplier-maintenance.types";
 import { Theme3Toolbar } from "@/layouts/theme-3/theme-3-toolbar";
 
@@ -26,7 +27,7 @@ export function SupplierMaintenanceToolbar({
           <Button
             type="button"
             size="sm"
-            onClick={() => navigate("/feature/supplier-maintenance/create")}
+            onClick={() => navigate(SUPPLIER_ROUTES.create)}
           >
             <Plus />
             Add

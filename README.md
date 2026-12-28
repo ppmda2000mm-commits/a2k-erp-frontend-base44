@@ -32,6 +32,9 @@ Routing uses `createHashRouter` for compatibility with the MVC host.
 | `/` | Redirects to `/feature/supplier-maintenance` |
 | `/feature/supplier-maintenance` | Supplier Maintenance listing |
 | `/feature/supplier-maintenance/create` | Add Supplier (route preserved; form pending separate task) |
+| `*` (unknown routes) | Redirects to `/feature/supplier-maintenance` |
+
+Supplier route paths and shared breadcrumb labels live in `src/features/supplier-maintenance/routes.ts`.
 
 ## Host integration
 
