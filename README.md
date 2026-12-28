@@ -27,10 +27,10 @@ Routing uses `createHashRouter` for compatibility with the MVC host.
 
 | Route | Page |
 | --- | --- |
-| `/` | Redirects to `/feature/supplier-maintenance` |
-| `/feature/supplier-maintenance` | Supplier Maintenance listing |
-| `/feature/supplier-maintenance/create` | Add Supplier (route preserved; form pending separate task) |
-| `*` (unknown routes) | Redirects to `/feature/supplier-maintenance` |
+| `/` | Redirects to `/purchase/supplier-maintenance` |
+| `/purchase/supplier-maintenance` | Supplier Maintenance listing |
+| `/purchase/supplier-maintenance/create` | Add Supplier (route preserved; form pending separate task) |
+| `*` (unknown routes) | Redirects to `/purchase/supplier-maintenance` |
 
 Supplier route paths and shared breadcrumb labels live in `src/purchase/supplier-maintenance/routes.ts`. Supplier Management feature code lives under `src/purchase/`.
 
