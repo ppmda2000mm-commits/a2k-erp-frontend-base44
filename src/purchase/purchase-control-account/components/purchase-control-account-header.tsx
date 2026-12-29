@@ -1,4 +1,4 @@
-import { Rocket } from "lucide-react";
+import { Star } from "lucide-react";
 
 import { useAppMessage } from "@/app/use-app-message";
 import { Button } from "@/components/ui/button";
@@ -14,24 +14,15 @@ export function PurchaseControlAccountHeader() {
       title="Payable Control Account"
       breadcrumb={[SUPPLIER_MANAGEMENT_BREADCRUMB, { label: "Payable Control Account" }]}
       actions={
-        <div className="relative">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="bg-card/80"
-            onClick={() => message.info(hostOnlyNotice("Add To Shortcut"))}
-          >
-            <Rocket />
-            Add To Shortcut
-          </Button>
-          <span
-            className="border-header-surface bg-slate-700 absolute -top-1.5 -right-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full border px-1 text-[10px] leading-none font-semibold text-white shadow-sm"
-            aria-label="0 shortcuts saved"
-          >
-            0
-          </span>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => message.info(hostOnlyNotice("Add To Shortcut"))}
+        >
+          <Star />
+          Add To Shortcut
+        </Button>
       }
     />
   );
