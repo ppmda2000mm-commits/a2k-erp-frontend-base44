@@ -259,8 +259,7 @@ export function SupplierProductAccountGroupTable({
                   <div className="flex items-center justify-center">
                     <Button
                       type="button"
-                      size="icon"
-                      className="size-7"
+                      size="sm"
                       onClick={state.addRow}
                       aria-label="Save new supplier/product account group"
                       title="Save"

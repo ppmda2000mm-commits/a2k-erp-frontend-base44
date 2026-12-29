@@ -259,8 +259,7 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
                   <div className="flex items-center justify-center">
                     <Button
                       type="button"
-                      size="icon"
-                      className="size-7"
+                      size="sm"
                       onClick={state.addRow}
                       aria-label="Save new delivery mode"
                       title="Save"
