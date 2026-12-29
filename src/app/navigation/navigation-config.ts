@@ -3,6 +3,7 @@ import { ITEM_ACCOUNT_GROUP_ROUTES } from "@/purchase/item-account-group/routes"
 import { PRODUCT_GROUP_ROUTES } from "@/purchase/product-group/routes";
 import { PURCHASE_CONTROL_ACCOUNT_ROUTES } from "@/purchase/purchase-control-account/routes";
 import { SUPPLIER_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-account-group/routes";
+import { SUPPLIER_CATEGORY_ROUTES } from "@/purchase/supplier-category/routes";
 import { SUPPLIER_PRODUCT_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-product-account-group/routes";
 import { SUPPLIER_ROUTES } from "@/purchase/supplier-maintenance/routes";
 import { SUPPLIER_TYPE_GROUP_ROUTES } from "@/purchase/supplier-type-group/routes";
@@ -61,7 +62,11 @@ export const APP_NAVIGATION_SECTIONS: AppNavigationSection[] = [
       },
       { id: "delivery-mode", label: "Delivery Mode", to: DELIVERY_MODE_ROUTES.listing },
       { id: "product-group", label: "Product Group", to: PRODUCT_GROUP_ROUTES.listing },
-      { id: "supplier-category", label: "Supplier Category" },
+      {
+        id: "supplier-category",
+        label: "Supplier Category",
+        to: SUPPLIER_CATEGORY_ROUTES.listing,
+      },
       { id: "supplier-data-import", label: "Supplier Data Import" },
     ],
   },

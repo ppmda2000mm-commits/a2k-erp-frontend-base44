@@ -6,12 +6,14 @@ import { ItemAccountGroupPage } from "@/pages/supplier/item-account-group-page";
 import { ProductGroupPage } from "@/pages/supplier/product-group-page";
 import { PurchaseControlAccountPage } from "@/pages/supplier/purchase-control-account-page";
 import { SupplierAccountGroupPage } from "@/pages/supplier/supplier-account-group-page";
+import { SupplierCategoryPage } from "@/pages/supplier/supplier-category-page";
 import { SupplierMaintenancePage } from "@/pages/supplier/supplier-maintenance-page";
 import { SupplierMaintenanceDetailPage } from "@/pages/supplier/supplier-maintenance-detail-page";
 import { SupplierProductAccountGroupPage } from "@/pages/supplier/supplier-product-account-group-page";
 import { SupplierTypeGroupPage } from "@/pages/supplier/supplier-type-group-page";
 import { UnitOfMeasurePage } from "@/pages/supplier/unit-of-measure-page";
 import { SUPPLIER_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-account-group/routes";
+import { SUPPLIER_CATEGORY_ROUTES } from "@/purchase/supplier-category/routes";
 import { DELIVERY_MODE_ROUTES } from "@/purchase/delivery-mode/routes";
 import { ITEM_ACCOUNT_GROUP_ROUTES } from "@/purchase/item-account-group/routes";
 import { PRODUCT_GROUP_ROUTES } from "@/purchase/product-group/routes";
@@ -60,6 +62,10 @@ export const router = createHashRouter([
       {
         path: PRODUCT_GROUP_ROUTES.listing,
         element: <ProductGroupPage />,
+      },
+      {
+        path: SUPPLIER_CATEGORY_ROUTES.listing,
+        element: <SupplierCategoryPage />,
       },
       { path: "*", element: <Navigate to={SUPPLIER_ROUTES.listing} replace /> },
     ],
