@@ -143,7 +143,7 @@ export function ItemAccountGroupTable({ state }: { state: ItemAccountGroupState 
           <table className="w-full min-w-[1880px] border-collapse text-sm">
             <thead className="border-border bg-table-header border-b">
               <tr>
-                <th className={cn(TABLE_HEAD_CLASS, "w-[100px] min-w-[100px] text-center")}>
+                <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>
                   Action
                 </th>
                 {COLUMNS.map((column) => (
@@ -167,13 +167,13 @@ export function ItemAccountGroupTable({ state }: { state: ItemAccountGroupState 
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"
-                            size="icon"
-                            className="size-7"
+                            size="sm"
                             onClick={state.saveEdit}
                             aria-label={`Save changes to ${row.name || "new product account group"}`}
                             title="Save"
                           >
                             <Save className="size-3.5" />
+                            Save
                           </Button>
                           <Button
                             type="button"

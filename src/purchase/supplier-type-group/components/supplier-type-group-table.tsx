@@ -119,7 +119,7 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                   onSort={state.toggleSort}
                   className="min-w-[240px]"
                 />
-                <th className={cn(TABLE_HEAD_CLASS, "w-[120px] min-w-[120px] text-center")}>
+                <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>
                   Action
                 </th>
               </tr>
@@ -151,13 +151,13 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"
-                            size="icon"
-                            className="size-7"
+                            size="sm"
                             onClick={state.saveEdit}
                             aria-label={`Save ${row.group}`}
                             title="Save"
                           >
                             <Save className="size-3.5" />
+                            Save
                           </Button>
                           <Button
                             type="button"
@@ -269,6 +269,7 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                       title="Save"
                     >
                       <Save className="size-3.5" />
+                      Save
                     </Button>
                   </div>
                 </td>

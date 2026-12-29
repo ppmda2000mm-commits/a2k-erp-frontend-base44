@@ -176,7 +176,7 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
                 <StaticSortHead key={field.key} label={field.label} className={field.className} />
               ))}
               <StaticSortHead label="Default Department" className="min-w-[160px] text-center" />
-              <th className={cn(TABLE_HEAD_CLASS, "w-[120px] min-w-[120px] text-center")}>
+              <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>
                 Action
               </th>
             </tr>
@@ -210,13 +210,13 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
                       <div className="flex items-center justify-center gap-1">
                         <Button
                           type="button"
-                          size="icon"
-                          className="size-7"
+                          size="sm"
                           onClick={state.saveEdit}
                           aria-label={`Save ${row.department}`}
                           title="Save"
                         >
                           <Save className="size-3.5" />
+                          Save
                         </Button>
                         <Button
                           type="button"
@@ -319,6 +319,7 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
                   title="Save department"
                 >
                   <Save className="size-3.5" />
+                  Save
                 </Button>
               </td>
             </tr>

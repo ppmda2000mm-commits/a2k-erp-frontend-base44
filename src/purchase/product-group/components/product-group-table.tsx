@@ -9,13 +9,10 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useRef } from "react";
-
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
-import { ProductGroupHorizontalScroll } from "@/purchase/product-group/components/product-group-horizontal-scroll";
 import { ProductGroupPagination } from "@/purchase/product-group/components/product-group-pagination";
 import type { ProductGroupState } from "@/purchase/product-group/hooks/use-product-group";
 import type {
@@ -30,7 +27,7 @@ const DELETE_BUTTON_CLASS =
   "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
 
 const SCROLL_CONTAINER_CLASS =
-  "max-h-[520px] overflow-auto [scrollbar-color:#64748b_#e6edf4] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/80 [&::-webkit-scrollbar-track]:bg-slate-200";
+  "max-h-[520px] overflow-auto [scrollbar-color:#64748b_#e6edf4] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/80 [&::-webkit-scrollbar-track]:bg-slate-200";
 
 type SortDirection = "asc" | "desc";
 
@@ -113,16 +110,14 @@ function InlineInput({
 
 /** Product Group table with sorting, inline edit, delete, quick-add and horizontal scroll. */
 export function ProductGroupTable({ state }: { state: ProductGroupState }) {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
   return (
     <>
       <div className="border-border bg-card shadow-panel overflow-hidden rounded-[6px] border">
-        <div ref={scrollContainerRef} className={SCROLL_CONTAINER_CLASS}>
+        <div className={SCROLL_CONTAINER_CLASS}>
           <table className="w-full min-w-[920px] border-collapse text-sm">
             <thead className="border-border bg-table-header sticky top-0 z-10 border-b">
               <tr>
-                <th className={cn(TABLE_HEAD_CLASS, "w-[110px] min-w-[110px] text-center")}>
+                <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>
                   Action
                 </th>
                 <SortableHead
@@ -164,13 +159,13 @@ export function ProductGroupTable({ state }: { state: ProductGroupState }) {
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"
-                            size="icon"
-                            className="size-7"
+                            size="sm"
                             onClick={state.saveEdit}
                             aria-label={`Save changes to ${row.group}`}
                             title="Save"
                           >
                             <Save className="size-3.5" />
+                            Save
                           </Button>
                           <Button
                             type="button"
@@ -328,6 +323,7 @@ export function ProductGroupTable({ state }: { state: ProductGroupState }) {
                       title="Save"
                     >
                       <Save className="size-3.5" />
+                      Save
                     </Button>
                   </div>
                 </td>
@@ -383,7 +379,6 @@ export function ProductGroupTable({ state }: { state: ProductGroupState }) {
             </tfoot>
           </table>
         </div>
-        <ProductGroupHorizontalScroll scrollContainerRef={scrollContainerRef} />
         {state.draftError || state.editError ? (
           <p
             className="border-border border-t px-4 py-2 text-xs font-medium text-red-600"

@@ -108,7 +108,7 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
           <table className="w-full min-w-[620px] border-collapse text-sm">
             <thead className="border-border bg-table-header sticky top-0 z-10 border-b">
               <tr>
-                <th className={cn(TABLE_HEAD_CLASS, "w-[110px] min-w-[110px] text-center")}>
+                <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>
                   Action
                 </th>
                 <SortableHead
@@ -136,13 +136,13 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"
-                            size="icon"
-                            className="size-7"
+                            size="sm"
                             onClick={state.saveEdit}
                             aria-label={`Save changes to ${row.mode}`}
                             title="Save"
                           >
                             <Save className="size-3.5" />
+                            Save
                           </Button>
                           <Button
                             type="button"
@@ -266,6 +266,7 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
                       title="Save"
                     >
                       <Save className="size-3.5" />
+                      Save
                     </Button>
                   </div>
                 </td>
