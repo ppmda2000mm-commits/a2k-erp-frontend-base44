@@ -55,7 +55,7 @@ function EmptyTableRow({ colSpan }: { colSpan: number }) {
     <tr className="hover:bg-transparent">
       <td
         colSpan={colSpan}
-        className="text-muted-foreground px-4 py-12 text-center text-sm whitespace-normal"
+        className="text-muted-foreground px-4 py-14 text-center text-sm whitespace-normal"
       >
         No data available in table
       </td>
@@ -142,7 +142,7 @@ export function SupplierDataImportMappingTable() {
               sort={sort}
               onSort={(key) => setSort((current) => toggleSort(current, key))}
             />
-            <th className={TABLE_HEAD_CLASS}>Action</th>
+            <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>Action</th>
           </tr>
         </thead>
         <tbody className="divide-border divide-y">

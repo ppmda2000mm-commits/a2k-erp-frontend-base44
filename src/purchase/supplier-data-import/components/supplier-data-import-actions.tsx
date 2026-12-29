@@ -1,8 +1,21 @@
+import { ArrowLeftRight, FileUp, List, ScrollText, ShieldCheck } from "lucide-react";
+
 import { useAppMessage } from "@/app/use-app-message";
 import { Button } from "@/components/ui/button";
 import { hostOnlyNotice } from "@/purchase/supplier-maintenance/host-actions";
 
 const ACTION_BUTTON_CLASS = "min-w-[7rem]";
+
+const PRIMARY_ACTIONS = [
+  { label: "Map Field", icon: ArrowLeftRight },
+  { label: "Verify", icon: ShieldCheck },
+  { label: "Import", icon: FileUp },
+] as const;
+
+const LOG_ACTIONS = [
+  { label: "View Error Log", icon: ScrollText },
+  { label: "View Import List", icon: List },
+] as const;
 
 /** Map Field / Verify / Import actions. The import runs in the A2000 ERP host application. */
 export function SupplierDataImportPrimaryActions() {
@@ -10,14 +23,16 @@ export function SupplierDataImportPrimaryActions() {
 
   return (
     <div className="border-border flex flex-wrap items-center gap-2 border-t px-4 py-3">
-      {["Map Field", "Verify", "Import"].map((action) => (
+      {PRIMARY_ACTIONS.map(({ label, icon: Icon }) => (
         <Button
-          key={action}
+          key={label}
           type="button"
+          size="sm"
           className={ACTION_BUTTON_CLASS}
-          onClick={() => message.info(hostOnlyNotice(action))}
+          onClick={() => message.info(hostOnlyNotice(label))}
         >
-          {action}
+          <Icon aria-hidden="true" />
+          {label}
         </Button>
       ))}
     </div>
@@ -30,14 +45,17 @@ export function SupplierDataImportLogActions() {
 
   return (
     <div className="border-border flex flex-wrap items-center gap-2 border-t px-4 py-3">
-      {["View Error Log", "View Import List"].map((action) => (
+      {LOG_ACTIONS.map(({ label, icon: Icon }) => (
         <Button
-          key={action}
+          key={label}
           type="button"
+          variant="outline"
+          size="sm"
           className={ACTION_BUTTON_CLASS}
-          onClick={() => message.info(hostOnlyNotice(action))}
+          onClick={() => message.info(hostOnlyNotice(label))}
         >
-          {action}
+          <Icon aria-hidden="true" />
+          {label}
         </Button>
       ))}
     </div>

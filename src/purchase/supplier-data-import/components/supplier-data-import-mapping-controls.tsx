@@ -9,7 +9,7 @@ import {
 /** Database/Excel field selectors and the auto map toggle. */
 export function SupplierDataImportMappingControls({ state }: { state: SupplierDataImportState }) {
   return (
-    <div className="border-border flex flex-wrap items-end gap-x-5 gap-y-3 px-4 py-3">
+    <div className="border-border flex flex-wrap items-end gap-x-3 gap-y-3 px-4 py-3">
       <div className="w-full sm:w-[220px]">
         <FieldLabel htmlFor="supplier-import-database-field">Database fields(s)</FieldLabel>
         <Select
@@ -45,10 +45,10 @@ export function SupplierDataImportMappingControls({ state }: { state: SupplierDa
         </Select>
       </div>
 
-      <label className="text-label flex items-center gap-2 pb-2.5 text-xs font-semibold">
+      <label className="text-label flex h-9 cursor-pointer items-center gap-2 text-xs font-semibold">
         <input
           type="checkbox"
-          className="accent-primary size-4 cursor-pointer"
+          className="border-input accent-primary theme-3-focus size-4 cursor-pointer rounded-[3px] border"
           checked={state.autoMap}
           onChange={(event) => state.setAutoMap(event.target.checked)}
         />
