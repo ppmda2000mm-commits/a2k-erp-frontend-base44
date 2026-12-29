@@ -39,10 +39,10 @@ export function PurchaseControlAccountForm() {
       }}
     >
       <section
-        className="border-primary/55 bg-card shadow-panel overflow-hidden rounded-[6px] border"
+        className="border-border bg-card shadow-panel overflow-hidden rounded-[6px] border"
         aria-label="Payable control account configuration"
       >
-        <div className={`grid ${GRID_COLUMNS_CLASS} bg-section-header border-border border-b`}>
+        <div className={`grid ${GRID_COLUMNS_CLASS} gap-3 bg-table-header border-border border-b`}>
           <div className={HEADING_CLASS}>Account Name</div>
           <div className={HEADING_CLASS}>Posting Type</div>
           <div className={`${HEADING_CLASS} sm:col-span-2 lg:col-span-1`}>Fixed Account</div>
@@ -73,6 +73,7 @@ export function PurchaseControlAccountForm() {
               options={FIXED_ACCOUNT_CODE_OPTIONS}
               onValueChange={(value) => changeField("fixedAccountCode", value)}
               placeholder="Select account code"
+              codeBadge
             />
             <ClearableSelect
               id="purchase-control-account-fixed-name"
@@ -86,7 +87,7 @@ export function PurchaseControlAccountForm() {
         </div>
       </section>
       <div className="mt-3 flex justify-end">
-        <Button type="submit">
+        <Button type="submit" size="sm">
           <Save />
           Save
         </Button>
