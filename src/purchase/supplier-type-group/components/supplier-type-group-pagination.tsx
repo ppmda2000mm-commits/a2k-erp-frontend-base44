@@ -28,6 +28,9 @@ export function SupplierTypeGroupPagination({
   onPageChange,
   onPageSizeChange,
 }: SupplierTypeGroupPaginationProps) {
+  const firstRow = totalRows === 0 ? 0 : (page - 1) * pageSize + 1;
+  const lastRow = Math.min(page * pageSize, totalRows);
+
   const commitPageInput = (input: HTMLInputElement) => {
     const nextPage = Number.parseInt(input.value, 10);
     if (Number.isFinite(nextPage) && nextPage >= 1 && nextPage <= totalPages) {
@@ -40,23 +43,30 @@ export function SupplierTypeGroupPagination({
 
   return (
     <div className="border-border bg-section-surface text-muted-foreground flex flex-col gap-3 border-t px-3 py-3 text-xs font-medium sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
-        <Select value={String(pageSize)} onValueChange={(value) => onPageSizeChange(Number(value))}>
-          <SelectTrigger className="bg-card h-8 w-18" aria-label="Records per page">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SUPPLIER_TYPE_GROUP_PAGE_SIZES.map((size) => (
-              <SelectItem key={size} value={String(size)}>
-                {size}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <span>records ({totalRows.toLocaleString()})</span>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2">
+          <span>Rows per page</span>
+          <Select
+            value={String(pageSize)}
+            onValueChange={(value) => onPageSizeChange(Number(value))}
+          >
+            <SelectTrigger className="bg-card h-8 w-18" aria-label="Records per page">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SUPPLIER_TYPE_GROUP_PAGE_SIZES.map((size) => (
+                <SelectItem key={size} value={String(size)}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <span>
+          Showing {firstRow} to {lastRow} of {totalRows.toLocaleString()} entries
+        </span>
       </div>
       <nav className="flex items-center gap-1" aria-label="Table pagination">
-        <span>Page</span>
         <Button
           type="button"
           variant="outline"

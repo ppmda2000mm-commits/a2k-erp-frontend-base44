@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Save, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Save, SearchX, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
@@ -65,12 +65,14 @@ function SortableHead({
 
 function InlineInput({
   label,
+  placeholder,
   value,
   onChange,
   onCommit,
   className,
 }: {
   label: string;
+  placeholder?: string;
   value: string;
   onChange: (value: string) => void;
   onCommit: () => void;
@@ -80,6 +82,7 @@ function InlineInput({
     <Input
       type="text"
       value={value}
+      placeholder={placeholder}
       onChange={(event) => onChange(event.target.value)}
       onKeyDown={(event) => {
         if (event.key !== "Enter") return;
@@ -116,7 +119,9 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                   onSort={state.toggleSort}
                   className="min-w-[240px]"
                 />
-                <th className={cn(TABLE_HEAD_CLASS, "w-[120px] text-right")}>Action</th>
+                <th className={cn(TABLE_HEAD_CLASS, "w-[120px] min-w-[120px] text-center")}>
+                  Action
+                </th>
               </tr>
             </thead>
             <tbody className="divide-border divide-y">
@@ -143,7 +148,7 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                         />
                       </td>
                       <td className="px-3 py-2 align-middle">
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"
                             size="icon"
@@ -184,7 +189,7 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                       </span>
                     </td>
                     <td className="h-11 px-3 align-middle">
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="flex items-center justify-center gap-1">
                         <Button
                           type="button"
                           size="icon"
@@ -214,9 +219,19 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                 <tr className="hover:bg-transparent">
                   <td
                     colSpan={3}
-                    className="text-muted-foreground px-4 py-10 text-center text-xs whitespace-normal"
+                    className="text-muted-foreground px-4 py-14 text-center text-xs whitespace-normal"
                   >
-                    No supplier type groups found. Add a supplier type group using the row below.
+                    <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
+                      <span className="border-border bg-muted grid size-10 place-items-center rounded-full border">
+                        <SearchX className="text-muted-foreground size-5" aria-hidden="true" />
+                      </span>
+                      <p className="text-foreground text-sm font-semibold">
+                        No supplier type groups found
+                      </p>
+                      <p className="text-muted-foreground text-xs">
+                        Add a supplier type group using the row below.
+                      </p>
+                    </div>
                   </td>
                 </tr>
               ) : null}
@@ -226,6 +241,7 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                 <td className="px-3 py-2 align-middle">
                   <InlineInput
                     label="New Group"
+                    placeholder="Code/"
                     value={state.draft.group}
                     onChange={(value) => state.changeDraft("group", value)}
                     onCommit={state.addRow}
@@ -235,6 +251,7 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                 <td className="px-3 py-2 align-middle">
                   <InlineInput
                     label="New Description"
+                    placeholder="Description/"
                     value={state.draft.description}
                     onChange={(value) => state.changeDraft("description", value)}
                     onCommit={state.addRow}
@@ -242,7 +259,7 @@ export function SupplierTypeGroupTable({ state }: { state: SupplierTypeGroupStat
                   />
                 </td>
                 <td className="px-3 py-2 align-middle">
-                  <div className="flex items-center justify-end">
+                  <div className="flex items-center justify-center">
                     <Button
                       type="button"
                       size="icon"

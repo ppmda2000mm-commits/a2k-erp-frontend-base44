@@ -1,4 +1,4 @@
-import { Rocket } from "lucide-react";
+import { Star } from "lucide-react";
 
 import { useAppMessage } from "@/app/use-app-message";
 import { Button } from "@/components/ui/button";
@@ -14,23 +14,15 @@ export function SupplierTypeGroupHeader() {
       title="Supplier Type Group"
       breadcrumb={[SUPPLIER_MANAGEMENT_BREADCRUMB, { label: "Supplier Type Group" }]}
       actions={
-        <span className="relative inline-flex">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => message.info(hostOnlyNotice("Add To Shortcut"))}
-          >
-            <Rocket />
-            Add To Shortcut
-          </Button>
-          <span
-            className="bg-primary text-primary-foreground ring-header-surface pointer-events-none absolute -top-1.5 -right-1.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] leading-none font-semibold ring-2"
-            aria-label="0 shortcuts"
-          >
-            0
-          </span>
-        </span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => message.info(hostOnlyNotice("Add To Shortcut"))}
+        >
+          <Star />
+          Add To Shortcut
+        </Button>
       }
     />
   );
