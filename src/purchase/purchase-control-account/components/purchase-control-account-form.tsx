@@ -89,6 +89,7 @@ export function PurchaseControlAccountForm() {
       <div className="mt-3 flex justify-end">
         <Button type="submit" size="sm" aria-label="Save">
           <Save />
+          Save
         </Button>
       </div>
     </form>

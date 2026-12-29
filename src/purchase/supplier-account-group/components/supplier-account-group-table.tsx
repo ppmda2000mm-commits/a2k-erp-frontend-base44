@@ -121,7 +121,7 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
               <tr>
                 <th
                   rowSpan={2}
-                  className={cn(TABLE_HEAD_CLASS, "w-[110px] min-w-[110px] text-center")}
+                  className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}
                 >
                   Action
                 </th>
@@ -172,13 +172,13 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"
-                            size="icon"
-                            className="size-7"
+                            size="sm"
                             onClick={state.saveEdit}
                             aria-label={`Save ${row.group}`}
                             title="Save"
                           >
                             <Save className="size-3.5" />
+                            Save
                           </Button>
                           <Button
                             type="button"
@@ -326,13 +326,13 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
                   <div className="flex items-center justify-center">
                     <Button
                       type="button"
-                      size="icon"
-                      className="size-7"
+                      size="sm"
                       onClick={state.addRow}
                       aria-label="Save new supplier account group"
                       title="Save"
                     >
                       <Save className="size-3.5" />
+                      Save
                     </Button>
                   </div>
                 </td>

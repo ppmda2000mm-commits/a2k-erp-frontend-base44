@@ -1,5 +1,6 @@
 import { DELIVERY_MODE_ROUTES } from "@/purchase/delivery-mode/routes";
 import { ITEM_ACCOUNT_GROUP_ROUTES } from "@/purchase/item-account-group/routes";
+import { PRODUCT_GROUP_ROUTES } from "@/purchase/product-group/routes";
 import { PURCHASE_CONTROL_ACCOUNT_ROUTES } from "@/purchase/purchase-control-account/routes";
 import { SUPPLIER_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-account-group/routes";
 import { SUPPLIER_PRODUCT_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-product-account-group/routes";
@@ -59,7 +60,7 @@ export const APP_NAVIGATION_SECTIONS: AppNavigationSection[] = [
         to: ITEM_ACCOUNT_GROUP_ROUTES.listing,
       },
       { id: "delivery-mode", label: "Delivery Mode", to: DELIVERY_MODE_ROUTES.listing },
-      { id: "product-group", label: "Product Group" },
+      { id: "product-group", label: "Product Group", to: PRODUCT_GROUP_ROUTES.listing },
       { id: "supplier-category", label: "Supplier Category" },
       { id: "supplier-data-import", label: "Supplier Data Import" },
     ],

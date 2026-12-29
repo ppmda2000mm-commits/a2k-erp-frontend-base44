@@ -103,12 +103,12 @@ function InlineInput({
 export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
   return (
     <>
-      <div className="border-primary bg-card shadow-panel overflow-hidden rounded-[6px] border">
+      <div className="border-border bg-card shadow-panel overflow-hidden rounded-[6px] border">
         <div className={SCROLL_CONTAINER_CLASS}>
           <table className="w-full min-w-[620px] border-collapse text-sm">
             <thead className="border-border bg-table-header sticky top-0 z-10 border-b">
               <tr>
-                <th className={cn(TABLE_HEAD_CLASS, "w-[96px] min-w-[96px] text-center")}>
+                <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>
                   Action
                 </th>
                 <SortableHead
@@ -131,18 +131,18 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
               {state.rows.map((row) => {
                 if (row.id === state.editingId) {
                   return (
-                    <tr key={row.id} className="bg-section-surface transition-colors">
+                    <tr key={row.id} className="bg-muted/30">
                       <td className="h-11 px-3 align-middle">
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"
-                            size="icon"
-                            className="size-7"
+                            size="sm"
                             onClick={state.saveEdit}
                             aria-label={`Save changes to ${row.mode}`}
                             title="Save"
                           >
                             <Save className="size-3.5" />
+                            Save
                           </Button>
                           <Button
                             type="button"
@@ -259,13 +259,13 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
                   <div className="flex items-center justify-center">
                     <Button
                       type="button"
-                      size="icon"
-                      className="size-7"
+                      size="sm"
                       onClick={state.addRow}
                       aria-label="Save new delivery mode"
                       title="Save"
                     >
                       <Save className="size-3.5" />
+                      Save
                     </Button>
                   </div>
                 </td>
