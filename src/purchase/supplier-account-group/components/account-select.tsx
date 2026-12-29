@@ -1,7 +1,6 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 
-import { cn } from "@/components/ui/utils";
 import {
   Select,
   SelectContent,
@@ -55,7 +54,7 @@ export function AccountSelect({
       <SelectTrigger
         id={id}
         aria-label={ariaLabel}
-        className={cn("rounded-[6px]", triggerClassName)}
+        className={triggerClassName}
       >
         <SelectValue placeholder={placeholder}>
           {value ? <span className={ACCOUNT_CODE_BADGE_CLASS}>{value}</span> : null}

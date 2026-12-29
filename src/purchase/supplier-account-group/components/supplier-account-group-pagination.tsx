@@ -43,33 +43,30 @@ export function SupplierAccountGroupPagination({
 
   return (
     <div className="border-border bg-section-surface text-muted-foreground flex flex-col gap-3 border-t px-3 py-3 text-xs font-medium sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
-        <Select
-          value={String(pageSize)}
-          onValueChange={(value) => onPageSizeChange(Number(value))}
-        >
-          <SelectTrigger className="bg-card h-8 w-18 rounded-[6px]" aria-label="Records per page">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SUPPLIER_ACCOUNT_GROUP_PAGE_SIZES.map((size) => (
-              <SelectItem key={size} value={String(size)}>
-                {size}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <span>records</span>
-        <span aria-hidden="true">·</span>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2">
+          <span>Rows per page</span>
+          <Select
+            value={String(pageSize)}
+            onValueChange={(value) => onPageSizeChange(Number(value))}
+          >
+            <SelectTrigger className="bg-card h-8 w-18" aria-label="Records per page">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SUPPLIER_ACCOUNT_GROUP_PAGE_SIZES.map((size) => (
+                <SelectItem key={size} value={String(size)}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <span>
-          Showing {firstRow}–{lastRow} of {totalRows}
-        </span>
-        <span className="border-border bg-muted/60 text-muted-foreground rounded-[3px] border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
-          Sample data
+          Showing {firstRow} to {lastRow} of {totalRows} entries
         </span>
       </div>
-      <nav className="flex items-center gap-1.5" aria-label="Table pagination">
-        <span>Page</span>
+      <nav className="flex items-center gap-1" aria-label="Table pagination">
         <Button
           type="button"
           variant="outline"
@@ -94,7 +91,7 @@ export function SupplierAccountGroupPagination({
             event.currentTarget.blur();
           }}
           aria-label="Page number"
-          className="h-8 w-12 rounded-[6px] px-2 text-center tabular-nums"
+          className="h-8 w-12 px-2 text-center tabular-nums"
         />
         <Button
           type="button"

@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
-import { AccountSelect } from "@/purchase/supplier-account-group/components/account-select";
+import {
+  ACCOUNT_CODE_BADGE_CLASS,
+  AccountSelect,
+} from "@/purchase/supplier-account-group/components/account-select";
 import { SupplierAccountGroupPagination } from "@/purchase/supplier-account-group/components/supplier-account-group-pagination";
 import type { SupplierAccountGroupState } from "@/purchase/supplier-account-group/hooks/use-supplier-account-group";
 import type {
@@ -13,7 +16,7 @@ import type {
 } from "@/purchase/supplier-account-group/types/supplier-account-group.types";
 
 const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
+  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase";
 
 const DELETE_BUTTON_CLASS =
   "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
@@ -102,7 +105,7 @@ function InlineInput({
       }}
       aria-label={label}
       autoComplete="off"
-      className={cn("h-9 rounded-[6px] px-2", className)}
+      className={cn("h-8 px-2", className)}
     />
   );
 }
@@ -225,7 +228,7 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
 
                 return (
                   <tr key={row.id} className="hover:bg-table-row-hover transition-colors">
-                    <td className="px-3 py-2.5 align-middle">
+                    <td className="h-11 px-3 align-middle">
                       <div className="flex items-center justify-center gap-1">
                         <Button
                           type="button"
@@ -249,12 +252,12 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
                         </Button>
                       </div>
                     </td>
-                    <td className="text-primary px-3 py-2.5 align-middle text-[13px] font-semibold">
+                    <td className="text-primary h-11 px-3 align-middle text-[13px] font-semibold">
                       <span className="block max-w-[150px] truncate" title={row.group}>
                         {row.group}
                       </span>
                     </td>
-                    <td className="text-foreground px-3 py-2.5 align-middle text-[13px]">
+                    <td className="text-foreground h-11 px-3 align-middle text-[13px]">
                       <span className="block max-w-[260px] truncate" title={row.description}>
                         {row.description}
                       </span>
@@ -263,16 +266,20 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
                       <td
                         key={field.key}
                         className={cn(
-                          "text-foreground px-3 py-2.5 align-middle text-[13px] tabular-nums",
+                          "text-foreground h-11 px-3 align-middle text-[13px] tabular-nums",
                           field.className,
                         )}
                       >
-                        <span
-                          className="block max-w-[160px] truncate"
-                          title={row[field.key] || undefined}
-                        >
-                          {row[field.key]}
-                        </span>
+                        {row[field.key] ? (
+                          <span
+                            className={cn(ACCOUNT_CODE_BADGE_CLASS, "max-w-[160px] truncate")}
+                            title={row[field.key]}
+                          >
+                            {row[field.key]}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -320,12 +327,12 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
                     <Button
                       type="button"
                       size="icon"
-                      className="size-8"
+                      className="size-7"
                       onClick={state.addRow}
                       aria-label="Save new supplier account group"
                       title="Save"
                     >
-                      <Save className="size-4" />
+                      <Save className="size-3.5" />
                     </Button>
                   </div>
                 </td>

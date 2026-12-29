@@ -10,7 +10,11 @@ export function SupplierAccountGroupPage() {
   return (
     <Theme3Page>
       <SupplierAccountGroupHeader />
-      <SupplierAccountGroupFilters value={state.filterText} onChange={state.setFilterText} />
+      <SupplierAccountGroupFilters
+        value={state.filterText}
+        onChange={state.setFilterText}
+        onReset={() => state.setFilterText("")}
+      />
       <SupplierAccountGroupTable state={state} />
     </Theme3Page>
   );
