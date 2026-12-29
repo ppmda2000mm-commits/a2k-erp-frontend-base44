@@ -30,7 +30,7 @@ const DELETE_BUTTON_CLASS =
   "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
 
 const SCROLL_CONTAINER_CLASS =
-  "max-h-[560px] overflow-auto [scrollbar-color:#64748b_#e6edf4] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/80 [&::-webkit-scrollbar-track]:bg-slate-200";
+  "max-h-[520px] overflow-auto [scrollbar-color:#64748b_#e6edf4] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-0 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/80 [&::-webkit-scrollbar-track]:bg-slate-200";
 
 type SortDirection = "asc" | "desc";
 
@@ -393,10 +393,6 @@ export function ProductGroupTable({ state }: { state: ProductGroupState }) {
             {state.draftError ?? state.editError}
           </p>
         ) : null}
-        <p className="text-muted-foreground border-border bg-card border-t px-3 py-2 text-[11px]">
-          Changes are local to this screen. Records after the eight original entries are
-          illustrative demo data.
-        </p>
         <ProductGroupPagination
           page={state.page}
           pageSize={state.pageSize}

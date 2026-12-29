@@ -78,9 +78,9 @@ export function ProductGroupHorizontalScroll({
       >
         <ChevronLeft className="size-3.5" aria-hidden="true" />
       </button>
-      <div className="bg-border relative h-3 min-w-0 flex-1 rounded-full" aria-hidden="true">
+      <div className="relative h-3 min-w-0 flex-1 rounded-full bg-slate-200" aria-hidden="true">
         <div
-          className="bg-slate-600 absolute top-0 h-full rounded-full transition-[left] duration-150"
+          className="absolute top-0 h-full rounded-full bg-slate-500/80 transition-[left] duration-150"
           style={{ width: `${thumbWidth}%`, left: `${thumbLeft}%` }}
         />
       </div>
