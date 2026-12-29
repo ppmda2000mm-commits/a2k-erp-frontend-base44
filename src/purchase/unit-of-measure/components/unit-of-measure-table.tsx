@@ -341,12 +341,13 @@ export function UnitOfMeasureTable({ state }: { state: UnitOfMeasureState }) {
                   <div className="flex items-center justify-center">
                     <Button
                       type="button"
-                      size="sm"
+                      size="icon"
+                      className="size-7"
                       onClick={state.addRow}
                       aria-label="Save new unit of measure"
+                      title="Save"
                     >
                       <Save className="size-3.5" />
-                      Save
                     </Button>
                   </div>
                 </td>
