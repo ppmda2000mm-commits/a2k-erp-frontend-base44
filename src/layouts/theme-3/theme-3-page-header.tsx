@@ -1,7 +1,8 @@
-import { ChevronRight, List, Settings, Star } from "lucide-react";
+import { ChevronRight, List, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
+import { AddToShortcutButton } from "@/components/common/add-to-shortcut-button";
 import { Button } from "@/components/ui/button";
 import { useTheme3Sidebar } from "@/layouts/theme-3/theme-3-sidebar-context";
 import { toggleMvcSidebar } from "@/utils/mvc-bridge";
@@ -76,10 +77,7 @@ export function Theme3PageHeader({
         <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
           {actions ?? (
             <>
-              <Button variant="outline" size="sm">
-                <Star />
-                Add To Shortcut
-              </Button>
+              <AddToShortcutButton />
               <Button variant="outline" size="sm">
                 <Settings />
                 Settings
