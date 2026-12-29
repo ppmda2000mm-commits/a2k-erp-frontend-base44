@@ -4,8 +4,10 @@ import { Theme3AppShell } from "@/layouts/theme-3/theme-3-app-shell";
 import { SupplierAccountGroupPage } from "@/pages/supplier/supplier-account-group-page";
 import { SupplierMaintenancePage } from "@/pages/supplier/supplier-maintenance-page";
 import { SupplierMaintenanceDetailPage } from "@/pages/supplier/supplier-maintenance-detail-page";
+import { SupplierProductAccountGroupPage } from "@/pages/supplier/supplier-product-account-group-page";
 import { SupplierTypeGroupPage } from "@/pages/supplier/supplier-type-group-page";
 import { SUPPLIER_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-account-group/routes";
+import { SUPPLIER_PRODUCT_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-product-account-group/routes";
 import { SUPPLIER_ROUTES } from "@/purchase/supplier-maintenance/routes";
 import { SUPPLIER_TYPE_GROUP_ROUTES } from "@/purchase/supplier-type-group/routes";
 
@@ -20,6 +22,10 @@ export const router = createHashRouter([
       {
         path: SUPPLIER_ACCOUNT_GROUP_ROUTES.listing,
         element: <SupplierAccountGroupPage />,
+      },
+      {
+        path: SUPPLIER_PRODUCT_ACCOUNT_GROUP_ROUTES.listing,
+        element: <SupplierProductAccountGroupPage />,
       },
       {
         path: SUPPLIER_TYPE_GROUP_ROUTES.listing,
