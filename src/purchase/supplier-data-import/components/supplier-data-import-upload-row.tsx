@@ -12,10 +12,10 @@ export function SupplierDataImportUploadRow({ state }: { state: SupplierDataImpo
   const fileInput = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="border-border flex flex-wrap items-end gap-x-6 gap-y-3 border-b px-4 py-3">
-      <div className="text-label flex flex-col gap-1.5 pb-2 text-xs font-semibold">
-        <span>Import Method</span>
-        <span>External Data Path</span>
+    <div className="border-border flex flex-wrap items-start gap-x-6 gap-y-3 border-b px-4 py-3">
+      <div className="text-label flex flex-col text-xs font-semibold">
+        <span className="flex h-4 items-center">Import Method</span>
+        <span className="mt-1.5 flex h-9 items-center">External Data Path</span>
       </div>
 
       <div className="min-w-0">
@@ -40,13 +40,16 @@ export function SupplierDataImportUploadRow({ state }: { state: SupplierDataImpo
         </div>
       </div>
 
-      <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Button type="button" onClick={state.upload}>
-          Upload
-        </Button>
-        <button type="button" className={LINK_BUTTON_CLASS} onClick={state.downloadTemplate}>
-          Download Template
-        </button>
+      <div className="ml-auto">
+        <div className="mb-1.5 h-4" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Button type="button" onClick={state.upload}>
+            Upload
+          </Button>
+          <button type="button" className={LINK_BUTTON_CLASS} onClick={state.downloadTemplate}>
+            Download Template
+          </button>
+        </div>
       </div>
     </div>
   );
