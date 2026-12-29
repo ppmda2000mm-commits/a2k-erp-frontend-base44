@@ -117,7 +117,7 @@ export function ProductGroupTable({ state }: { state: ProductGroupState }) {
 
   return (
     <>
-      <div className="border-primary bg-card shadow-panel overflow-hidden rounded-[6px] border">
+      <div className="border-border bg-card shadow-panel overflow-hidden rounded-[6px] border">
         <div ref={scrollContainerRef} className={SCROLL_CONTAINER_CLASS}>
           <table className="w-full min-w-[920px] border-collapse text-sm">
             <thead className="border-border bg-table-header sticky top-0 z-10 border-b">
@@ -159,7 +159,7 @@ export function ProductGroupTable({ state }: { state: ProductGroupState }) {
               {state.rows.map((row) => {
                 if (row.id === state.editingId) {
                   return (
-                    <tr key={row.id} className="bg-section-surface transition-colors">
+                    <tr key={row.id} className="bg-muted/30">
                       <td className="h-11 px-3 align-middle">
                         <div className="flex items-center justify-center gap-1">
                           <Button
@@ -321,14 +321,13 @@ export function ProductGroupTable({ state }: { state: ProductGroupState }) {
                   <div className="flex items-center justify-center">
                     <Button
                       type="button"
-                      size="sm"
-                      className="h-8 px-2.5"
+                      size="icon"
+                      className="size-7"
                       onClick={state.addRow}
                       aria-label="Save new product group"
                       title="Save"
                     >
                       <Save className="size-3.5" />
-                      Save
                     </Button>
                   </div>
                 </td>

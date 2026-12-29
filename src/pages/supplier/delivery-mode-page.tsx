@@ -10,7 +10,11 @@ export function DeliveryModePage() {
   return (
     <Theme3Page>
       <DeliveryModeHeader />
-      <DeliveryModeFilters value={state.filterText} onChange={state.setFilterText} />
+      <DeliveryModeFilters
+        value={state.filterText}
+        onChange={state.setFilterText}
+        onReset={() => state.setFilterText("")}
+      />
       <DeliveryModeTable state={state} />
     </Theme3Page>
   );

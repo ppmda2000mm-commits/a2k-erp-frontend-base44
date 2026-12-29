@@ -103,12 +103,12 @@ function InlineInput({
 export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
   return (
     <>
-      <div className="border-primary bg-card shadow-panel overflow-hidden rounded-[6px] border">
+      <div className="border-border bg-card shadow-panel overflow-hidden rounded-[6px] border">
         <div className={SCROLL_CONTAINER_CLASS}>
           <table className="w-full min-w-[620px] border-collapse text-sm">
             <thead className="border-border bg-table-header sticky top-0 z-10 border-b">
               <tr>
-                <th className={cn(TABLE_HEAD_CLASS, "w-[96px] min-w-[96px] text-center")}>
+                <th className={cn(TABLE_HEAD_CLASS, "w-[110px] min-w-[110px] text-center")}>
                   Action
                 </th>
                 <SortableHead
@@ -131,7 +131,7 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
               {state.rows.map((row) => {
                 if (row.id === state.editingId) {
                   return (
-                    <tr key={row.id} className="bg-section-surface transition-colors">
+                    <tr key={row.id} className="bg-muted/30">
                       <td className="h-11 px-3 align-middle">
                         <div className="flex items-center justify-center gap-1">
                           <Button

@@ -10,7 +10,11 @@ export function ProductGroupPage() {
   return (
     <Theme3Page>
       <ProductGroupHeader />
-      <ProductGroupFilters value={state.filterText} onChange={state.setFilterText} />
+      <ProductGroupFilters
+        value={state.filterText}
+        onChange={state.setFilterText}
+        onReset={() => state.setFilterText("")}
+      />
       <ProductGroupTable state={state} />
     </Theme3Page>
   );
