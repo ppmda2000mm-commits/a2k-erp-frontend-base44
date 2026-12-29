@@ -1,6 +1,7 @@
 import { createHashRouter, Navigate } from "react-router-dom";
 
 import { Theme3AppShell } from "@/layouts/theme-3/theme-3-app-shell";
+import { DeliveryModePage } from "@/pages/supplier/delivery-mode-page";
 import { ItemAccountGroupPage } from "@/pages/supplier/item-account-group-page";
 import { PurchaseControlAccountPage } from "@/pages/supplier/purchase-control-account-page";
 import { SupplierAccountGroupPage } from "@/pages/supplier/supplier-account-group-page";
@@ -10,6 +11,7 @@ import { SupplierProductAccountGroupPage } from "@/pages/supplier/supplier-produ
 import { SupplierTypeGroupPage } from "@/pages/supplier/supplier-type-group-page";
 import { UnitOfMeasurePage } from "@/pages/supplier/unit-of-measure-page";
 import { SUPPLIER_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-account-group/routes";
+import { DELIVERY_MODE_ROUTES } from "@/purchase/delivery-mode/routes";
 import { ITEM_ACCOUNT_GROUP_ROUTES } from "@/purchase/item-account-group/routes";
 import { PURCHASE_CONTROL_ACCOUNT_ROUTES } from "@/purchase/purchase-control-account/routes";
 import { SUPPLIER_PRODUCT_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-product-account-group/routes";
@@ -48,6 +50,10 @@ export const router = createHashRouter([
       {
         path: ITEM_ACCOUNT_GROUP_ROUTES.listing,
         element: <ItemAccountGroupPage />,
+      },
+      {
+        path: DELIVERY_MODE_ROUTES.listing,
+        element: <DeliveryModePage />,
       },
       { path: "*", element: <Navigate to={SUPPLIER_ROUTES.listing} replace /> },
     ],
