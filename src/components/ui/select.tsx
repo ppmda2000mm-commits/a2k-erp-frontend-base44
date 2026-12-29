@@ -11,7 +11,6 @@ import {
   useState,
   type ComponentProps,
   type KeyboardEvent,
-  type RefObject,
 } from "react";
 
 import { cn } from "@/components/ui/utils";
@@ -19,7 +18,7 @@ import { formatOptionLabel } from "./option-label";
 
 type SearchOption = { id: string; text: string; disabled?: boolean };
 const SelectSearchContext = createContext<{
-  trigger: RefObject<HTMLButtonElement | null>;
+  registerTrigger: (node: HTMLButtonElement | null) => void;
   options: Map<string, SearchOption>;
   typeahead: (event: KeyboardEvent<HTMLElement>, menu: boolean) => void;
 } | null>(null);
@@ -34,6 +33,9 @@ function Select({
   ...props
 }: ComponentProps<typeof SelectPrimitive.Root>) {
   const trigger = useRef<HTMLButtonElement>(null);
+  const registerTrigger = useCallback((node: HTMLButtonElement | null) => {
+    trigger.current = node;
+  }, []);
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
   const changeOpen = (next: boolean) => {
     setInternalOpen(next);
@@ -49,13 +51,15 @@ function Select({
     onValueChange?.(next);
   };
   const typeahead = (event: KeyboardEvent<HTMLElement>, menu: boolean) => {
+    const target = event.target as HTMLElement | null;
     if (
       event.defaultPrevented ||
       event.ctrlKey ||
       event.altKey ||
       event.metaKey ||
       event.nativeEvent.isComposing ||
-      event.key.length !== 1
+      event.key.length !== 1 ||
+      target?.closest("input, textarea, [contenteditable='true']")
     )
       return;
     const now = Date.now();
@@ -88,7 +92,7 @@ function Select({
     } else if (match.id !== selectedValue) changeValue(match.id);
   };
   return (
-    <SelectSearchContext.Provider value={{ trigger, options: options, typeahead }}>
+    <SelectSearchContext.Provider value={{ registerTrigger, options: options, typeahead }}>
       <SelectPrimitive.Root
         {...props}
         open={open ?? internalOpen}
@@ -112,14 +116,14 @@ function SelectTrigger({
   ...props
 }: ComponentProps<typeof SelectPrimitive.Trigger>) {
   const search = useContext(SelectSearchContext);
-  const triggerRef = search?.trigger;
+  const registerTrigger = search?.registerTrigger;
   const setTrigger = useCallback(
     (node: HTMLButtonElement | null) => {
-      if (triggerRef) triggerRef.current = node;
+      registerTrigger?.(node);
       if (typeof forwardedRef === "function") return forwardedRef(node);
       if (forwardedRef) forwardedRef.current = node;
     },
-    [triggerRef, forwardedRef],
+    [registerTrigger, forwardedRef],
   );
   return (
     <SelectPrimitive.Trigger

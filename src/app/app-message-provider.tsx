@@ -1,11 +1,11 @@
 import { App as AntApp, ConfigProvider } from "antd";
 import { useRef, type ReactNode } from "react";
-import { useProductModalViewport } from "@/features/sales/sales-operation/customer-sales/product-maintenance/hooks/use-product-modal-viewport";
+import { useModalViewport } from "@/hooks/use-modal-viewport";
 
 // Lives above RouterProvider: a route change never unmounts the message holder.
 export function AppMessageProvider({ children }: { children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
-  const viewport = useProductModalViewport();
+  const viewport = useModalViewport();
   return (
     <ConfigProvider
       theme={{

@@ -1,19 +1,19 @@
 import { createHashRouter, Navigate } from "react-router-dom";
 
-import { CreditInvoiceCreatePage } from "@/features/credit-invoice/pages/credit-invoice-create-page";
-import { CreditInvoicePage } from "@/pages/sales/credit-invoice-page";
-import { CustomerSalesListPage } from "@/pages/sales/customer-sales-order-new-page";
-import { CustomerSalesAddPage } from "@/pages/sales/customer-sales-order-add-page";
+import { Theme3AppShell } from "@/layouts/theme-3/theme-3-app-shell";
 import { SupplierMaintenancePage } from "@/pages/supplier/supplier-maintenance-page";
-import { SupplierMaintenanceCreatePage } from "@/pages/supplier/supplier-maintenance-create-page";
+import { SupplierMaintenanceDetailPage } from "@/pages/supplier/supplier-maintenance-detail-page";
+import { SUPPLIER_ROUTES } from "@/purchase/supplier-maintenance/routes";
 
 export const router = createHashRouter([
-  { path: "/", element: <Navigate to="/sales/credit-invoices" replace /> },
-  { path: "/sales/credit-invoices", element: <CreditInvoicePage /> },
-  { path: "/feature/credit-invoice", element: <CreditInvoicePage /> },
-  { path: "/feature/credit-invoice/create", element: <CreditInvoiceCreatePage /> },
-  { path: "/sales/customer-sales-order-new", element: <CustomerSalesListPage /> },
-  { path: "/sales/customer-sales-order-new/add", element: <CustomerSalesAddPage /> },
-  { path: "/feature/supplier-maintenance", element: <SupplierMaintenancePage /> },
-  { path: "/feature/supplier-maintenance/create", element: <SupplierMaintenanceCreatePage /> },
+  {
+    element: <Theme3AppShell />,
+    children: [
+      { path: "/", element: <Navigate to={SUPPLIER_ROUTES.listing} replace /> },
+      { path: SUPPLIER_ROUTES.listing, element: <SupplierMaintenancePage /> },
+      { path: SUPPLIER_ROUTES.create, element: <SupplierMaintenanceDetailPage /> },
+      { path: SUPPLIER_ROUTES.detail, element: <SupplierMaintenanceDetailPage /> },
+      { path: "*", element: <Navigate to={SUPPLIER_ROUTES.listing} replace /> },
+    ],
+  },
 ]);

@@ -10,7 +10,10 @@ function Tabs({ className, ...props }: ComponentProps<typeof TabsPrimitive.Root>
 function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
   return (
     <TabsPrimitive.List
-      className={cn("border-border bg-card flex w-max min-w-full items-end border-b", className)}
+      className={cn(
+        "border-border bg-muted/70 flex w-max min-w-full items-end gap-0.5 border-b px-1 pt-1",
+        className,
+      )}
       {...props}
     />
   );
@@ -20,7 +23,7 @@ function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitiv
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "theme-3-focus text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-primary h-10 shrink-0 border-b-2 border-transparent px-4 text-xs font-medium whitespace-nowrap transition-colors",
+        "theme-3-focus text-muted-foreground hover:bg-primary/8 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-active-tab data-[state=active]:text-primary data-[state=active]:font-semibold h-10 shrink-0 rounded-t-[5px] border-b-2 border-transparent px-4 text-xs font-medium whitespace-nowrap transition-colors",
         className,
       )}
       {...props}

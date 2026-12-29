@@ -3,14 +3,12 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import { useTheme3Sidebar } from "@/layouts/theme-3/theme-3-sidebar-context";
 import { toggleMvcSidebar } from "@/utils/mvc-bridge";
 
 export type Theme3BreadcrumbItem = { label: string; to?: string };
 
-const defaultBreadcrumb: Theme3BreadcrumbItem[] = [
-  { label: "Sales" },
-  { label: "Credit Invoices" },
-];
+const defaultBreadcrumb: Theme3BreadcrumbItem[] = [{ label: "Supplier Management" }];
 
 type Theme3PageHeaderProps = {
   title: string;
@@ -27,15 +25,20 @@ export function Theme3PageHeader({
   toolbar,
   actions,
 }: Theme3PageHeaderProps) {
+  const sidebar = useTheme3Sidebar();
+  const handleMenuClick = sidebar ? sidebar.toggle : toggleMvcSidebar;
+
   return (
-    <header className="border-border bg-card shadow-panel mb-3 rounded-[6px] border">
-      <div className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+    <header className="border-border shadow-panel mb-3 overflow-hidden rounded-[6px] border">
+      <div className="bg-header-surface flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
             className="theme-3-focus border-primary/15 bg-primary/8 text-primary hover:border-primary/30 hover:bg-primary/12 grid size-9 shrink-0 place-items-center rounded-[5px] border transition-colors"
             aria-label="Toggle navigation menu"
-            onClick={toggleMvcSidebar}
+            aria-expanded={sidebar?.isOpen}
+            aria-controls={sidebar ? "app-navigation-sidebar" : undefined}
+            onClick={handleMenuClick}
           >
             <List className="size-[18px]" aria-hidden="true" />
           </button>
@@ -62,9 +65,12 @@ export function Theme3PageHeader({
                 </span>
               ))}
             </nav>
-            <h1 className="text-foreground truncate text-[22px] leading-tight font-semibold tracking-tight">
-              {title}
-            </h1>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="bg-primary h-6 w-[3px] shrink-0 rounded-full" aria-hidden="true" />
+              <h1 className="text-foreground truncate text-[24px] leading-tight font-bold tracking-tight">
+                {title}
+              </h1>
+            </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">

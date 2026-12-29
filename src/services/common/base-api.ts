@@ -225,7 +225,7 @@ const authenticatedBaseQuery: BaseQueryFn<
  *
  * IMPORTANT:
  * Feature APIs should use api.injectEndpoints().
- * Do not call createApi() again inside features.
+ * Do not call createApi() again inside purchase.
  */
 
 export const api = createApi({
