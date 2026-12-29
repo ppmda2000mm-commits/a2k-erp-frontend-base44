@@ -1,3 +1,4 @@
+import { SUPPLIER_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-account-group/routes";
 import { SUPPLIER_ROUTES } from "@/purchase/supplier-maintenance/routes";
 
 export type AppNavigationItem = {
@@ -21,7 +22,11 @@ export const APP_NAVIGATION_SECTIONS: AppNavigationSection[] = [
     defaultExpanded: true,
     items: [
       { id: "supplier-maintenance", label: "Supplier Maintenance", to: SUPPLIER_ROUTES.listing },
-      { id: "supplier-account-group", label: "Supplier Account Group" },
+      {
+        id: "supplier-account-group",
+        label: "Supplier Account Group",
+        to: SUPPLIER_ACCOUNT_GROUP_ROUTES.listing,
+      },
       { id: "supplier-product-account-group", label: "Supplier/Product Account Group" },
       { id: "supplier-type-group", label: "Supplier Type Group" },
       { id: "purchase-control-account", label: "Purchase Control Account" },
