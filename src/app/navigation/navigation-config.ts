@@ -3,6 +3,7 @@ import { SUPPLIER_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-account-group
 import { SUPPLIER_PRODUCT_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-product-account-group/routes";
 import { SUPPLIER_ROUTES } from "@/purchase/supplier-maintenance/routes";
 import { SUPPLIER_TYPE_GROUP_ROUTES } from "@/purchase/supplier-type-group/routes";
+import { UNIT_OF_MEASURE_ROUTES } from "@/purchase/unit-of-measure/routes";
 
 export type AppNavigationItem = {
   id: string;
@@ -45,7 +46,11 @@ export const APP_NAVIGATION_SECTIONS: AppNavigationSection[] = [
         label: "Purchase Control Account",
         to: PURCHASE_CONTROL_ACCOUNT_ROUTES.listing,
       },
-      { id: "unit-of-measure", label: "Unit Of Measure" },
+      {
+        id: "unit-of-measure",
+        label: "Unit Of Measure",
+        to: UNIT_OF_MEASURE_ROUTES.listing,
+      },
       { id: "item-account-group", label: "Item Account Group" },
       { id: "delivery-mode", label: "Delivery Mode" },
       { id: "product-group", label: "Product Group" },

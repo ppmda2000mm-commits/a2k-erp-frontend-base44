@@ -7,11 +7,13 @@ import { SupplierMaintenancePage } from "@/pages/supplier/supplier-maintenance-p
 import { SupplierMaintenanceDetailPage } from "@/pages/supplier/supplier-maintenance-detail-page";
 import { SupplierProductAccountGroupPage } from "@/pages/supplier/supplier-product-account-group-page";
 import { SupplierTypeGroupPage } from "@/pages/supplier/supplier-type-group-page";
+import { UnitOfMeasurePage } from "@/pages/supplier/unit-of-measure-page";
 import { SUPPLIER_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-account-group/routes";
 import { PURCHASE_CONTROL_ACCOUNT_ROUTES } from "@/purchase/purchase-control-account/routes";
 import { SUPPLIER_PRODUCT_ACCOUNT_GROUP_ROUTES } from "@/purchase/supplier-product-account-group/routes";
 import { SUPPLIER_ROUTES } from "@/purchase/supplier-maintenance/routes";
 import { SUPPLIER_TYPE_GROUP_ROUTES } from "@/purchase/supplier-type-group/routes";
+import { UNIT_OF_MEASURE_ROUTES } from "@/purchase/unit-of-measure/routes";
 
 export const router = createHashRouter([
   {
@@ -36,6 +38,10 @@ export const router = createHashRouter([
       {
         path: PURCHASE_CONTROL_ACCOUNT_ROUTES.listing,
         element: <PurchaseControlAccountPage />,
+      },
+      {
+        path: UNIT_OF_MEASURE_ROUTES.listing,
+        element: <UnitOfMeasurePage />,
       },
       { path: "*", element: <Navigate to={SUPPLIER_ROUTES.listing} replace /> },
     ],
