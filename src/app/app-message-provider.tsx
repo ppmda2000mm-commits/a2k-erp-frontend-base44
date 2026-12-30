@@ -10,8 +10,8 @@ export function AppMessageProvider({ children }: { children: ReactNode }) {
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: "#1d4ed8",
-          colorSuccess: "#159669",
+          colorPrimary: "#315a7d",
+          colorSuccess: "#4f806b",
           fontFamily: '"Inter", "Segoe UI", system-ui, sans-serif',
         },
       }}
@@ -41,12 +41,12 @@ export function AppMessageProvider({ children }: { children: ReactNode }) {
               padding: "8px 12px",
               borderRadius: 6,
               background: "var(--card, #fff)",
-              color: "var(--foreground, #263544)",
+              color: "var(--foreground, #243244)",
               fontSize: "var(--global-font-size, 14px)",
             },
             title: {
               fontSize: "var(--global-font-size, 14px)",
-              color: "var(--foreground, #263544)",
+              color: "var(--foreground, #243244)",
               lineHeight: 1.5,
             },
             icon: { fontSize: "calc(var(--global-font-size, 14px) + 2px)" },

@@ -32,7 +32,7 @@ const ALT_LANG_BUTTON_CLASS =
   "border-navy bg-navy text-white hover:border-primary hover:bg-primary h-7 rounded-full px-3 text-[11px] font-semibold";
 
 const SCROLL_CONTAINER_CLASS =
-  "max-h-[520px] overflow-auto [scrollbar-color:#94a3b8_#e8eef6] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/80 [&::-webkit-scrollbar-track]:bg-slate-100";
+  "max-h-[520px] overflow-auto [scrollbar-color:#94a3b8_#e4e8ee] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/80 [&::-webkit-scrollbar-track]:bg-slate-100";
 
 type SortDirection = "asc" | "desc";
 
