@@ -1,106 +1,11 @@
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  Pencil,
-  RotateCcw,
-  Save,
-  SearchX,
-  X,
-} from "lucide-react";
+import { Pencil, RotateCcw, Save, SearchX, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
-import { SupplierCategoryPagination } from "@/purchase/supplier-category/components/supplier-category-pagination";
+import { TablePagination } from "@/components/data-table/table-pagination";
+import { InlineInput, SortableHead, TABLE_HEAD_CLASS } from "@/components/data-table/table-primitives";
 import type { SupplierCategoryState } from "@/purchase/supplier-category/hooks/use-supplier-category";
-import type {
-  SupplierCategorySort,
-  SupplierCategorySortKey,
-} from "@/purchase/supplier-category/types/supplier-category.types";
-
-const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase";
-
-type SortDirection = "asc" | "desc";
-
-function SortIndicator({ direction }: { direction: SortDirection | null }) {
-  if (direction === "asc") {
-    return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  if (direction === "desc") {
-    return <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  return <ArrowUpDown className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />;
-}
-
-function SortableHead({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  className,
-}: {
-  label: string;
-  sortKey: SupplierCategorySortKey;
-  sort: SupplierCategorySort;
-  onSort: (key: SupplierCategorySortKey) => void;
-  className?: string;
-}) {
-  const active = sort.key === sortKey;
-  const direction = active ? sort.direction : null;
-
-  return (
-    <th
-      className={cn(TABLE_HEAD_CLASS, "p-0", className)}
-      aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase"
-        title={`Sort ${label} ${direction === "asc" ? "descending" : "ascending"}`}
-      >
-        {label}
-        <SortIndicator direction={direction} />
-      </button>
-    </th>
-  );
-}
-
-function InlineInput({
-  label,
-  placeholder,
-  value,
-  onChange,
-  onCommit,
-  className,
-}: {
-  label: string;
-  placeholder?: string;
-  value: string;
-  onChange: (value: string) => void;
-  onCommit: () => void;
-  className?: string;
-}) {
-  return (
-    <Input
-      type="text"
-      value={value}
-      placeholder={placeholder}
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        onCommit();
-      }}
-      aria-label={label}
-      autoComplete="off"
-      className={cn("h-8 px-2", className)}
-    />
-  );
-}
 
 /** Supplier Category table with sorting, inline edit, delete and quick-add. */
 export function SupplierCategoryTable({ state }: { state: SupplierCategoryState }) {
@@ -305,7 +210,7 @@ export function SupplierCategoryTable({ state }: { state: SupplierCategoryState 
             {state.draftError ?? state.editError}
           </p>
         ) : null}
-        <SupplierCategoryPagination
+        <TablePagination
           page={state.page}
           pageSize={state.pageSize}
           totalPages={state.totalPages}

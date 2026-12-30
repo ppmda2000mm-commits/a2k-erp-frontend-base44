@@ -1,27 +1,15 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Save, X } from "lucide-react";
+import { Pencil, Save, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { cn } from "@/components/ui/utils";
+import { TablePagination } from "@/components/data-table/table-pagination";
+import { SortableHead, TABLE_HEAD_CLASS } from "@/components/data-table/table-primitives";
 import { CodeSelect } from "@/purchase/supplier-product-account-group/components/code-select";
-import { SupplierProductAccountGroupPagination } from "@/purchase/supplier-product-account-group/components/supplier-product-account-group-pagination";
-import {
-  ACCOUNT_CODE_OPTIONS,
-  PRODUCT_GROUP_OPTIONS,
-  SUPPLIER_GROUP_OPTIONS,
-} from "@/purchase/supplier-product-account-group/data/supplier-product-account-group-mock-data";
+import { ACCOUNT_CODE_OPTIONS, PRODUCT_GROUP_OPTIONS, SUPPLIER_GROUP_OPTIONS } from "@/purchase/supplier-product-account-group/data/supplier-product-account-group-mock-data";
 import type { SupplierProductAccountGroupState } from "@/purchase/supplier-product-account-group/hooks/use-supplier-product-account-group";
-import type {
-  SupplierProductAccountGroupDraft,
-  SupplierProductAccountGroupSort,
-  SupplierProductAccountGroupSortKey,
-} from "@/purchase/supplier-product-account-group/types/supplier-product-account-group.types";
+import type { SupplierProductAccountGroupDraft, SupplierProductAccountGroupSortKey } from "@/purchase/supplier-product-account-group/types/supplier-product-account-group.types";
 import { CODE_BADGE_CLASS } from "@/purchase/supplier-maintenance/components/code-name-select";
-
-const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase";
-
-type SortDirection = "asc" | "desc";
 
 type ColumnConfig = {
   key: SupplierProductAccountGroupSortKey;
@@ -61,50 +49,6 @@ const COLUMNS: ColumnConfig[] = [
     className: "min-w-[200px]",
   },
 ];
-
-function SortIndicator({ direction }: { direction: SortDirection | null }) {
-  if (direction === "asc") {
-    return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  if (direction === "desc") {
-    return <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  return <ArrowUpDown className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />;
-}
-
-function SortableHead({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  className,
-}: {
-  label: string;
-  sortKey: SupplierProductAccountGroupSortKey;
-  sort: SupplierProductAccountGroupSort;
-  onSort: (key: SupplierProductAccountGroupSortKey) => void;
-  className?: string;
-}) {
-  const active = sort.key === sortKey;
-  const direction = active ? sort.direction : null;
-
-  return (
-    <th
-      className={cn(TABLE_HEAD_CLASS, "p-0", className)}
-      aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase"
-        title={`Sort ${label} ${direction === "asc" ? "descending" : "ascending"}`}
-      >
-        {label}
-        <SortIndicator direction={direction} />
-      </button>
-    </th>
-  );
-}
 
 /** Supplier/Product Account Group table with sorting, inline edit, delete and quick-add. */
 export function SupplierProductAccountGroupTable({
@@ -295,7 +239,7 @@ export function SupplierProductAccountGroupTable({
             {state.draftError ?? state.editError}
           </p>
         ) : null}
-        <SupplierProductAccountGroupPagination
+        <TablePagination
           page={state.page}
           pageSize={state.pageSize}
           totalPages={state.totalPages}

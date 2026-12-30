@@ -2,32 +2,30 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { SUPPLIER_CATEGORY_PAGE_SIZES } from "@/purchase/supplier-category/hooks/use-supplier-category";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type SupplierCategoryPaginationProps = {
+const DEFAULT_TABLE_PAGE_SIZES = [10, 25, 50] as const;
+
+type TablePaginationProps = {
   page: number;
   pageSize: number;
   totalPages: number;
   totalRows: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+  pageSizes?: readonly number[];
 };
 
-export function SupplierCategoryPagination({
+/** Pagination footer shared by listing tables: page-size select, page input and prev/next. */
+export function TablePagination({
   page,
   pageSize,
   totalPages,
   totalRows,
   onPageChange,
   onPageSizeChange,
-}: SupplierCategoryPaginationProps) {
+  pageSizes = DEFAULT_TABLE_PAGE_SIZES,
+}: TablePaginationProps) {
   const commitPageInput = (input: HTMLInputElement) => {
     const nextPage = Number.parseInt(input.value, 10);
     if (Number.isFinite(nextPage) && nextPage >= 1 && nextPage <= totalPages) {
@@ -46,7 +44,7 @@ export function SupplierCategoryPagination({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {SUPPLIER_CATEGORY_PAGE_SIZES.map((size) => (
+            {pageSizes.map((size) => (
               <SelectItem key={size} value={String(size)}>
                 {size}
               </SelectItem>

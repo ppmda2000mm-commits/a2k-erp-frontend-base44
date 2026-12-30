@@ -1,14 +1,12 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Check, Pencil, Save, X } from "lucide-react";
+import { Check, Pencil, Save, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
+import { InlineInput, SortIndicator, StaticSortHead, TABLE_HEAD_PADDED_CLASS } from "@/components/data-table/table-primitives";
+import type { SortDirection } from "@/utils/table";
 import type { SupplierDepartmentsState } from "@/purchase/supplier-maintenance/hooks/use-supplier-departments";
-
-const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase";
 
 const TEXT_FIELDS = [
   { key: "department", label: "Department", className: "min-w-[170px]" },
@@ -21,29 +19,6 @@ const TEXT_FIELDS = [
   { key: "address3", label: "Address 3", className: "min-w-[140px]" },
   { key: "address4", label: "Address 4", className: "min-w-[140px]" },
 ] as const;
-
-type SortDirection = "asc" | "desc";
-
-function SortIndicator({ direction }: { direction: SortDirection | null }) {
-  if (direction === "asc") {
-    return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  if (direction === "desc") {
-    return <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  return <ArrowUpDown className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />;
-}
-
-function StaticSortHead({ label, className }: { label: string; className?: string }) {
-  return (
-    <th className={cn(TABLE_HEAD_CLASS, className)}>
-      <span className="inline-flex items-center gap-1">
-        {label}
-        <SortIndicator direction={null} />
-      </span>
-    </th>
-  );
-}
 
 function CellValue({ value, label }: { value: string; label: string }) {
   if (value === "") {
@@ -68,40 +43,6 @@ function DefaultMark({ isDefault }: { isDefault: boolean }) {
     >
       <Check className="size-4" aria-hidden="true" />
     </span>
-  );
-}
-
-function InlineInput({
-  label,
-  value,
-  onChange,
-  onCommit,
-  className,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  onCommit?: () => void;
-  className?: string;
-}) {
-  return (
-    <Input
-      type="text"
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={
-        onCommit
-          ? (event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                onCommit();
-              }
-            }
-          : undefined
-      }
-      aria-label={label}
-      className={cn("h-8 px-2", className)}
-    />
   );
 }
 
@@ -154,7 +95,7 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
           <thead>
             <tr>
               <th
-                className={cn(TABLE_HEAD_CLASS, "min-w-[170px] p-0")}
+                className={cn(TABLE_HEAD_PADDED_CLASS, "min-w-[170px] p-0")}
                 aria-sort={sortDirection === "asc" ? "ascending" : "descending"}
               >
                 <button
@@ -173,7 +114,7 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
                 <StaticSortHead key={field.key} label={field.label} className={field.className} />
               ))}
               <StaticSortHead label="Default Department" className="min-w-[160px] text-center" />
-              <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>
+              <th className={cn(TABLE_HEAD_PADDED_CLASS, "w-[140px] min-w-[140px] text-center")}>
                 Action
               </th>
             </tr>

@@ -91,7 +91,9 @@ function DialogContent({
   const viewport = useModalViewport();
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const latest = useRef({ layer, viewport });
-  latest.current = { layer, viewport };
+  useLayoutEffect(() => {
+    latest.current = { layer, viewport };
+  });
   const drag = useRef<ReturnType<typeof installDialogDrag> | null>(null);
   const contentRef = useCallback(
     (element: HTMLDivElement | null) => {
