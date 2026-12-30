@@ -44,15 +44,15 @@
 .resizable-table .table-column-resize:hover,
 .resizable-table .table-column-resize:focus-visible,
 .resizable-table [data-column-resizing="true"] > .table-column-resize {
-  background: rgb(43 132 99 / 10%);
-  outline: 1px solid #2b8463;
+  background: rgb(29 78 216 / 10%);
+  outline: 1px solid var(--primary, #1d4ed8);
   outline-offset: -1px;
 }
 .resizable-table .table-column-resize:hover::after,
 .resizable-table .table-column-resize:focus-visible::after,
 .resizable-table [data-column-resizing="true"] > .table-column-resize::after {
   width: 2px;
-  background: #2b8463;
+  background: var(--primary, #1d4ed8);
 }
 /* Fixed widths in page styles must not prevent the user's chosen widths. */
 .resizable-table[data-columns-resized] > :is(thead, tbody, tfoot) > tr > :is(th, td) {

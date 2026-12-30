@@ -27,7 +27,7 @@ const DELETE_BUTTON_CLASS =
   "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
 
 const SCROLL_CONTAINER_CLASS =
-  "max-h-[520px] overflow-auto [scrollbar-color:#64748b_#e6edf4] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/80 [&::-webkit-scrollbar-track]:bg-slate-200";
+  "max-h-[520px] overflow-auto [scrollbar-color:#94a3b8_#e8eef6] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/80 [&::-webkit-scrollbar-track]:bg-slate-100";
 
 type SortDirection = "asc" | "desc";
 

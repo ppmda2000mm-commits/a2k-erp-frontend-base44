@@ -139,7 +139,7 @@ function DialogContent({
           "w-[calc(100%-2rem)] max-w-lg",
           "-translate-x-1/2 -translate-y-1/2",
           "overflow-hidden",
-          "rounded-[5px]",
+          "rounded-[6px]",
           "border-border border",
           "bg-card text-card-foreground",
           "shadow-2xl",
@@ -158,7 +158,7 @@ function DialogContent({
             "absolute top-3 right-3",
             "inline-flex size-7",
             "items-center justify-center",
-            "rounded-[4px]",
+            "rounded-[6px]",
             "text-muted-foreground",
             "transition-colors",
             "hover:bg-accent",
@@ -187,7 +187,7 @@ function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimit
   return (
     <DialogPrimitive.Title
       data-dialog-drag-handle=""
-      className={cn("text-foreground text-base font-semibold", className)}
+      className={cn("text-foreground text-base font-semibold tracking-tight", className)}
       {...props}
     />
   );

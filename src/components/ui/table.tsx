@@ -24,7 +24,7 @@ function TableHead({ className, ...props }: ResizableTableHeadProps) {
   return (
     <ResizableTableHead
       className={cn(
-        "text-table-header-text h-10 px-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase",
+        "text-table-header-text h-10 px-3 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase",
         className,
       )}
       {...props}

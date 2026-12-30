@@ -10,8 +10,8 @@ export function AppMessageProvider({ children }: { children: ReactNode }) {
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: "#2b8463",
-          colorSuccess: "#2b8463",
+          colorPrimary: "#1d4ed8",
+          colorSuccess: "#159669",
           fontFamily: '"Inter", "Segoe UI", system-ui, sans-serif',
         },
       }}

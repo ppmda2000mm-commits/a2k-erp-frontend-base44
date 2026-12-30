@@ -1,25 +1,40 @@
 @import "tailwindcss";
 
-/* A2000 ERP Theme 3: centralized application color system. */
+/* A2000 ERP design tokens: centralized application color system. */
 :root {
-  --theme-3-page-background: #f1f4f8;
-  --theme-3-panel-background: #ffffff;
-  --theme-3-primary: #486782;
-  --theme-3-primary-hover: #39546d;
-  --theme-3-border: #d5dde6;
-  --theme-3-text: #223140;
-  --theme-3-muted-text: #5f6f7e;
-  --theme-3-label-text: #34475a;
-  --theme-3-table-header: #e6edf4;
-  --theme-3-table-header-text: #3b4f63;
-  --theme-3-row-hover: #edf3f9;
-  --theme-3-section-header: #e9f1f8;
-  --theme-3-section-surface: #f7fafc;
-  --theme-3-header-surface: #edf3f9;
-  --theme-3-active-tab: #e3edf7;
-  --theme-3-sidebar: #486782;
-  --theme-3-sidebar-hover: rgb(255 255 255 / 0.1);
-  --theme-3-sidebar-active: rgb(31 58 82 / 0.55);
+  /* A2000 brand palette (blue, green, yellow identity). */
+  --a2000-blue: #1d4ed8;
+  --a2000-blue-hover: #1a43bd;
+  --a2000-navy: #172b4d;
+  --a2000-green: #159669;
+  --a2000-yellow: #eabf38;
+  --a2000-page: #f3f6fa;
+  --a2000-surface: #ffffff;
+
+  /* Theme 3 semantic tokens, all derived from the brand palette. */
+  --theme-3-page-background: var(--a2000-page);
+  --theme-3-panel-background: var(--a2000-surface);
+  --theme-3-primary: var(--a2000-blue);
+  --theme-3-primary-hover: var(--a2000-blue-hover);
+  --theme-3-navy: var(--a2000-navy);
+  --theme-3-success: var(--a2000-green);
+  --theme-3-warning: var(--a2000-yellow);
+  --theme-3-danger: #dc2626;
+  --theme-3-border: #dbe2ec;
+  --theme-3-border-strong: #c3cedd;
+  --theme-3-text: #172b4d;
+  --theme-3-muted-text: #5b6b82;
+  --theme-3-label-text: #2f4058;
+  --theme-3-table-header: #f1f5fb;
+  --theme-3-table-header-text: #44556b;
+  --theme-3-row-hover: #f2f6fd;
+  --theme-3-section-header: #f4f7fc;
+  --theme-3-section-surface: #f8fafd;
+  --theme-3-header-surface: var(--a2000-surface);
+  --theme-3-active-tab: #e8efff;
+  --theme-3-sidebar: var(--a2000-navy);
+  --theme-3-sidebar-hover: rgb(255 255 255 / 0.08);
+  --theme-3-sidebar-active: var(--a2000-blue);
 
   /* shadcn semantic color mapping */
   --background: var(--theme-3-page-background);
@@ -38,7 +53,7 @@
   --accent: var(--theme-3-row-hover);
   --accent-foreground: var(--theme-3-text);
   --border: var(--theme-3-border);
-  --input: var(--theme-3-border);
+  --input: var(--theme-3-border-strong);
   --ring: var(--theme-3-primary);
   --table-header: var(--theme-3-table-header);
   --table-row-hover: var(--theme-3-row-hover);
@@ -64,6 +79,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-navy: var(--theme-3-navy);
+  --color-success: var(--theme-3-success);
+  --color-warning: var(--theme-3-warning);
+  --color-danger: var(--theme-3-danger);
   --color-table-header: var(--table-header);
   --color-table-header-text: var(--theme-3-table-header-text);
   --color-table-row-hover: var(--table-row-hover);
@@ -75,7 +94,8 @@
   --color-sidebar: var(--theme-3-sidebar);
   --color-sidebar-hover: var(--theme-3-sidebar-hover);
   --color-sidebar-active: var(--theme-3-sidebar-active);
-  --shadow-panel: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.04);
+  --shadow-panel: 0 1px 2px rgb(23 43 77 / 0.05), 0 6px 18px rgb(23 43 77 / 0.05);
+  --shadow-control: 0 1px 2px rgb(23 43 77 / 0.06);
 }
 
 @layer base {
@@ -92,10 +112,14 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
   }
   button,
-  input {
+  input,
+  select,
+  textarea {
     font: inherit;
   }
 }
