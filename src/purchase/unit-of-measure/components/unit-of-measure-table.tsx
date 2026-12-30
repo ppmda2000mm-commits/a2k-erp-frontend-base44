@@ -1,40 +1,20 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Save, X } from "lucide-react";
+import { Pencil, Save, X } from "lucide-react";
 
 import { useAppMessage } from "@/app/use-app-message";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/components/ui/utils";
+import { TablePagination } from "@/components/data-table/table-pagination";
+import { InlineInput, SortableHead, TABLE_HEAD_CLASS, TABLE_SCROLL_CLASS } from "@/components/data-table/table-primitives";
 import { CODE_BADGE_CLASS } from "@/purchase/supplier-maintenance/components/code-name-select";
 import { hostOnlyNotice } from "@/purchase/supplier-maintenance/host-actions";
-import { UnitOfMeasurePagination } from "@/purchase/unit-of-measure/components/unit-of-measure-pagination";
 import { PEPPOL_CODE_OPTIONS } from "@/purchase/unit-of-measure/data/unit-of-measure-mock-data";
 import type { UnitOfMeasureState } from "@/purchase/unit-of-measure/hooks/use-unit-of-measure";
-import type {
-  UnitOfMeasureSort,
-  UnitOfMeasureSortKey,
-} from "@/purchase/unit-of-measure/types/unit-of-measure.types";
-
-const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase";
-
-const DELETE_BUTTON_CLASS =
-  "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
+import type { UnitOfMeasureSortKey } from "@/purchase/unit-of-measure/types/unit-of-measure.types";
 
 const ALT_LANG_BUTTON_CLASS =
-  "border-slate-600 bg-slate-600 text-white hover:border-slate-700 hover:bg-slate-700 h-7 rounded-full px-3 text-[11px] font-semibold";
-
-const SCROLL_CONTAINER_CLASS =
-  "max-h-[520px] overflow-auto [scrollbar-color:#64748b_#e6edf4] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/80 [&::-webkit-scrollbar-track]:bg-slate-200";
-
-type SortDirection = "asc" | "desc";
+  "border-navy bg-navy text-white hover:border-primary hover:bg-primary h-7 rounded-full px-3 text-[11px] font-semibold";
 
 type ColumnConfig = {
   key: UnitOfMeasureSortKey;
@@ -48,83 +28,6 @@ const COLUMNS: ColumnConfig[] = [
   { key: "remarks", label: "Remarks", className: "min-w-[220px]" },
   { key: "peppolCode", label: "Peppol Code", className: "min-w-[150px]" },
 ];
-
-function SortIndicator({ direction }: { direction: SortDirection | null }) {
-  if (direction === "asc") {
-    return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  if (direction === "desc") {
-    return <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  return <ArrowUpDown className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />;
-}
-
-function SortableHead({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  className,
-}: {
-  label: string;
-  sortKey: UnitOfMeasureSortKey;
-  sort: UnitOfMeasureSort;
-  onSort: (key: UnitOfMeasureSortKey) => void;
-  className?: string;
-}) {
-  const active = sort.key === sortKey;
-  const direction = active ? sort.direction : null;
-
-  return (
-    <th
-      className={cn(TABLE_HEAD_CLASS, "p-0", className)}
-      aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
-        title={`Sort ${label} ${direction === "asc" ? "descending" : "ascending"}`}
-      >
-        {label}
-        <SortIndicator direction={direction} />
-      </button>
-    </th>
-  );
-}
-
-function InlineInput({
-  label,
-  placeholder,
-  value,
-  onChange,
-  onCommit,
-  className,
-}: {
-  label: string;
-  placeholder?: string;
-  value: string;
-  onChange: (value: string) => void;
-  onCommit: () => void;
-  className?: string;
-}) {
-  return (
-    <Input
-      type="text"
-      value={value}
-      placeholder={placeholder}
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        onCommit();
-      }}
-      aria-label={label}
-      autoComplete="off"
-      className={cn("h-8 px-2", className)}
-    />
-  );
-}
 
 function PeppolCodeSelect({
   label,
@@ -165,7 +68,7 @@ export function UnitOfMeasureTable({ state }: { state: UnitOfMeasureState }) {
   return (
     <>
       <div className="border-border bg-card shadow-panel overflow-hidden rounded-[6px] border">
-        <div className={SCROLL_CONTAINER_CLASS}>
+        <div className={TABLE_SCROLL_CLASS}>
           <table className="w-full min-w-[960px] border-collapse text-sm">
             <thead className="border-border bg-table-header sticky top-0 z-10 border-b">
               <tr>
@@ -274,7 +177,8 @@ export function UnitOfMeasureTable({ state }: { state: UnitOfMeasureState }) {
                         <Button
                           type="button"
                           size="icon"
-                          className={cn("size-7", DELETE_BUTTON_CLASS)}
+                          variant="destructive"
+                          className="size-7"
                           onClick={() => state.requestDelete(row.id)}
                           aria-label={`Delete ${row.code}`}
                           title="Delete"
@@ -389,20 +293,20 @@ export function UnitOfMeasureTable({ state }: { state: UnitOfMeasureState }) {
                     className="min-w-[130px]"
                   />
                 </td>
-                <td className="bg-slate-200/70 px-3 py-2 align-middle" />
+                <td className="bg-muted px-3 py-2 align-middle" />
               </tr>
             </tfoot>
           </table>
         </div>
         {state.draftError || state.editError ? (
           <p
-            className="border-border border-t px-4 py-2 text-xs font-medium text-red-600"
+            className="border-border border-t px-4 py-2 text-xs font-medium text-danger"
             role="alert"
           >
             {state.draftError ?? state.editError}
           </p>
         ) : null}
-        <UnitOfMeasurePagination
+        <TablePagination
           page={state.page}
           pageSize={state.pageSize}
           totalPages={state.totalPages}

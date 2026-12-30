@@ -7,7 +7,7 @@ type FieldLabelProps = LabelHTMLAttributes<HTMLLabelElement> & { children: React
 export function FieldLabel({ className, children, ...props }: FieldLabelProps) {
   return (
     <label
-      className={cn("text-label mb-1.5 block text-xs font-semibold", className)}
+      className={cn("text-label mb-1.5 block text-xs leading-4 font-semibold", className)}
       {...props}
     >
       {children}

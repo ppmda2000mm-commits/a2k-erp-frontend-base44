@@ -8,7 +8,9 @@ export function useDismissOnDialogDrag(
   dismiss: () => void,
 ) {
   const latest = useRef(dismiss);
-  latest.current = dismiss;
+  useLayoutEffect(() => {
+    latest.current = dismiss;
+  });
   useLayoutEffect(() => {
     const owner = anchorRef.current?.closest("[data-draggable-dialog]");
     if (!owner) return;

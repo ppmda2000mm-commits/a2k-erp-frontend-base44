@@ -340,7 +340,7 @@ export function SupplierLocationsSection({
           </div>
 
           {locationError ? (
-            <p className="text-xs font-medium text-red-600" role="alert">
+            <p className="text-xs font-medium text-danger" role="alert">
               {locationError}
             </p>
           ) : null}

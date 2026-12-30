@@ -16,7 +16,7 @@ function RadioGroupItem({ className, ...props }: ComponentProps<typeof RadioGrou
   return (
     <RadioGroupPrimitive.Item
       className={cn(
-        "theme-3-focus border-input bg-card text-primary data-[state=checked]:border-primary grid size-4 shrink-0 place-items-center rounded-full border",
+        "theme-3-focus border-input bg-card text-primary hover:border-primary/60 data-[state=checked]:border-primary grid size-4 shrink-0 place-items-center rounded-full border transition-colors",
         className,
       )}
       {...props}

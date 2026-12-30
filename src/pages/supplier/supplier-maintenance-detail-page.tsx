@@ -141,7 +141,7 @@ function SupplierDetailView({
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="destructive"
               size="sm"
               disabled={!isEdit}
               onClick={() =>

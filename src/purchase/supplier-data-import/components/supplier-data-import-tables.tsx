@@ -1,54 +1,9 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "@/components/ui/utils";
-import type {
-  SupplierImportSort,
-  SupplierImportSortDirection,
-  SupplierMappingSortKey,
-  SupplierPreviewSortKey,
-} from "@/purchase/supplier-data-import/types/supplier-data-import.types";
-
-const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase";
-
-function SortIndicator({ direction }: { direction: SupplierImportSortDirection | null }) {
-  if (direction === "asc") return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
-  if (direction === "desc") return <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />;
-  return <ArrowUpDown className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />;
-}
-
-function SortableHead<Key extends string>({
-  label,
-  sortKey,
-  sort,
-  onSort,
-}: {
-  label: string;
-  sortKey: Key;
-  sort: SupplierImportSort<Key>;
-  onSort: (key: Key) => void;
-}) {
-  const active = sort.key === sortKey;
-  const direction = active ? sort.direction : null;
-
-  return (
-    <th
-      className={cn(TABLE_HEAD_CLASS, "p-0")}
-      aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
-        title={`Sort ${label} ${direction === "asc" ? "descending" : "ascending"}`}
-      >
-        {label}
-        <SortIndicator direction={direction} />
-      </button>
-    </th>
-  );
-}
+import { toggleTableSort } from "@/utils/table";
+import { SortableHead, TABLE_HEAD_CLASS } from "@/components/data-table/table-primitives";
+import type { SupplierImportSort, SupplierMappingSortKey, SupplierPreviewSortKey } from "@/purchase/supplier-data-import/types/supplier-data-import.types";
 
 function EmptyTableRow({ colSpan }: { colSpan: number }) {
   return (
@@ -61,15 +16,6 @@ function EmptyTableRow({ colSpan }: { colSpan: number }) {
       </td>
     </tr>
   );
-}
-
-function toggleSort<Key extends string>(
-  current: SupplierImportSort<Key>,
-  key: Key,
-): SupplierImportSort<Key> {
-  return current.key === key
-    ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
-    : { key, direction: "asc" };
 }
 
 /** Preview of the file contents; empty until the host application supplies imported rows. */
@@ -88,25 +34,25 @@ export function SupplierDataImportPreviewTable() {
               label="Company"
               sortKey="company"
               sort={sort}
-              onSort={(key) => setSort((current) => toggleSort(current, key))}
+              onSort={(key) => setSort((current) => toggleTableSort(current, key))}
             />
             <SortableHead
               label="Code"
               sortKey="code"
               sort={sort}
-              onSort={(key) => setSort((current) => toggleSort(current, key))}
+              onSort={(key) => setSort((current) => toggleTableSort(current, key))}
             />
             <SortableHead
               label="CName"
               sortKey="cname"
               sort={sort}
-              onSort={(key) => setSort((current) => toggleSort(current, key))}
+              onSort={(key) => setSort((current) => toggleTableSort(current, key))}
             />
             <SortableHead
               label="Type"
               sortKey="type"
               sort={sort}
-              onSort={(key) => setSort((current) => toggleSort(current, key))}
+              onSort={(key) => setSort((current) => toggleTableSort(current, key))}
             />
           </tr>
         </thead>
@@ -134,13 +80,13 @@ export function SupplierDataImportMappingTable() {
               label="Column Name"
               sortKey="columnName"
               sort={sort}
-              onSort={(key) => setSort((current) => toggleSort(current, key))}
+              onSort={(key) => setSort((current) => toggleTableSort(current, key))}
             />
             <SortableHead
               label="MappedColumnName"
               sortKey="mappedColumnName"
               sort={sort}
-              onSort={(key) => setSort((current) => toggleSort(current, key))}
+              onSort={(key) => setSort((current) => toggleTableSort(current, key))}
             />
             <th className={cn(TABLE_HEAD_CLASS, "w-[140px] min-w-[140px] text-center")}>Action</th>
           </tr>

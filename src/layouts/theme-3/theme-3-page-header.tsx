@@ -30,12 +30,12 @@ export function Theme3PageHeader({
   const handleMenuClick = sidebar ? sidebar.toggle : toggleMvcSidebar;
 
   return (
-    <header className="border-border shadow-panel mb-3 overflow-hidden rounded-[6px] border">
-      <div className="bg-header-surface flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+    <header className="border-border shadow-panel bg-header-surface mb-4 overflow-hidden rounded-[6px] border">
+      <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
-            className="theme-3-focus border-primary/15 bg-primary/8 text-primary hover:border-primary/30 hover:bg-primary/12 grid size-9 shrink-0 place-items-center rounded-[5px] border transition-colors"
+            className="theme-3-focus border-border bg-card text-primary hover:border-primary/40 hover:bg-accent shadow-control grid size-9 shrink-0 place-items-center rounded-[6px] border transition-colors"
             aria-label="Toggle navigation menu"
             aria-expanded={sidebar?.isOpen}
             aria-controls={sidebar ? "app-navigation-sidebar" : undefined}
@@ -67,8 +67,8 @@ export function Theme3PageHeader({
               ))}
             </nav>
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="bg-primary h-6 w-[3px] shrink-0 rounded-full" aria-hidden="true" />
-              <h1 className="text-foreground truncate text-[24px] leading-tight font-bold tracking-tight">
+              <span className="bg-primary h-7 w-[3px] shrink-0 rounded-full" aria-hidden="true" />
+              <h1 className="text-foreground truncate text-[24px] leading-tight font-bold tracking-tight sm:text-[26px]">
                 {title}
               </h1>
             </div>
@@ -87,7 +87,7 @@ export function Theme3PageHeader({
         </div>
       </div>
       {toolbar ? (
-        <div className="border-border bg-muted/40 flex flex-wrap items-center gap-2 border-t px-4 py-2.5">
+        <div className="border-border bg-section-surface flex flex-wrap items-center gap-2 border-t px-4 py-2.5 sm:px-5">
           {toolbar}
         </div>
       ) : null}

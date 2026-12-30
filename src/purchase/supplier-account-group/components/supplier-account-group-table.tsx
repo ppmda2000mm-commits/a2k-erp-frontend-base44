@@ -1,25 +1,12 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, RotateCcw, Save, SearchX, X } from "lucide-react";
+import { Pencil, RotateCcw, Save, SearchX, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
-import {
-  ACCOUNT_CODE_BADGE_CLASS,
-  AccountSelect,
-} from "@/purchase/supplier-account-group/components/account-select";
-import { SupplierAccountGroupPagination } from "@/purchase/supplier-account-group/components/supplier-account-group-pagination";
+import { TablePagination } from "@/components/data-table/table-pagination";
+import { InlineInput, SortableHead, TABLE_HEAD_CLASS } from "@/components/data-table/table-primitives";
+import { ACCOUNT_CODE_BADGE_CLASS, AccountSelect } from "@/purchase/supplier-account-group/components/account-select";
 import type { SupplierAccountGroupState } from "@/purchase/supplier-account-group/hooks/use-supplier-account-group";
-import type {
-  SupplierAccountGroupSort,
-  SupplierAccountGroupSortKey,
-} from "@/purchase/supplier-account-group/types/supplier-account-group.types";
-
-const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase";
-
-const DELETE_BUTTON_CLASS =
-  "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
 
 const ACCOUNT_FIELDS = [
   { key: "purchase", label: "Purchase", className: "border-border/70 border-l" },
@@ -27,88 +14,6 @@ const ACCOUNT_FIELDS = [
   { key: "purchaseReturn", label: "Purchase Return A/c", className: "" },
   { key: "discount", label: "Discount(%)", className: "" },
 ] as const;
-
-type SortDirection = "asc" | "desc";
-
-function SortIndicator({ direction }: { direction: SortDirection | null }) {
-  if (direction === "asc") {
-    return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  if (direction === "desc") {
-    return <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  return <ArrowUpDown className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />;
-}
-
-function SortableHead({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  className,
-  rowSpan,
-}: {
-  label: string;
-  sortKey: SupplierAccountGroupSortKey;
-  sort: SupplierAccountGroupSort;
-  onSort: (key: SupplierAccountGroupSortKey) => void;
-  className?: string;
-  rowSpan?: number;
-}) {
-  const active = sort.key === sortKey;
-  const direction = active ? sort.direction : null;
-
-  return (
-    <th
-      rowSpan={rowSpan}
-      className={cn(TABLE_HEAD_CLASS, "p-0", className)}
-      aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
-        title={`Sort ${label} ${direction === "asc" ? "descending" : "ascending"}`}
-      >
-        {label}
-        <SortIndicator direction={direction} />
-      </button>
-    </th>
-  );
-}
-
-function InlineInput({
-  label,
-  placeholder,
-  value,
-  onChange,
-  onCommit,
-  className,
-}: {
-  label: string;
-  placeholder?: string;
-  value: string;
-  onChange: (value: string) => void;
-  onCommit: () => void;
-  className?: string;
-}) {
-  return (
-    <Input
-      type="text"
-      value={value}
-      placeholder={placeholder}
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        onCommit();
-      }}
-      aria-label={label}
-      autoComplete="off"
-      className={cn("h-8 px-2", className)}
-    />
-  );
-}
 
 /** Supplier Account Group table with grouped Account header, sorting, inline edit, delete and quick-add. */
 export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGroupState }) {
@@ -243,7 +148,8 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
                         <Button
                           type="button"
                           size="icon"
-                          className={cn("size-7", DELETE_BUTTON_CLASS)}
+                          variant="destructive"
+                          className="size-7"
                           onClick={() => state.requestDelete(row.id)}
                           aria-label={`Delete ${row.group}`}
                           title="Delete"
@@ -372,13 +278,13 @@ export function SupplierAccountGroupTable({ state }: { state: SupplierAccountGro
         </div>
         {state.draftError || state.editError ? (
           <p
-            className="border-border border-t px-4 py-2 text-xs font-medium text-red-600"
+            className="border-border border-t px-4 py-2 text-xs font-medium text-danger"
             role="alert"
           >
             {state.draftError ?? state.editError}
           </p>
         ) : null}
-        <SupplierAccountGroupPagination
+        <TablePagination
           page={state.page}
           pageSize={state.pageSize}
           totalPages={state.totalPages}

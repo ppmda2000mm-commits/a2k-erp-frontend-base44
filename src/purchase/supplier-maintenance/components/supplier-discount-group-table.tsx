@@ -1,48 +1,18 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
-import {
-  CODE_BADGE_CLASS,
-  CodeNameSelect,
-} from "@/purchase/supplier-maintenance/components/code-name-select";
-import {
-  IM_GROUP_OPTIONS,
-  ROUND_OPTIONS,
-} from "@/purchase/supplier-maintenance/data/discount-group-options";
+import { SortIndicator, StaticSortHead, TABLE_HEAD_PADDED_CLASS } from "@/components/data-table/table-primitives";
+import type { SortDirection } from "@/utils/table";
+import { CODE_BADGE_CLASS, CodeNameSelect } from "@/purchase/supplier-maintenance/components/code-name-select";
+import { IM_GROUP_OPTIONS, ROUND_OPTIONS } from "@/purchase/supplier-maintenance/data/discount-group-options";
 import type { CodeNameOption } from "@/purchase/supplier-maintenance/data/supplier-form-options";
 import type { SupplierDiscountGroupState } from "@/purchase/supplier-maintenance/hooks/use-supplier-discount-group";
 
-const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
-
-type SortDirection = "asc" | "desc";
-
 function getOptionName(options: readonly CodeNameOption[], code: string) {
   return options.find((option) => option.code === code)?.name ?? code;
-}
-
-function SortIndicator({ direction }: { direction: SortDirection | null }) {
-  if (direction === "asc") {
-    return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  if (direction === "desc") {
-    return <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  return <ArrowUpDown className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />;
-}
-
-function StaticSortHead({ label, className }: { label: string; className?: string }) {
-  return (
-    <th className={cn(TABLE_HEAD_CLASS, className)}>
-      <span className="inline-flex items-center gap-1">
-        {label}
-        <SortIndicator direction={null} />
-      </span>
-    </th>
-  );
 }
 
 function InlineTextInput({
@@ -99,7 +69,7 @@ export function SupplierDiscountGroupTable({ state }: SupplierDiscountGroupTable
         <thead>
           <tr>
             <th
-              className={cn(TABLE_HEAD_CLASS, "min-w-[220px] p-0")}
+              className={cn(TABLE_HEAD_PADDED_CLASS, "min-w-[220px] p-0")}
               aria-sort={sortDirection === "asc" ? "ascending" : "descending"}
             >
               <button
@@ -107,7 +77,7 @@ export function SupplierDiscountGroupTable({ state }: SupplierDiscountGroupTable
                 onClick={() =>
                   setSortDirection((current) => (current === "asc" ? "desc" : "asc"))
                 }
-                className="theme-3-focus hover:text-foreground flex w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
+                className="theme-3-focus hover:text-foreground flex w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase"
                 title={`Sort IM Group ${sortDirection === "asc" ? "descending" : "ascending"}`}
               >
                 IM Group
@@ -119,7 +89,7 @@ export function SupplierDiscountGroupTable({ state }: SupplierDiscountGroupTable
             <StaticSortHead label="Level 3" className="min-w-[130px] text-right" />
             <StaticSortHead label="Exchange Rate" className="min-w-[150px] text-right" />
             <StaticSortHead label="Round" className="min-w-[220px]" />
-            <th className={cn(TABLE_HEAD_CLASS, "w-[72px] min-w-[72px] text-center")}>Action</th>
+            <th className={cn(TABLE_HEAD_PADDED_CLASS, "w-[72px] min-w-[72px] text-center")}>Action</th>
           </tr>
         </thead>
         <tbody className="divide-border divide-y">

@@ -36,18 +36,36 @@ export function Theme3Sidebar({ isOpen, onClose, onNavigate }: Theme3SidebarProp
         isOpen ? "translate-x-0" : "-translate-x-full",
       )}
     >
-      <div className="flex items-center justify-end px-3 pt-3">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className="grid size-8 shrink-0 place-items-center rounded-[6px] bg-white shadow-sm"
+            aria-hidden="true"
+          >
+            <span className="flex items-end gap-[2px]">
+              <span className="bg-primary h-3 w-[3px] rounded-full" />
+              <span className="bg-success h-4 w-[3px] rounded-full" />
+              <span className="bg-warning h-2.5 w-[3px] rounded-full" />
+            </span>
+          </span>
+          <div className="min-w-0 leading-tight">
+            <p className="text-[15px] font-bold tracking-tight">A2000</p>
+            <p className="text-[10px] font-semibold tracking-[0.16em] text-white/55 uppercase">
+              ERP
+            </p>
+          </div>
+        </div>
         <button
           type="button"
           aria-label="Close navigation menu"
           onClick={onClose}
-          className="focus-visible:ring-offset-sidebar grid size-8 place-items-center rounded-[4px] text-white/90 transition-colors hover:bg-sidebar-hover hover:text-white focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="focus-visible:ring-offset-sidebar grid size-8 shrink-0 place-items-center rounded-[6px] text-white/80 transition-colors hover:bg-sidebar-hover hover:text-white focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 pt-1 pb-4">
+      <nav className="flex-1 overflow-y-auto px-3 pt-3 pb-4">
         <div className="space-y-4">
           {APP_NAVIGATION_SECTIONS.map((section) => {
             const expanded = expandedSections[section.id] ?? section.defaultExpanded;
@@ -60,21 +78,21 @@ export function Theme3Sidebar({ isOpen, onClose, onNavigate }: Theme3SidebarProp
                   aria-expanded={expanded}
                   aria-controls={listId}
                   onClick={() => toggleSection(section.id)}
-                  className="focus-visible:ring-offset-sidebar flex w-full items-center justify-between gap-2 rounded-[4px] px-2 py-2 text-left text-[11px] font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-sidebar-hover focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:outline-none"
+                  className="focus-visible:ring-offset-sidebar flex w-full items-center justify-between gap-2 rounded-[6px] px-2.5 py-2 text-left text-[11px] font-semibold tracking-[0.12em] text-white/65 uppercase transition-colors hover:bg-sidebar-hover hover:text-white focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:outline-none"
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    <ArrowLeftRight className="size-4 shrink-0" aria-hidden="true" />
+                    <ArrowLeftRight className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{section.label}</span>
                   </span>
                   {expanded ? (
-                    <ChevronUp className="size-4 shrink-0" aria-hidden="true" />
+                    <ChevronUp className="size-3.5 shrink-0" aria-hidden="true" />
                   ) : (
-                    <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+                    <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
                   )}
                 </button>
 
                 {expanded ? (
-                  <ul id={listId} className="mt-1 space-y-0.5">
+                  <ul id={listId} className="mt-1 space-y-1">
                     {section.items.map((item) => (
                       <li key={item.id}>
                         {item.to ? (
@@ -83,10 +101,10 @@ export function Theme3Sidebar({ isOpen, onClose, onNavigate }: Theme3SidebarProp
                             onClick={onNavigate}
                             className={({ isActive }) =>
                               cn(
-                                "focus-visible:ring-offset-sidebar flex w-full items-center rounded-[4px] px-2 py-2 pl-8 text-[13px] leading-5 text-white transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:outline-none",
+                                "focus-visible:ring-offset-sidebar flex w-full items-center rounded-[6px] px-2.5 py-2 pl-8 text-[13px] leading-5 transition-colors focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:outline-none",
                                 isActive
-                                  ? "bg-sidebar-active font-semibold"
-                                  : "hover:bg-sidebar-hover",
+                                  ? "bg-sidebar-active font-semibold text-white shadow-sm"
+                                  : "text-white/80 hover:bg-sidebar-hover hover:text-white",
                               )
                             }
                           >
@@ -95,7 +113,7 @@ export function Theme3Sidebar({ isOpen, onClose, onNavigate }: Theme3SidebarProp
                         ) : (
                           <span
                             aria-disabled="true"
-                            className="flex w-full cursor-default items-center rounded-[4px] px-2 py-2 pl-8 text-[13px] leading-5 text-white/75"
+                            className="flex w-full cursor-default items-center rounded-[6px] px-2.5 py-2 pl-8 text-[13px] leading-5 text-white/45"
                           >
                             {item.label}
                           </span>

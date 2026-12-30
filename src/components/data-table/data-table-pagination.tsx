@@ -34,7 +34,7 @@ export function DataTablePagination({
     .sort((a, b) => a - b);
 
   return (
-    <div className="border-border bg-section-surface text-muted-foreground flex flex-col gap-3 border-t px-3 py-3 text-xs font-medium sm:flex-row sm:items-center sm:justify-between">
+    <div className="border-border bg-section-surface text-muted-foreground flex flex-col gap-3 border-t px-4 py-3 text-xs font-medium sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <span>Rows per page</span>

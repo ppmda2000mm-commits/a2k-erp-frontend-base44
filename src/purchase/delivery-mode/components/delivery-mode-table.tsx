@@ -1,110 +1,18 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, RotateCcw, Save, SearchX, X } from "lucide-react";
+import { Pencil, RotateCcw, Save, SearchX, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/components/ui/utils";
-import { DeliveryModePagination } from "@/purchase/delivery-mode/components/delivery-mode-pagination";
+import { TablePagination } from "@/components/data-table/table-pagination";
+import { InlineInput, SortableHead, TABLE_HEAD_CLASS, TABLE_SCROLL_CLASS } from "@/components/data-table/table-primitives";
 import type { DeliveryModeState } from "@/purchase/delivery-mode/hooks/use-delivery-mode";
-import type {
-  DeliveryModeSort,
-  DeliveryModeSortKey,
-} from "@/purchase/delivery-mode/types/delivery-mode.types";
-
-const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase";
-
-const DELETE_BUTTON_CLASS =
-  "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
-
-const SCROLL_CONTAINER_CLASS =
-  "max-h-[520px] overflow-auto [scrollbar-color:#64748b_#e6edf4] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-500/80 [&::-webkit-scrollbar-track]:bg-slate-200";
-
-type SortDirection = "asc" | "desc";
-
-function SortIndicator({ direction }: { direction: SortDirection | null }) {
-  if (direction === "asc") {
-    return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  if (direction === "desc") {
-    return <ArrowDown className="size-3.5 shrink-0" aria-hidden="true" />;
-  }
-  return <ArrowUpDown className="text-muted-foreground/60 size-3.5 shrink-0" aria-hidden="true" />;
-}
-
-function SortableHead({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  className,
-}: {
-  label: string;
-  sortKey: DeliveryModeSortKey;
-  sort: DeliveryModeSort;
-  onSort: (key: DeliveryModeSortKey) => void;
-  className?: string;
-}) {
-  const active = sort.key === sortKey;
-  const direction = active ? sort.direction : null;
-
-  return (
-    <th
-      className={cn(TABLE_HEAD_CLASS, "p-0", className)}
-      aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}
-    >
-      <button
-        type="button"
-        onClick={() => onSort(sortKey)}
-        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
-        title={`Sort ${label} ${direction === "asc" ? "descending" : "ascending"}`}
-      >
-        {label}
-        <SortIndicator direction={direction} />
-      </button>
-    </th>
-  );
-}
-
-function InlineInput({
-  label,
-  placeholder,
-  value,
-  onChange,
-  onCommit,
-  className,
-}: {
-  label: string;
-  placeholder?: string;
-  value: string;
-  onChange: (value: string) => void;
-  onCommit: () => void;
-  className?: string;
-}) {
-  return (
-    <Input
-      type="text"
-      value={value}
-      placeholder={placeholder}
-      onChange={(event) => onChange(event.target.value)}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        onCommit();
-      }}
-      aria-label={label}
-      autoComplete="off"
-      className={cn("h-8 px-2", className)}
-    />
-  );
-}
 
 /** Delivery Mode table with sorting, inline edit, delete and quick-add. */
 export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
   return (
     <>
       <div className="border-border bg-card shadow-panel overflow-hidden rounded-[6px] border">
-        <div className={SCROLL_CONTAINER_CLASS}>
+        <div className={TABLE_SCROLL_CLASS}>
           <table className="w-full min-w-[620px] border-collapse text-sm">
             <thead className="border-border bg-table-header sticky top-0 z-10 border-b">
               <tr>
@@ -196,7 +104,8 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
                         <Button
                           type="button"
                           size="icon"
-                          className={cn("size-7", DELETE_BUTTON_CLASS)}
+                          variant="destructive"
+                          className="size-7"
                           onClick={() => state.requestDelete(row.id)}
                           aria-label={`Delete ${row.mode}`}
                           title="Delete"
@@ -295,13 +204,13 @@ export function DeliveryModeTable({ state }: { state: DeliveryModeState }) {
         </div>
         {state.draftError || state.editError ? (
           <p
-            className="border-border border-t px-4 py-2 text-xs font-medium text-red-600"
+            className="border-border border-t px-4 py-2 text-xs font-medium text-danger"
             role="alert"
           >
             {state.draftError ?? state.editError}
           </p>
         ) : null}
-        <DeliveryModePagination
+        <TablePagination
           page={state.page}
           pageSize={state.pageSize}
           totalPages={state.totalPages}

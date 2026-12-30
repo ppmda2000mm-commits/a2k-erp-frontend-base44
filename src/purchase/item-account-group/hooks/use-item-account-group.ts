@@ -1,20 +1,11 @@
 import { useMemo, useRef, useState } from "react";
 
 import { useAppMessage } from "@/app/use-app-message";
-import {
-  createEmptyItemAccountGroupDraft,
-  createInitialItemAccountGroups,
-} from "@/purchase/item-account-group/data/item-account-group-mock-data";
-import type {
-  ItemAccountGroupDraft,
-  ItemAccountGroupFilters,
-  ItemAccountGroupRow,
-  ItemAccountGroupSort,
-  ItemAccountGroupSortKey,
-} from "@/purchase/item-account-group/types/item-account-group.types";
+import { createEmptyItemAccountGroupDraft, createInitialItemAccountGroups } from "@/purchase/item-account-group/data/item-account-group-mock-data";
+import type { ItemAccountGroupDraft, ItemAccountGroupFilters, ItemAccountGroupRow, ItemAccountGroupSort, ItemAccountGroupSortKey } from "@/purchase/item-account-group/types/item-account-group.types";
+import { getTotalPages, paginateRows, sortTableRows, toggleTableSort } from "@/utils/table";
 
-export const ITEM_ACCOUNT_GROUP_PAGE_SIZES = [10, 25, 50] as const;
-export const DEFAULT_ITEM_ACCOUNT_GROUP_PAGE_SIZE = 10;
+const DEFAULT_PAGE_SIZE = 10;
 const REQUIRED_MESSAGE = "Name is required.";
 
 const DEFAULT_FILTERS: ItemAccountGroupFilters = {
@@ -42,23 +33,6 @@ function matchesFilters(row: ItemAccountGroupRow, filters: ItemAccountGroupFilte
   return true;
 }
 
-function compareRows(
-  first: ItemAccountGroupRow,
-  second: ItemAccountGroupRow,
-  sort: ItemAccountGroupSort,
-) {
-  const firstValue = first[sort.key];
-  const secondValue = second[sort.key];
-  if (firstValue === secondValue) return 0;
-  if (firstValue === "") return 1;
-  if (secondValue === "") return -1;
-  const comparison = firstValue.localeCompare(secondValue, undefined, {
-    numeric: true,
-    sensitivity: "base",
-  });
-  return sort.direction === "asc" ? comparison : -comparison;
-}
-
 function normalizeDraft(draft: ItemAccountGroupDraft): ItemAccountGroupDraft {
   return {
     ...draft,
@@ -83,7 +57,7 @@ export function useItemAccountGroup() {
   const [filters, setFilters] = useState<ItemAccountGroupFilters>(DEFAULT_FILTERS);
   const [sort, setSort] = useState<ItemAccountGroupSort>({ key: "name", direction: "asc" });
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(DEFAULT_ITEM_ACCOUNT_GROUP_PAGE_SIZE);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<ItemAccountGroupDraft>(
     createEmptyItemAccountGroupDraft,
@@ -97,23 +71,13 @@ export function useItemAccountGroup() {
     [filters, rows],
   );
 
-  const sortedRows = useMemo(
-    () =>
-      filteredRows
-        .map((row, index) => ({ row, index }))
-        .sort((first, second) => {
-          const comparison = compareRows(first.row, second.row, sort);
-          return comparison === 0 ? first.index - second.index : comparison;
-        })
-        .map(({ row }) => row),
-    [filteredRows, sort],
-  );
+  const sortedRows = useMemo(() => sortTableRows(filteredRows, sort), [filteredRows, sort]);
 
   const totalRows = sortedRows.length;
-  const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+  const totalPages = getTotalPages(totalRows, pageSize);
   const currentPage = Math.min(page, totalPages);
   const pagedRows = useMemo(
-    () => sortedRows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    () => paginateRows(sortedRows, currentPage, pageSize),
     [currentPage, pageSize, sortedRows],
   );
 
@@ -138,11 +102,7 @@ export function useItemAccountGroup() {
   };
 
   const toggleSort = (key: ItemAccountGroupSortKey) => {
-    setSort((current) =>
-      current.key === key
-        ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
-        : { key, direction: "asc" },
-    );
+    setSort((current) => toggleTableSort(current, key));
     setPage(1);
   };
 
@@ -155,10 +115,7 @@ export function useItemAccountGroup() {
     idCounter.current += 1;
     const id = `iag-new-${idCounter.current}`;
     const draft = createEmptyItemAccountGroupDraft();
-    const nextTotalPages = Math.max(
-      1,
-      Math.ceil((rows.length + 1) / pageSize),
-    );
+    const nextTotalPages = getTotalPages(rows.length + 1, pageSize);
 
     setFilters(DEFAULT_FILTERS);
     setRows((current) => [...current, { ...draft, id, active: true }]);
@@ -234,7 +191,7 @@ export function useItemAccountGroup() {
     if (!pendingDeleteId) return;
     const id = pendingDeleteId;
     const remainingRows = rows.filter((row) => row.id !== id);
-    const remainingPages = Math.max(1, Math.ceil(remainingRows.length / pageSize));
+    const remainingPages = getTotalPages(remainingRows.length, pageSize);
 
     setRows(remainingRows);
     setPage((current) => Math.min(current, remainingPages));

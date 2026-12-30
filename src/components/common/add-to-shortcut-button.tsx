@@ -28,7 +28,7 @@ export function AddToShortcutButton({ count = 0, onClick }: AddToShortcutButtonP
         Add To Shortcut
       </Button>
       <span
-        className="border-header-surface bg-slate-700 absolute -top-1.5 -right-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full border px-1 text-[10px] leading-none font-semibold text-white shadow-sm"
+        className="border-card bg-primary absolute -top-1.5 -right-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full border px-1 text-[10px] leading-none font-semibold text-white shadow-sm"
         aria-label={`${count} shortcuts saved`}
       >
         {count}
