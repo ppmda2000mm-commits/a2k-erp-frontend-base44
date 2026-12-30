@@ -10,7 +10,7 @@ import type {
 } from "@/purchase/supplier-data-import/types/supplier-data-import.types";
 
 const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase";
+  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase";
 
 function SortIndicator({ direction }: { direction: SupplierImportSortDirection | null }) {
   if (direction === "asc") return <ArrowUp className="size-3.5 shrink-0" aria-hidden="true" />;
@@ -40,7 +40,7 @@ function SortableHead<Key extends string>({
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
+        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase"
         title={`Sort ${label} ${direction === "asc" ? "descending" : "ascending"}`}
       >
         {label}

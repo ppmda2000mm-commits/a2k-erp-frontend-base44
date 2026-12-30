@@ -17,7 +17,7 @@ export function ItemAccountGroupToolbar({ state }: { state: ItemAccountGroupStat
       aria-label="Product account group toolbar"
     >
       <div className="border-border bg-card flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
-        <Button type="button" size="sm" className="shadow-sm" onClick={state.addNew}>
+        <Button type="button" size="sm" onClick={state.addNew}>
           <Plus />
           New
         </Button>

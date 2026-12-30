@@ -112,7 +112,7 @@ export function SupplierTaxInfoTab({ state }: SupplierTaxInfoTabProps) {
               }}
               className="min-w-0 flex-1"
             />
-            <Button type="button" className="shadow-sm" onClick={handleRetrievePeppolId}>
+            <Button type="button" onClick={handleRetrievePeppolId}>
               Retrieve ID
             </Button>
           </div>

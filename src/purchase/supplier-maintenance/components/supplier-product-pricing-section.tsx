@@ -37,7 +37,7 @@ const PRICE_COLUMNS: { key: ProductPriceField; label: string }[] = [
 ];
 
 const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b px-2 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
+  "text-table-header-text bg-table-header border-border border-b px-2 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase";
 
 type SupplierProductPricingSectionProps = {
   products: SupplierProductPrice[];

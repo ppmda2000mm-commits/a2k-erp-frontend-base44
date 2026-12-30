@@ -73,7 +73,7 @@ function DialogOverlay({
         position: "fixed",
         inset: 0,
         zIndex: layer.zIndex,
-        backgroundColor: layer.topmost ? "rgb(0 0 0 / 40%)" : "transparent",
+        backgroundColor: layer.topmost ? "rgb(29 45 64 / 40%)" : "transparent",
       }}
     />
   );

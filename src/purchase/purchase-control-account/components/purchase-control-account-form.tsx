@@ -16,7 +16,7 @@ import type { PurchaseControlAccountConfig } from "@/purchase/purchase-control-a
 const GRID_COLUMNS_CLASS =
   "grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]";
 const HEADING_CLASS =
-  "text-table-header-text px-4 py-2.5 text-[11px] font-semibold tracking-[0.06em] uppercase";
+  "text-table-header-text px-4 py-2.5 text-[11px] font-semibold tracking-[0.07em] uppercase";
 
 export function PurchaseControlAccountForm() {
   const message = useAppMessage();

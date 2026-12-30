@@ -23,6 +23,7 @@
   --theme-3-success: var(--a2000-green);
   --theme-3-warning: var(--a2000-yellow);
   --theme-3-danger: #b5443c;
+  --theme-3-danger-hover: #9c3a33;
   --theme-3-border: var(--a2000-border);
   --theme-3-border-strong: #bcc6d2;
   --theme-3-text: var(--a2000-text);
@@ -86,6 +87,7 @@
   --color-success: var(--theme-3-success);
   --color-warning: var(--theme-3-warning);
   --color-danger: var(--theme-3-danger);
+  --color-danger-hover: var(--theme-3-danger-hover);
   --color-table-header: var(--table-header);
   --color-table-header-text: var(--theme-3-table-header-text);
   --color-table-row-hover: var(--table-row-hover);

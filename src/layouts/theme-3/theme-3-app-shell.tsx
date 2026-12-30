@@ -43,7 +43,7 @@ export function Theme3AppShell() {
         <button
           type="button"
           aria-label="Close navigation menu"
-          className="fixed inset-0 z-40 bg-slate-950/30 lg:hidden"
+          className="fixed inset-0 z-40 bg-navy/40 lg:hidden"
           onClick={close}
         />
       ) : null}

@@ -8,10 +8,7 @@ import { cn } from "@/components/ui/utils";
 import type { SupplierDepartmentsState } from "@/purchase/supplier-maintenance/hooks/use-supplier-departments";
 
 const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
-
-const DELETE_BUTTON_CLASS =
-  "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
+  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase";
 
 const TEXT_FIELDS = [
   { key: "department", label: "Department", className: "min-w-[170px]" },
@@ -165,7 +162,7 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
                   onClick={() =>
                     setSortDirection((current) => (current === "asc" ? "desc" : "asc"))
                   }
-                  className="theme-3-focus hover:text-foreground flex w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
+                  className="theme-3-focus hover:text-foreground flex w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase"
                   title={`Sort Department ${sortDirection === "asc" ? "descending" : "ascending"}`}
                 >
                   Department
@@ -266,7 +263,8 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
                       <Button
                         type="button"
                         size="icon"
-                        className={cn("size-7", DELETE_BUTTON_CLASS)}
+                        variant="destructive"
+                        className="size-7"
                         onClick={() => state.requestDelete(row.id)}
                         aria-label={`Delete ${row.department}`}
                         title="Delete"
@@ -326,7 +324,7 @@ export function SupplierDepartmentTable({ state }: SupplierDepartmentTableProps)
         </table>
       </div>
       {state.draftError || state.editError ? (
-        <p className="mt-2 text-xs font-medium text-red-600" role="alert">
+        <p className="mt-2 text-xs font-medium text-danger" role="alert">
           {state.draftError ?? state.editError}
         </p>
       ) : null}

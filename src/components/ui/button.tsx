@@ -16,6 +16,8 @@ const buttonVariants = cva(
         secondary: "border-border bg-secondary text-secondary-foreground hover:bg-accent",
         ghost:
           "border-transparent bg-transparent text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+        destructive:
+          "border-danger bg-danger text-primary-foreground shadow-control hover:border-danger-hover hover:bg-danger-hover",
       },
       size: { default: "h-9 px-3.5", sm: "h-8 px-3 text-[13px]", icon: "size-8 p-0" },
     },

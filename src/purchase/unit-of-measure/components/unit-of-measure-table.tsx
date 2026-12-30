@@ -23,16 +23,13 @@ import type {
 } from "@/purchase/unit-of-measure/types/unit-of-measure.types";
 
 const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase";
-
-const DELETE_BUTTON_CLASS =
-  "border-red-600 bg-red-600 text-white hover:border-red-700 hover:bg-red-700";
+  "text-table-header-text bg-table-header border-border border-b h-10 px-3 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase";
 
 const ALT_LANG_BUTTON_CLASS =
   "border-navy bg-navy text-white hover:border-primary hover:bg-primary h-7 rounded-full px-3 text-[11px] font-semibold";
 
 const SCROLL_CONTAINER_CLASS =
-  "max-h-[520px] overflow-auto [scrollbar-color:#94a3b8_#e4e8ee] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400/80 [&::-webkit-scrollbar-track]:bg-slate-100";
+  "max-h-[520px] overflow-auto [scrollbar-color:var(--a2000-muted-text)_var(--a2000-page)] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/60 [&::-webkit-scrollbar-track]:bg-muted";
 
 type SortDirection = "asc" | "desc";
 
@@ -83,7 +80,7 @@ function SortableHead({
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
+        className="theme-3-focus hover:text-foreground flex h-full w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase"
         title={`Sort ${label} ${direction === "asc" ? "descending" : "ascending"}`}
       >
         {label}
@@ -274,7 +271,8 @@ export function UnitOfMeasureTable({ state }: { state: UnitOfMeasureState }) {
                         <Button
                           type="button"
                           size="icon"
-                          className={cn("size-7", DELETE_BUTTON_CLASS)}
+                          variant="destructive"
+                          className="size-7"
                           onClick={() => state.requestDelete(row.id)}
                           aria-label={`Delete ${row.code}`}
                           title="Delete"
@@ -396,7 +394,7 @@ export function UnitOfMeasureTable({ state }: { state: UnitOfMeasureState }) {
         </div>
         {state.draftError || state.editError ? (
           <p
-            className="border-border border-t px-4 py-2 text-xs font-medium text-red-600"
+            className="border-border border-t px-4 py-2 text-xs font-medium text-danger"
             role="alert"
           >
             {state.draftError ?? state.editError}

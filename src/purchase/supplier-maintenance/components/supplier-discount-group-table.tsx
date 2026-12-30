@@ -16,7 +16,7 @@ import type { CodeNameOption } from "@/purchase/supplier-maintenance/data/suppli
 import type { SupplierDiscountGroupState } from "@/purchase/supplier-maintenance/hooks/use-supplier-discount-group";
 
 const TABLE_HEAD_CLASS =
-  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase";
+  "text-table-header-text bg-table-header border-border border-b px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase";
 
 type SortDirection = "asc" | "desc";
 
@@ -107,7 +107,7 @@ export function SupplierDiscountGroupTable({ state }: SupplierDiscountGroupTable
                 onClick={() =>
                   setSortDirection((current) => (current === "asc" ? "desc" : "asc"))
                 }
-                className="theme-3-focus hover:text-foreground flex w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
+                className="theme-3-focus hover:text-foreground flex w-full items-center gap-1 rounded-[3px] px-3 py-2.5 text-left text-[11px] font-semibold tracking-[0.07em] whitespace-nowrap uppercase"
                 title={`Sort IM Group ${sortDirection === "asc" ? "descending" : "ascending"}`}
               >
                 IM Group
